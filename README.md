@@ -4,7 +4,7 @@ A production-ready Angular 20 dashboard application for a smart public transit p
 
 ## Overview
 
-**Yugo Dashboard** (`dashboard.yugo.online`) is built with modern Angular best practices and provides a comprehensive suite of tools for managing public transit operations, from user management and route planning to fleet monitoring and transaction tracking.
+**Yugo Dashboard** (`web.yugo.online`) is built with modern Angular best practices and provides a comprehensive suite of tools for managing public transit operations, from user management and route planning to fleet monitoring and transaction tracking.
 
 ## Tech Stack
 
@@ -247,7 +247,7 @@ The application is fully responsive:
 
 ## Contributing
 
-This is a production-ready template. Follow Angular best practices:
+Follow Angular best practices:
 - Use standalone components
 - Leverage Signals for state management
 - Keep components focused and reusable

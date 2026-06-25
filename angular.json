@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "fusion-angular-tailwind-starter": {
+    "yugo-dashboard-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "fusion-angular-tailwind-starter:build:production"
+              "buildTarget": "yugo-dashboard-web:build:production"
             },
             "development": {
-              "buildTarget": "fusion-angular-tailwind-starter:build:development"
+              "buildTarget": "yugo-dashboard-web:build:development"
             }
           },
           "defaultConfiguration": "development"
