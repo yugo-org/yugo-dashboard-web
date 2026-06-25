@@ -1,3 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  /* Brand */
+  --yugo-primary: #5B21B6;
+  --yugo-primary-light: #7C3AED;
+  --yugo-primary-tint: #EDE9FE;
+  --yugo-primary-subtle: #F4F2FF;
+  --yugo-primary-dark: #3B0764;
+  --yugo-accent: #F5C518;
+  --yugo-accent-fg: #1A1000;
+
+  /* Layout */
+  --yugo-sidebar-bg: #1A0B3B;
+  --yugo-sidebar-hover: #2D1460;
+  --yugo-sidebar-active: #5B21B6;
+  --yugo-sidebar-text: rgba(255, 255, 255, 0.7);
+  --yugo-sidebar-text-active: #FFFFFF;
+
+  /* Surfaces */
+  --yugo-bg-page: #F9F8F7;
+  --yugo-bg-card: #FFFFFF;
+  --yugo-bg-subtle: #F4F2FF;
+  --yugo-border: #DDD6CA;
+  --yugo-border-light: #EAE4DB;
+
+  /* Text */
+  --yugo-ink: #0F0F0F;
+  --yugo-ink-secondary: #605856;
+  --yugo-ink-muted: #9A9490;
+
+  /* Semantic */
+  --yugo-success: #0F766E;
+  --yugo-success-bg: #E1F5EE;
+  --yugo-error: #DC2626;
+  --yugo-error-bg: #FEF2F2;
+  --yugo-warning: #D97706;
+  --yugo-warning-bg: #FFFBEB;
+  --yugo-info: #0EA5E9;
+  --yugo-info-bg: #F0F9FF;
+
+  /* Chart series */
+  --yugo-chart-1: #5B21B6;
+  --yugo-chart-2: #0F766E;
+  --yugo-chart-3: #F5C518;
+  --yugo-chart-4: #0EA5E9;
+  --yugo-chart-5: #D97706;
+  --yugo-chart-6: #DC2626;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-yugo-ink bg-yugo-bg-page;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold;
+  }
+
+  h1 {
+    @apply text-2xl;
+  }
+
+  h2 {
+    @apply text-xl;
+  }
+
+  h3 {
+    @apply text-base;
+  }
+
+  code, pre {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer components {
+  .yugo-card {
+    @apply bg-yugo-bg-card border border-yugo-border rounded-xl p-6 shadow-sm;
+  }
+
+  .yugo-stat-card {
+    @apply bg-yugo-bg-page border border-yugo-border-light rounded-xl p-4 shadow-sm;
+  }
+
+  .yugo-badge {
+    @apply inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide;
+  }
+
+  .yugo-badge-success {
+    @apply bg-yugo-success-bg text-yugo-success;
+  }
+
+  .yugo-badge-error {
+    @apply bg-yugo-error-bg text-yugo-error;
+  }
+
+  .yugo-badge-warning {
+    @apply bg-yugo-warning-bg text-yugo-warning;
+  }
+
+  .yugo-badge-info {
+    @apply bg-yugo-info-bg text-yugo-info;
+  }
+
+  .yugo-btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors;
+  }
+
+  .yugo-btn-primary {
+    @apply bg-yugo-primary text-white hover:bg-yugo-primary-dark;
+  }
+
+  .yugo-btn-secondary {
+    @apply bg-yugo-bg-subtle border border-yugo-primary text-yugo-primary hover:bg-yugo-primary-subtle;
+  }
+
+  .yugo-btn-ghost {
+    @apply text-yugo-primary hover:bg-yugo-bg-subtle;
+  }
+
+  .yugo-input {
+    @apply w-full px-4 py-2 border border-yugo-border rounded-lg text-body focus:outline-none focus:border-yugo-primary focus:ring-1 focus:ring-yugo-primary;
+  }
+}
