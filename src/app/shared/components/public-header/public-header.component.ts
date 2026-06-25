@@ -13,27 +13,30 @@ type PublicNavItem = {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <header class="public-display sticky top-0 z-50 -mx-4 flex h-14 shrink-0 items-center justify-between bg-[#eef3fb]/80 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-      <a routerLink="/" class="flex items-center" aria-label="Yugo Dashboard">
-        <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
-      </a>
+    <header class="public-display fixed inset-x-0 top-0 z-50 h-16 border-b border-white/60 bg-[#eef3fb]/90 shadow-[0_10px_30px_rgba(73,105,223,0.06)] backdrop-blur-xl">
+      <div class="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a routerLink="/" class="flex items-center" aria-label="Yugo Dashboard">
+          <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
+        </a>
 
-      <nav class="hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
-        @for (item of navItems; track item.key) {
-          <a
-            [routerLink]="item.route"
-            class="public-nav-link"
-            [class.public-nav-link-active]="active === item.key"
-          >
-            {{ item.label }}
-          </a>
-        }
-      </nav>
+        <nav class="hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
+          @for (item of navItems; track item.key) {
+            <a
+              [routerLink]="item.route"
+              class="public-nav-link"
+              [class.public-nav-link-active]="active === item.key"
+            >
+              {{ item.label }}
+            </a>
+          }
+        </nav>
 
-      <a routerLink="/" class="public-signin-link rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
-        <span>Sign in</span>
-      </a>
+        <a routerLink="/" class="public-signin-link rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
+          <span>Sign in</span>
+        </a>
+      </div>
     </header>
+    <div class="h-16 shrink-0" aria-hidden="true"></div>
   `,
   styles: [`
     .public-display {
