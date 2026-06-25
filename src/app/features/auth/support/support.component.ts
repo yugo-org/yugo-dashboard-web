@@ -10,8 +10,8 @@ import { RouterLink } from '@angular/router';
     <div class="support-screen min-h-screen bg-[#eef3fb] text-yugo-ink">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(14,165,233,0.14),transparent_28%),radial-gradient(circle_at_82%_22%,rgba(245,197,24,0.13),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_48%,#f7f6fb_100%)]"></div>
 
-      <div class="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-4 sm:px-6 lg:px-8">
-        <header class="flex h-12 items-center justify-between">
+      <div class="relative mx-auto flex min-h-screen w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:px-8">
+        <header class="flex h-12 shrink-0 items-center justify-between">
           <a routerLink="/auth/login" class="flex items-center" aria-label="Yugo Dashboard">
             <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
           </a>
@@ -21,12 +21,12 @@ import { RouterLink } from '@angular/router';
             <span class="text-yugo-primary">Support</span>
           </nav>
 
-          <a
-            routerLink="/auth/login"
-            class="support-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-ink shadow-[0_12px_28px_rgba(91,33,182,0.10)]"
-          >
-            Sign in
-          </a>
+          <div class="flex items-center gap-3">
+            <a routerLink="/auth/login" class="support-display hidden text-sm font-semibold text-yugo-primary sm:inline-flex">Sign in</a>
+            <span class="support-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-ink shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
+              Register
+            </span>
+          </div>
         </header>
 
         <main class="grid flex-1 items-center gap-6 py-6 lg:grid-cols-[0.92fr_1.08fr] lg:gap-8">
