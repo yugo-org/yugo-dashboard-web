@@ -37,7 +37,11 @@ export class AuthService {
         this.currentUser.set(response.user);
       }),
       catchError(() => {
-        return of({ token: '', user: this.getMockUser(email) });
+        const user = this.getMockUser(email);
+        const response = { token: 'mock-demo-token', user };
+        this.setToken(response.token);
+        this.currentUser.set(user);
+        return of(response);
       })
     );
   }
@@ -75,12 +79,13 @@ export class AuthService {
   }
 
   private getMockUser(email: string): User {
+    const role = email.toLowerCase().includes('operator') ? 'OPERATOR' : 'SUPER_ADMIN';
     const user: User = {
-      id: 'admin-1',
+      id: role === 'OPERATOR' ? 'operator-1' : 'admin-1',
       name: email.split('@')[0].replace('.', ' ').toUpperCase(),
       email,
       phone: '+977-9841234567',
-      role: 'SUPER_ADMIN',
+      role,
       userType: 'REGULAR',
       walletBalance: 5000,
       createdAt: new Date().toISOString(),

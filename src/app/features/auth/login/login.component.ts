@@ -1,27 +1,27 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import lottie, { AnimationItem } from 'lottie-web';
 import { AuthService } from '@core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="login-screen min-h-screen overflow-x-hidden bg-[#eef3fb] text-yugo-ink">
+    <div class="login-screen h-dvh overflow-hidden bg-[#eef3fb] text-yugo-ink">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(14,165,233,0.16),transparent_28%),radial-gradient(circle_at_74%_20%,rgba(245,197,24,0.14),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_46%,#f7f6fb_100%)]"></div>
 
-      <div class="relative mx-auto flex min-h-screen w-full max-w-[1540px] flex-col px-4 py-4 sm:px-6 lg:px-8 xl:px-10">
-        <header class="flex h-14 items-center justify-between">
+      <div class="relative mx-auto flex h-dvh w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:px-8">
+        <header class="flex h-12 shrink-0 items-center justify-between">
           <a class="flex items-center" aria-label="Yugo Dashboard">
             <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
           </a>
 
           <nav class="login-display hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
             <a href="#overview" class="text-yugo-primary">Overview</a>
-            <a href="#support" class="transition-colors hover:text-yugo-primary">Support</a>
+            <a routerLink="/auth/support" class="transition-colors hover:text-yugo-primary">Support</a>
           </nav>
 
           <div class="flex items-center gap-3">
@@ -32,13 +32,10 @@ import { AuthService } from '@core/services/auth.service';
           </div>
         </header>
 
-        <main id="overview" class="grid flex-1 items-center gap-7 py-4 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 lg:py-3 xl:grid-cols-[minmax(0,1fr)_430px]">
-          <section class="order-2 flex flex-col justify-center lg:order-1 lg:pr-4">
+        <main id="overview" class="grid min-h-0 flex-1 items-center gap-6 py-3 lg:grid-cols-[minmax(0,620px)_400px] lg:gap-14 xl:grid-cols-[minmax(0,650px)_420px]">
+          <section class="hidden min-h-0 flex-col justify-center lg:flex">
             <div class="max-w-2xl">
-              <p class="login-display mb-4 inline-flex rounded-full border border-white/70 bg-white/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-yugo-primary shadow-sm">
-                Kathmandu smart transit
-              </p>
-              <h1 class="login-display max-w-xl text-[clamp(2.15rem,4.1vw,3.8rem)] font-semibold leading-[1.04] tracking-normal text-[#4969df]">
+              <h1 class="login-display max-w-xl text-[clamp(2.15rem,4.1vw,3.8rem)] font-semibold leading-[1.04] tracking-normal text-yugo-primary">
                 Welcome to Yugo Dashboard
               </h1>
               <p class="mt-4 max-w-xl text-[15px] leading-7 text-yugo-ink-secondary">
@@ -46,32 +43,17 @@ import { AuthService } from '@core/services/auth.service';
               </p>
             </div>
 
-            <div class="relative mx-auto my-2 flex w-full max-w-[360px] items-center justify-center sm:max-w-[400px] lg:mx-0 lg:my-1 xl:max-w-[430px]">
+            <div class="relative my-1 flex w-full max-w-[390px] items-center justify-center xl:max-w-[420px]">
               <div class="absolute inset-x-10 bottom-4 h-20 rounded-[50%] bg-[#a9b9dc]/25 blur-2xl"></div>
               <div
                 #animationHost
-                class="relative z-10 aspect-square w-full max-w-[330px] drop-shadow-[0_24px_30px_rgba(73,105,223,0.14)] sm:max-w-[360px] xl:max-w-[390px]"
+                class="login-animation relative z-10 aspect-square w-full max-w-[330px] drop-shadow-[0_24px_30px_rgba(73,105,223,0.14)] xl:max-w-[370px]"
                 aria-label="Animated Yugo login illustration"
               ></div>
             </div>
-
-            <div class="grid max-w-2xl grid-cols-1 gap-3 text-sm text-yugo-ink-secondary sm:grid-cols-3 lg:mt-1">
-              <div class="rounded-lg border border-white/70 bg-white/50 px-4 py-3 shadow-sm">
-                <strong class="block text-yugo-ink">Role access</strong>
-                Super Admin and Operator views
-              </div>
-              <div class="rounded-lg border border-white/70 bg-white/50 px-4 py-3 shadow-sm">
-                <strong class="block text-yugo-ink">Live operations</strong>
-                Fleet, routes, trips, and audits
-              </div>
-              <div class="rounded-lg border border-white/70 bg-white/50 px-4 py-3 shadow-sm">
-                <strong class="block text-yugo-ink">Wallet control</strong>
-                Transactions and fare activity
-              </div>
-            </div>
           </section>
 
-          <section class="order-1 flex items-center lg:order-2">
+          <section class="flex min-h-0 items-center justify-center lg:justify-start">
             <form
               [formGroup]="loginForm"
               (ngSubmit)="onSubmit()"
@@ -79,7 +61,7 @@ import { AuthService } from '@core/services/auth.service';
             >
               <div class="lg:hidden">
                 <img src="/logo-full.svg" alt="Yugo Dashboard" class="mb-4 h-10 w-auto" />
-                <h2 class="login-display text-heading font-semibold text-[#4969df]">Sign in to Yugo</h2>
+                <h2 class="login-display text-heading font-semibold text-yugo-primary">Sign in to Yugo</h2>
                 <p class="mt-2 text-sm text-yugo-ink-secondary">Smart public transit operations for Kathmandu.</p>
               </div>
 
@@ -144,10 +126,9 @@ import { AuthService } from '@core/services/auth.service';
 
               <div class="flex flex-col gap-3 text-sm text-yugo-ink-secondary sm:flex-row sm:items-center sm:justify-between">
                 <label class="inline-flex items-center gap-3">
-                  <input type="checkbox" checked class="h-4 w-4 rounded border-yugo-border text-yugo-primary focus:ring-yugo-primary" />
+                  <input type="checkbox" checked class="h-4 w-4 rounded border-yugo-border accent-yugo-primary focus:ring-yugo-primary" />
                   Keep me signed in
                 </label>
-                <span class="font-medium text-yugo-primary">Protected admin access</span>
               </div>
 
               @if (error()) {
@@ -159,7 +140,7 @@ import { AuthService } from '@core/services/auth.service';
               <button
                 type="submit"
                 [disabled]="isLoading()"
-                class="login-display h-[52px] w-full rounded-lg bg-[#4164ea] px-4 text-sm font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_26px_rgba(65,100,234,0.22)] transition hover:-translate-y-0.5 hover:bg-yugo-primary disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                class="login-display h-[52px] w-full rounded-lg bg-yugo-primary px-4 text-sm font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_26px_rgba(91,33,182,0.24)] transition hover:-translate-y-0.5 hover:bg-yugo-primary-dark disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 @if (isLoading()) {
                   Signing in...
@@ -178,21 +159,25 @@ import { AuthService } from '@core/services/auth.service';
                 <button
                   type="button"
                   class="rounded-lg bg-[#e9eefb]/80 px-4 py-3 text-left text-sm text-yugo-ink-secondary shadow-sm transition hover:bg-white"
-                  (click)="fillDemoCredentials()"
+                  (click)="loginAsDemo('admin')"
                 >
                   <span class="block font-semibold text-yugo-ink">Super Admin</span>
                   admin&#64;yugo.online
                 </button>
-                <div class="rounded-lg bg-[#e9eefb]/80 px-4 py-3 text-sm text-yugo-ink-secondary shadow-sm">
-                  <span class="block font-semibold text-yugo-ink">Password</span>
-                  demo123
-                </div>
+                <button
+                  type="button"
+                  class="rounded-lg bg-[#e9eefb]/80 px-4 py-3 text-left text-sm text-yugo-ink-secondary shadow-sm transition hover:bg-white"
+                  (click)="loginAsDemo('operator')"
+                >
+                  <span class="block font-semibold text-yugo-ink">Operator</span>
+                  operator&#64;yugo.online
+                </button>
               </div>
             </form>
           </section>
         </main>
 
-        <footer id="support" class="relative flex flex-col gap-2 pb-2 text-xs text-yugo-ink-muted sm:flex-row sm:items-center sm:justify-between">
+        <footer class="relative hidden shrink-0 flex-col gap-2 pb-1 text-xs text-yugo-ink-muted sm:flex-row sm:items-center sm:justify-between lg:flex">
           <span>© 2024 Yugo Dashboard. All rights reserved.</span>
           <span id="platform">QR/NFC fares · Wallets · Fleet intelligence · Audit logs</span>
           <span id="wallet" class="sr-only">Wallet and fare management access</span>
@@ -207,6 +192,16 @@ import { AuthService } from '@core/services/auth.service';
 
     .login-display {
       font-family: 'Syne', sans-serif;
+    }
+
+    @media (max-height: 760px) and (min-width: 1024px) {
+      .login-feature-grid {
+        display: none;
+      }
+
+      .login-animation {
+        max-width: 300px;
+      }
     }
   `]
 })
@@ -282,12 +277,17 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     this.showPassword.update((value) => !value);
   }
 
-  fillDemoCredentials(): void {
+  fillDemoCredentials(email = 'admin@yugo.online'): void {
     this.loginForm.patchValue({
-      email: 'admin@yugo.online',
+      email,
       password: 'demo123'
     });
     this.loginForm.markAsDirty();
+  }
+
+  loginAsDemo(role: 'admin' | 'operator'): void {
+    this.fillDemoCredentials(role === 'admin' ? 'admin@yugo.online' : 'operator@yugo.online');
+    this.onSubmit();
   }
 
   onSubmit(): void {
