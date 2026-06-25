@@ -28,6 +28,12 @@ interface SupportFaq {
             <p class="mt-4 max-w-xl text-[15px] leading-7 text-yugo-ink-secondary">
               Quick help for passenger app registration, wallet fares, operator access, organization onboarding, and dashboard sign-in.
             </p>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-yugo-ink-secondary">
+              Want to know how Yugo works across the app, wallet, QR/NFC fares, and operator platform?
+              <a href="https://www.yugoo.online/how-it-works" target="_blank" rel="noreferrer" class="font-semibold text-yugo-primary hover:text-yugo-primary-dark">
+                Visit how it works
+              </a>.
+            </p>
 
             <div class="mt-7">
               <h2 class="support-display text-heading font-semibold text-yugo-ink">Passenger app</h2>

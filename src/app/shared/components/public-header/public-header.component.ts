@@ -30,8 +30,8 @@ type PublicNavItem = {
         }
       </nav>
 
-      <a routerLink="/" class="rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
-        Sign in
+      <a routerLink="/" class="public-signin-link rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
+        <span>Sign in</span>
       </a>
     </header>
   `,
@@ -68,6 +68,40 @@ type PublicNavItem = {
 
     .public-nav-link:hover::after,
     .public-nav-link-active::after {
+      transform: scaleX(1);
+    }
+
+    .public-signin-link {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      transition: color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    .public-signin-link span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .public-signin-link::before {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      background: var(--yugo-primary);
+      content: '';
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 260ms ease;
+    }
+
+    .public-signin-link:hover {
+      color: white;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(91, 33, 182, 0.18);
+    }
+
+    .public-signin-link:hover::before {
       transform: scaleX(1);
     }
   `]

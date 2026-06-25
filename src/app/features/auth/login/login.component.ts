@@ -62,7 +62,9 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
 
               <div class="space-y-3">
                 <div>
-                  <label for="phone" class="sr-only">Phone number</label>
+                  <label for="phone" class="mb-1.5 block text-xs font-semibold text-yugo-ink-secondary">
+                    Phone number <span class="text-yugo-error">*</span>
+                  </label>
                   <div
                     class="flex h-[52px] w-full items-center overflow-hidden rounded-lg border border-transparent bg-[#e9eefb]/90 text-sm text-yugo-ink shadow-[0_10px_20px_rgba(73,105,223,0.07)] transition focus-within:border-yugo-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-yugo-primary/10"
                     [class.border-yugo-error]="phoneError"
@@ -86,7 +88,9 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
                 </div>
 
                 <div>
-                  <label for="password" class="sr-only">Password</label>
+                  <label for="password" class="mb-1.5 block text-xs font-semibold text-yugo-ink-secondary">
+                    Password <span class="text-yugo-error">*</span>
+                  </label>
                   <div class="relative">
                     <input
                       id="password"
