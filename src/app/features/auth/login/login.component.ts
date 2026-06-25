@@ -21,7 +21,7 @@ import { AuthService } from '@core/services/auth.service';
 
           <nav class="login-display hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
             <a href="#overview" class="text-yugo-primary">Overview</a>
-            <a routerLink="/auth/support" class="transition-colors hover:text-yugo-primary">Support</a>
+            <a routerLink="/support" class="transition-colors hover:text-yugo-primary">Support</a>
           </nav>
 
           <div class="flex items-center gap-3">
@@ -178,9 +178,12 @@ import { AuthService } from '@core/services/auth.service';
         </main>
 
         <footer class="relative hidden shrink-0 flex-col gap-2 pb-1 text-xs text-yugo-ink-muted sm:flex-row sm:items-center sm:justify-between lg:flex">
-          <span>© 2024 Yugo Dashboard. All rights reserved.</span>
+          <span>© 2025 Yugo. All rights reserved.</span>
+          <a href="https://yugoo.online" class="hover:underline hover:text-primary transition-colors">
+          yugoo.online
+          </a>
           <span id="platform">QR/NFC fares · Wallets · Fleet intelligence · Audit logs</span>
-          <span id="wallet" class="sr-only">Wallet and fare management access</span>
+          
         </footer>
       </div>
     </div>

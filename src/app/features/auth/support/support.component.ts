@@ -12,17 +12,17 @@ import { RouterLink } from '@angular/router';
 
       <div class="relative mx-auto flex min-h-screen w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:px-8">
         <header class="flex h-12 shrink-0 items-center justify-between">
-          <a routerLink="/auth/login" class="flex items-center" aria-label="Yugo Dashboard">
+          <a routerLink="/" class="flex items-center" aria-label="Yugo Dashboard">
             <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
           </a>
 
           <nav class="support-display hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
-            <a routerLink="/auth/login" class="transition-colors hover:text-yugo-primary">Overview</a>
+            <a routerLink="/" class="transition-colors hover:text-yugo-primary">Overview</a>
             <span class="text-yugo-primary">Support</span>
           </nav>
 
           <div class="flex items-center gap-3">
-            <a routerLink="/auth/login" class="support-display hidden text-sm font-semibold text-yugo-primary sm:inline-flex">Sign in</a>
+            <a routerLink="/" class="support-display hidden text-sm font-semibold text-yugo-primary sm:inline-flex">Sign in</a>
             <span class="support-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-ink shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
               Register
             </span>

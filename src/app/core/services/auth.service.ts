@@ -51,7 +51,7 @@ export class AuthService {
     sessionStorage.removeItem('yugo_user');
     this.currentUser.set(null);
     this.tokenSubject.next(null);
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/']);
   }
 
   setToken(token: string): void {

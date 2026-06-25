@@ -15,7 +15,7 @@ class AuthGuardService {
     if (this.authService.isAuthenticated()) {
       return true;
     }
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/']);
     return false;
   }
 }
