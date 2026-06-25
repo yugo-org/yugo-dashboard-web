@@ -41,7 +41,7 @@ interface ModuleView {
   imports: [CommonModule, RouterLink],
   template: `
     <div class="space-y-6 pb-6">
-      <section class="rounded-xl border border-yugo-border bg-white p-6 shadow-sm">
+      <section class="yugo-card">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p class="text-sm font-semibold uppercase tracking-wide text-yugo-primary">{{ view().eyebrow }}</p>
@@ -57,15 +57,15 @@ interface ModuleView {
 
       <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
         @for (stat of view().stats; track stat.label) {
-          <article class="rounded-xl border border-yugo-border bg-white p-5 shadow-sm">
+          <article class="yugo-stat-card">
             <p class="text-sm text-yugo-ink-secondary">{{ stat.label }}</p>
-            <p class="mt-2 text-2xl font-semibold text-yugo-ink">{{ stat.value }}</p>
+            <p class="font-display mt-2 text-2xl font-semibold text-yugo-ink">{{ stat.value }}</p>
             <p class="mt-1 text-sm text-yugo-ink-muted">{{ stat.detail }}</p>
           </article>
         }
       </section>
 
-      <section class="rounded-xl border border-yugo-border bg-white shadow-sm">
+      <section class="overflow-hidden rounded-xl border border-white/80 bg-white/80 shadow-[0_18px_48px_rgba(73,105,223,0.08)] backdrop-blur">
         <div class="border-b border-yugo-border px-6 py-4">
           <h2 class="text-heading font-semibold text-yugo-ink">{{ title() }} overview</h2>
           <p class="mt-1 text-body text-yugo-ink-secondary">Operational records loaded from the current dashboard dataset.</p>
@@ -74,7 +74,7 @@ interface ModuleView {
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead>
-              <tr class="border-b border-yugo-border bg-yugo-bg-page/70">
+              <tr class="border-b border-yugo-border bg-yugo-bg-subtle/70">
                 @for (column of view().columns; track column.key) {
                   <th class="whitespace-nowrap px-4 py-3 text-left text-sm font-semibold text-yugo-ink-secondary">
                     {{ column.label }}
@@ -84,7 +84,7 @@ interface ModuleView {
             </thead>
             <tbody>
               @for (row of view().rows; track row['id']) {
-                <tr class="border-b border-yugo-border-light transition-colors hover:bg-yugo-primary-tint">
+                <tr class="border-b border-yugo-border-light transition-colors hover:bg-yugo-bg-subtle/70">
                   @for (column of view().columns; track column.key) {
                     <td class="whitespace-nowrap px-4 py-3 text-sm text-yugo-ink">
                       {{ row[column.key] }}

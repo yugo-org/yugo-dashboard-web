@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Syne:wght@500;600;700&display=swap');
 
@@ -9,59 +8,60 @@
 :root {
   /* Brand */
   --yugo-primary: #5B21B6;
-  --yugo-primary-light: #7C3AED;
-  --yugo-primary-tint: #EDE9FE;
-  --yugo-primary-subtle: #F4F2FF;
-  --yugo-primary-dark: #3B0764;
-  --yugo-accent: #F5C518;
-  --yugo-accent-fg: #1A1000;
+  --yugo-primary-light: #6D3BE8;
+  --yugo-primary-tint: #EEEAFB;
+  --yugo-primary-subtle: #F7F5FF;
+  --yugo-primary-dark: #45208E;
+  --yugo-accent: #F2C94C;
+  --yugo-accent-fg: #241A00;
 
   /* Layout */
-  --yugo-sidebar-bg: #1A0B3B;
-  --yugo-sidebar-hover: #2D1460;
-  --yugo-sidebar-active: #5B21B6;
-  --yugo-sidebar-text: rgba(255, 255, 255, 0.7);
+  --yugo-sidebar-bg: #171628;
+  --yugo-sidebar-hover: #24233A;
+  --yugo-sidebar-active: #30285A;
+  --yugo-sidebar-text: rgba(255, 255, 255, 0.68);
   --yugo-sidebar-text-active: #FFFFFF;
 
   /* Surfaces */
-  --yugo-bg-page: #F9F8F7;
+  --yugo-bg-page: #EEF3FB;
   --yugo-bg-card: #FFFFFF;
-  --yugo-bg-subtle: #F4F2FF;
-  --yugo-border: #DDD6CA;
-  --yugo-border-light: #EAE4DB;
+  --yugo-bg-subtle: #E9EEFB;
+  --yugo-border: #D8E1F1;
+  --yugo-border-light: #E6ECF7;
 
   /* Text */
-  --yugo-ink: #0F0F0F;
-  --yugo-ink-secondary: #605856;
-  --yugo-ink-muted: #9A9490;
+  --yugo-ink: #15141F;
+  --yugo-ink-secondary: #5E5B68;
+  --yugo-ink-muted: #9693A3;
 
   /* Semantic */
   --yugo-success: #0F766E;
-  --yugo-success-bg: #E1F5EE;
-  --yugo-error: #DC2626;
+  --yugo-success-bg: #E6F5F0;
+  --yugo-error: #D64242;
   --yugo-error-bg: #FEF2F2;
-  --yugo-warning: #D97706;
-  --yugo-warning-bg: #FFFBEB;
-  --yugo-info: #0EA5E9;
-  --yugo-info-bg: #F0F9FF;
+  --yugo-warning: #B7791F;
+  --yugo-warning-bg: #FFF7E1;
+  --yugo-info: #2563EB;
+  --yugo-info-bg: #EEF4FF;
 
   /* Chart series */
   --yugo-chart-1: #5B21B6;
   --yugo-chart-2: #0F766E;
-  --yugo-chart-3: #F5C518;
-  --yugo-chart-4: #0EA5E9;
-  --yugo-chart-5: #D97706;
-  --yugo-chart-6: #DC2626;
+  --yugo-chart-3: #D9A928;
+  --yugo-chart-4: #2563EB;
+  --yugo-chart-5: #B7791F;
+  --yugo-chart-6: #D64242;
 }
 
 @layer base {
   body {
     @apply font-sans text-yugo-ink bg-yugo-bg-page;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold;
+    font-family: 'Syne', system-ui, -apple-system, sans-serif;
   }
 
   h1 {
@@ -83,11 +83,13 @@
 
 @layer components {
   .yugo-card {
-    @apply bg-yugo-bg-card border border-yugo-border rounded-xl p-6 shadow-sm;
+    @apply bg-white/80 border border-white/80 rounded-xl p-6 shadow-sm backdrop-blur;
+    box-shadow: 0 18px 48px rgba(73, 105, 223, 0.08);
   }
 
   .yugo-stat-card {
-    @apply bg-yugo-bg-page border border-yugo-border-light rounded-xl p-4 shadow-sm;
+    @apply bg-white/80 border border-white/80 rounded-xl p-4 shadow-sm backdrop-blur;
+    box-shadow: 0 14px 34px rgba(73, 105, 223, 0.07);
   }
 
   .yugo-badge {
@@ -112,6 +114,7 @@
 
   .yugo-btn {
     @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors;
+    font-family: 'Syne', system-ui, -apple-system, sans-serif;
   }
 
   .yugo-btn-primary {

@@ -13,7 +13,7 @@ type PublicNavItem = {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <header class="public-display flex h-12 shrink-0 items-center justify-between">
+    <header class="public-display sticky top-0 z-50 -mx-4 flex h-14 shrink-0 items-center justify-between bg-[#eef3fb]/80 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <a routerLink="/" class="flex items-center" aria-label="Yugo Dashboard">
         <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
       </a>

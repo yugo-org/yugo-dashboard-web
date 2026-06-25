@@ -9,11 +9,11 @@ import { CommonModule } from '@angular/common';
     <div class="yugo-stat-card">
       <div class="flex items-start justify-between">
         <div class="flex-1">
-          <p class="text-caption text-yugo-ink-secondary uppercase tracking-wide mb-2">
+          <p class="font-display text-caption font-semibold uppercase tracking-[0.12em] text-yugo-ink-secondary mb-2">
             {{ label }}
           </p>
           <div class="flex items-baseline gap-2">
-            <span class="text-4xl font-bold text-yugo-primary">
+            <span class="font-display text-3xl font-semibold text-yugo-primary">
               {{ value }}
             </span>
             @if (unit) {
@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
           </div>
         </div>
         @if (icon) {
-          <div class="text-3xl text-yugo-primary-light">
+          <div class="text-2xl text-yugo-primary-light opacity-75">
             {{ icon }}
           </div>
         }

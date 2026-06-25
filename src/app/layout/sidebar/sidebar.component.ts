@@ -21,9 +21,9 @@ interface NavSection {
   standalone: true,
   imports: [CommonModule, RouterModule, RouterLink, YugoAvatarComponent],
   template: `
-    <aside class="fixed left-0 top-0 h-screen w-sidebar bg-yugo-sidebar-bg text-yugo-sidebar-text flex flex-col">
+    <aside class="fixed left-0 top-0 z-50 flex h-screen w-sidebar flex-col bg-yugo-sidebar-bg text-yugo-sidebar-text shadow-[18px_0_48px_rgba(21,20,31,0.16)]">
       <!-- Logo -->
-      <div class="px-6 py-6 border-b border-yugo-sidebar-hover">
+      <div class="border-b border-white/10 px-6 py-6">
         <div class="flex items-center">
           <img
             src="/logo-full.svg"
@@ -38,19 +38,19 @@ interface NavSection {
         @for (section of navSections; track section.title) {
           @if (section.items.length > 0) {
             <div class="mb-8">
-              <p class="text-xs uppercase tracking-wider opacity-50 px-3 mb-3">{{ section.title }}</p>
+              <p class="font-display px-3 mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/42">{{ section.title }}</p>
               <div class="space-y-1">
                 @for (item of section.items; track item.path) {
                   @if (!item.requiresAdmin || authService.isAdmin()) {
                     <a
                       [routerLink]="['/', item.path]"
                       routerLinkActive="active"
-                      class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors"
+                      class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
                       [class.bg-yugo-sidebar-active]="isActive(item.path)"
                       [class.text-yugo-sidebar-text-active]="isActive(item.path)"
                       [class.hover:bg-yugo-sidebar-hover]="!isActive(item.path)"
                     >
-                      <span class="text-base">{{ item.icon }}</span>
+                      <span class="text-base opacity-90">{{ item.icon }}</span>
                       <span>{{ item.label }}</span>
                     </a>
                   }
@@ -62,7 +62,7 @@ interface NavSection {
       </nav>
 
       <!-- User Section -->
-      <div class="border-t border-yugo-sidebar-hover p-4 space-y-4">
+      <div class="border-t border-white/10 p-4 space-y-4">
         @if (authService.currentUser(); as user) {
           <div class="flex items-center gap-3">
             <yugo-avatar [name]="user.name" size="md"></yugo-avatar>

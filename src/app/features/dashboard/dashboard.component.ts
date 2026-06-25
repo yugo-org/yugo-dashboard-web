@@ -24,7 +24,6 @@ import { Trip, User } from '@core/models/index';
           unit="users"
           trend="+12%"
           [trendUp]="true"
-          icon="👥"
         ></yugo-stat-card>
         
         <yugo-stat-card
@@ -33,7 +32,6 @@ import { Trip, User } from '@core/models/index';
           unit="trips"
           trend="+8%"
           [trendUp]="true"
-          icon="🚍"
         ></yugo-stat-card>
         
         <yugo-stat-card
@@ -41,7 +39,6 @@ import { Trip, User } from '@core/models/index';
           [value]="(walletVolume() | currency:'NPR':'symbol':'1.0-0') || 'NPR 0'"
           trend="+15%"
           [trendUp]="true"
-          icon="💰"
         ></yugo-stat-card>
         
         <yugo-stat-card
@@ -50,7 +47,6 @@ import { Trip, User } from '@core/models/index';
           unit="buses"
           trend="-3%"
           [trendUp]="false"
-          icon="🚌"
         ></yugo-stat-card>
       </div>
 
@@ -65,15 +61,15 @@ import { Trip, User } from '@core/models/index';
           
           <div class="flex gap-2 mb-6">
             <button class="px-3 py-1 text-sm rounded-lg bg-yugo-primary text-white">7D</button>
-            <button class="px-3 py-1 text-sm rounded-lg hover:bg-yugo-bg-page">30D</button>
-            <button class="px-3 py-1 text-sm rounded-lg hover:bg-yugo-bg-page">90D</button>
+            <button class="px-3 py-1 text-sm rounded-lg hover:bg-yugo-bg-subtle">30D</button>
+            <button class="px-3 py-1 text-sm rounded-lg hover:bg-yugo-bg-subtle">90D</button>
           </div>
 
-          <div class="h-64 bg-yugo-bg-page rounded-lg p-4 flex items-end justify-between">
+          <div class="h-64 bg-yugo-bg-subtle/70 rounded-lg p-4 flex items-end justify-between">
             @for (day of revenueChartData(); track $index) {
               <div class="flex flex-col items-center flex-1">
                 <div
-                  class="w-full bg-yugo-primary rounded-t opacity-75"
+                  class="w-full bg-yugo-primary rounded-t opacity-85"
                   [style.height.%]="day.value"
                 ></div>
                 <p class="text-caption text-yugo-ink-muted mt-2">{{ day.label }}</p>
@@ -96,7 +92,7 @@ import { Trip, User } from '@core/models/index';
                   <span class="text-sm font-medium text-yugo-ink">{{ item.label }}</span>
                   <span class="text-sm font-semibold text-yugo-primary">{{ item.value }}%</span>
                 </div>
-                <div class="h-2 bg-yugo-bg-page rounded-full overflow-hidden">
+                <div class="h-2 bg-yugo-bg-subtle rounded-full overflow-hidden">
                   <div
                     class="h-full rounded-full"
                     [style.width.%]="item.value"
@@ -136,7 +132,7 @@ import { Trip, User } from '@core/models/index';
             </thead>
             <tbody>
               @for (trip of recentTrips(); track trip.id) {
-                <tr class="border-b border-yugo-border-light hover:bg-yugo-primary-tint transition-colors">
+                <tr class="border-b border-yugo-border-light hover:bg-yugo-bg-subtle/70 transition-colors">
                   <td class="py-3 px-4 text-sm text-yugo-ink">{{ getUserName(trip.userId) }}</td>
                   <td class="py-3 px-4 text-sm text-yugo-ink">KTM-{{ getRouteId(trip.routeId) }}</td>
                   <td class="py-3 px-4 text-sm text-yugo-ink-secondary">{{ getStopName(trip.boardStopId) }}</td>

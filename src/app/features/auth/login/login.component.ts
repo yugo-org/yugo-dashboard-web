@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import lottie, { AnimationItem } from 'lottie-web';
 import { AuthService } from '@core/services/auth.service';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer.component';
@@ -10,7 +10,7 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PublicHeaderComponent, PublicFooterComponent],
+  imports: [CommonModule, ReactiveFormsModule, PublicHeaderComponent, PublicFooterComponent],
   template: `
     <div class="login-screen h-dvh overflow-hidden bg-[#eef3fb] text-yugo-ink">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(14,165,233,0.16),transparent_28%),radial-gradient(circle_at_74%_20%,rgba(245,197,24,0.14),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_46%,#f7f6fb_100%)]"></div>
