@@ -25,10 +25,9 @@ import { AuthService } from '@core/services/auth.service';
           </nav>
 
           <div class="flex items-center gap-3">
-            <span class="login-display hidden text-sm font-semibold text-yugo-primary sm:inline-flex">Sign in</span>
-            <span class="login-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-ink shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
-              Register
-            </span>
+            <a routerLink="/" class="login-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
+              Sign in
+            </a>
           </div>
         </header>
 
