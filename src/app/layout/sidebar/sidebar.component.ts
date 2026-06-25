@@ -43,7 +43,7 @@ interface NavSection {
                 @for (item of section.items; track item.path) {
                   @if (!item.requiresAdmin || authService.isAdmin()) {
                     <a
-                      [routerLink]="item.path"
+                      [routerLink]="['/', item.path]"
                       routerLinkActive="active"
                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors"
                       [class.bg-yugo-sidebar-active]="isActive(item.path)"
@@ -130,7 +130,7 @@ export class SidebarComponent {
   ) {}
 
   isActive(path: string): boolean {
-    return this.router.url.includes(path);
+    return this.router.url === `/${path}` || this.router.url.startsWith(`/${path}/`);
   }
 
   logout(): void {
