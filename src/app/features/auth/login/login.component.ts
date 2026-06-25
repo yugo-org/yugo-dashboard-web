@@ -35,11 +35,15 @@ import { AuthService } from '@core/services/auth.service';
         <main id="overview" class="grid min-h-0 flex-1 items-center gap-6 py-3 lg:grid-cols-[minmax(0,620px)_400px] lg:gap-14 xl:grid-cols-[minmax(0,650px)_420px]">
           <section class="hidden min-h-0 flex-col justify-center lg:flex">
             <div class="max-w-2xl">
+              <div class="mb-3 flex items-center gap-3">
+                <span class="login-display text-xl font-semibold text-yugo-primary">Namaste</span>
+                <img src="/icons/namaste-hands.svg" alt="" class="h-7 w-7" aria-hidden="true" />
+              </div>
               <h1 class="login-display max-w-xl text-[clamp(2.15rem,4.1vw,3.8rem)] font-semibold leading-[1.04] tracking-normal text-yugo-primary">
-                Welcome to Yugo Dashboard
+                Welcome to Yugo
               </h1>
               <p class="mt-4 max-w-xl text-[15px] leading-7 text-yugo-ink-secondary">
-                Manage routes, operators, fleet movement, wallet activity, and trip audits for Nepal's public transport network from one operational control room.
+                Manage Nepal's public transport operations from one smart control room. Track routes, operators, fleets, wallets, fares, and trip audits in real time.
               </p>
             </div>
 
