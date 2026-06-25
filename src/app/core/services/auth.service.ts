@@ -79,12 +79,14 @@ export class AuthService {
   }
 
   private getMockUser(email: string): User {
-    const role = email.toLowerCase().includes('operator') ? 'OPERATOR' : 'SUPER_ADMIN';
+    const normalizedPhone = email.replace(/\D/g, '');
+    const role = email.toLowerCase().includes('operator') || normalizedPhone.startsWith('97') ? 'OPERATOR' : 'SUPER_ADMIN';
+    const displayEmail = email.includes('@') ? email : `${role === 'OPERATOR' ? 'operator' : 'admin'}@yugo.online`;
     const user: User = {
       id: role === 'OPERATOR' ? 'operator-1' : 'admin-1',
-      name: email.split('@')[0].replace('.', ' ').toUpperCase(),
-      email,
-      phone: '+977-9841234567',
+      name: displayEmail.split('@')[0].replace('.', ' ').toUpperCase(),
+      email: displayEmail,
+      phone: normalizedPhone.length === 10 ? `+977-${normalizedPhone}` : '+977-9841234567',
       role,
       userType: 'REGULAR',
       walletBalance: 5000,

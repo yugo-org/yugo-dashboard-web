@@ -37,7 +37,7 @@ import { AuthService } from '@core/services/auth.service';
             <div class="max-w-2xl">
               <div class="mb-3 flex items-center gap-3">
                 <span class="login-display text-xl font-semibold text-yugo-primary">Namaste</span>
-                <img src="/icons/namaste-hands.svg" alt="" class="h-7 w-7" aria-hidden="true" />
+                <img src="/icons/namaste-hands.svg" alt="" class="h-10 w-10" aria-hidden="true" />
               </div>
               <h1 class="login-display max-w-xl text-[clamp(2.15rem,4.1vw,3.8rem)] font-semibold leading-[1.04] tracking-normal text-yugo-primary">
                 Welcome to Yugo
@@ -76,20 +76,26 @@ import { AuthService } from '@core/services/auth.service';
 
               <div class="space-y-3">
                 <div>
-                  <label for="email" class="sr-only">Email address</label>
-                  <div class="relative">
+                  <label for="phone" class="sr-only">Phone number</label>
+                  <div
+                    class="flex h-[52px] w-full items-center overflow-hidden rounded-lg border border-transparent bg-[#e9eefb]/90 text-sm text-yugo-ink shadow-[0_10px_20px_rgba(73,105,223,0.07)] transition focus-within:border-yugo-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-yugo-primary/10"
+                    [class.border-yugo-error]="phoneError"
+                  >
+                    <span class="login-display flex h-full items-center border-r border-yugo-border/70 px-4 font-semibold text-yugo-primary">+977</span>
                     <input
-                      id="email"
-                      type="email"
-                      formControlName="email"
-                      autocomplete="email"
-                      placeholder="Enter your email address"
-                      class="h-[52px] w-full rounded-lg border border-transparent bg-[#e9eefb]/90 px-4 text-sm text-yugo-ink outline-none shadow-[0_10px_20px_rgba(73,105,223,0.07)] transition focus:border-yugo-primary focus:bg-white focus:ring-4 focus:ring-yugo-primary/10"
-                      [class.border-yugo-error]="emailError"
+                      id="phone"
+                      type="tel"
+                      inputmode="numeric"
+                      maxlength="10"
+                      formControlName="phone"
+                      autocomplete="tel-national"
+                      placeholder="98XXXXXXXX"
+                      class="h-full min-w-0 flex-1 bg-transparent px-4 text-sm text-yugo-ink outline-none placeholder:text-yugo-ink-muted"
+                      (input)="normalizePhoneInput($event)"
                     />
                   </div>
-                  @if (emailError) {
-                    <p class="mt-2 text-sm text-yugo-error">{{ emailError }}</p>
+                  @if (phoneError) {
+                    <p class="mt-2 text-sm text-yugo-error">{{ phoneError }}</p>
                   }
                 </div>
 
@@ -166,7 +172,7 @@ import { AuthService } from '@core/services/auth.service';
                   (click)="loginAsDemo('admin')"
                 >
                   <span class="block font-semibold text-yugo-ink">Super Admin</span>
-                  admin&#64;yugo.online
+                  +977 9841234567
                 </button>
                 <button
                   type="button"
@@ -174,7 +180,7 @@ import { AuthService } from '@core/services/auth.service';
                   (click)="loginAsDemo('operator')"
                 >
                   <span class="block font-semibold text-yugo-ink">Operator</span>
-                  operator&#64;yugo.online
+                  +977 9741234567
                 </button>
               </div>
             </form>
@@ -224,7 +230,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     private router: Router
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      phone: ['', [Validators.required, Validators.pattern(/^9[78]\d{8}$/)]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
@@ -252,16 +258,16 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     this.animation?.destroy();
   }
 
-  get emailError(): string | null {
-    const control = this.loginForm.get('email');
+  get phoneError(): string | null {
+    const control = this.loginForm.get('phone');
     if (!control || (!this.submitted() && !control.touched && !control.dirty)) {
       return null;
     }
     if (control?.hasError('required')) {
-      return 'Email is required';
+      return 'Phone number is required';
     }
-    if (control?.hasError('email')) {
-      return 'Please enter a valid email';
+    if (control?.hasError('pattern')) {
+      return 'Enter a 10 digit Nepal number starting with 97 or 98';
     }
     return null;
   }
@@ -284,16 +290,23 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     this.showPassword.update((value) => !value);
   }
 
-  fillDemoCredentials(email = 'admin@yugo.online'): void {
+  normalizePhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const normalized = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = normalized;
+    this.loginForm.get('phone')?.setValue(normalized, { emitEvent: false });
+  }
+
+  fillDemoCredentials(phone = '9841234567'): void {
     this.loginForm.patchValue({
-      email,
+      phone,
       password: 'demo123'
     });
     this.loginForm.markAsDirty();
   }
 
   loginAsDemo(role: 'admin' | 'operator'): void {
-    this.fillDemoCredentials(role === 'admin' ? 'admin@yugo.online' : 'operator@yugo.online');
+    this.fillDemoCredentials(role === 'admin' ? '9841234567' : '9741234567');
     this.onSubmit();
   }
 
@@ -307,14 +320,14 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     this.isLoading.set(true);
     this.error.set(null);
 
-    const { email, password } = this.loginForm.value;
+    const { phone, password } = this.loginForm.value;
 
-    this.authService.login(email || '', password || '').subscribe({
+    this.authService.login(phone || '', password || '').subscribe({
       next: () => {
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.error.set('Invalid email or password');
+        this.error.set('Invalid phone number or password');
         this.isLoading.set(false);
       }
     });
