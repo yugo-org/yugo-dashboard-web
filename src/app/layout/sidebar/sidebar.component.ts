@@ -24,12 +24,12 @@ interface NavSection {
     <aside class="fixed left-0 top-0 h-screen w-sidebar bg-yugo-sidebar-bg text-yugo-sidebar-text flex flex-col">
       <!-- Logo -->
       <div class="px-6 py-6 border-b border-yugo-sidebar-hover">
-        <div class="flex items-center gap-2">
-          <div class="text-2xl">🚌</div>
-          <div>
-            <div class="font-bold text-yugo-sidebar-text-active">Yugo</div>
-            <div class="text-xs opacity-75">Dashboard</div>
-          </div>
+        <div class="flex items-center">
+          <img
+            src="/logo-full.svg"
+            alt="Yugo Dashboard"
+            class="h-10 w-auto max-w-full object-contain"
+          />
         </div>
       </div>
 

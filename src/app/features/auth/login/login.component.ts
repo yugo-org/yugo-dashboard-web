@@ -13,7 +13,7 @@ import { AuthService } from '@core/services/auth.service';
       <div class="w-full max-w-md">
         <!-- Logo -->
         <div class="text-center mb-8">
-          <div class="text-6xl mb-4">🚌</div>
+          <img src="/logo-full.svg" alt="Yugo Dashboard" class="mx-auto mb-4 h-14 w-auto" />
           <h1 class="text-3xl font-bold text-yugo-ink">Yugo Dashboard</h1>
           <p class="text-yugo-ink-secondary mt-2">Smart Public Transit Platform</p>
         </div>
@@ -80,8 +80,8 @@ import { AuthService } from '@core/services/auth.service';
           <div class="pt-4 border-t border-yugo-border-light">
             <p class="text-xs text-yugo-ink-muted mb-3">Demo Credentials (for testing):</p>
             <div class="space-y-2 text-xs font-mono text-yugo-ink-secondary">
-              <p>📧 Email: admin&#64;yugo.online</p>
-              <p>🔐 Password: demo123</p>
+              <p>Email: admin&#64;yugo.online</p>
+              <p>Password: demo123</p>
             </div>
           </div>
         </form>
