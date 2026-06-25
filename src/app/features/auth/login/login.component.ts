@@ -4,32 +4,19 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import lottie, { AnimationItem } from 'lottie-web';
 import { AuthService } from '@core/services/auth.service';
+import { PublicFooterComponent } from '@shared/components/public-footer/public-footer.component';
+import { PublicHeaderComponent } from '@shared/components/public-header/public-header.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PublicHeaderComponent, PublicFooterComponent],
   template: `
     <div class="login-screen h-dvh overflow-hidden bg-[#eef3fb] text-yugo-ink">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(14,165,233,0.16),transparent_28%),radial-gradient(circle_at_74%_20%,rgba(245,197,24,0.14),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_46%,#f7f6fb_100%)]"></div>
 
       <div class="relative mx-auto flex h-dvh w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:px-8">
-        <header class="flex h-12 shrink-0 items-center justify-between">
-          <a class="flex items-center" aria-label="Yugo Dashboard">
-            <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
-          </a>
-
-          <nav class="login-display hidden items-center gap-8 text-sm font-semibold text-yugo-ink-secondary md:flex">
-            <a href="#overview" class="text-yugo-primary">Overview</a>
-            <a routerLink="/support" class="transition-colors hover:text-yugo-primary">Support</a>
-          </nav>
-
-          <div class="flex items-center gap-3">
-            <a routerLink="/" class="login-display rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)]">
-              Sign in
-            </a>
-          </div>
-        </header>
+        <app-public-header active="overview"></app-public-header>
 
         <main id="overview" class="grid min-h-0 flex-1 items-center gap-6 py-3 lg:grid-cols-[minmax(0,620px)_400px] lg:gap-14 xl:grid-cols-[minmax(0,650px)_420px]">
           <section class="hidden min-h-0 flex-col justify-center lg:flex">
@@ -186,14 +173,7 @@ import { AuthService } from '@core/services/auth.service';
           </section>
         </main>
 
-        <footer class="relative hidden shrink-0 flex-col gap-2 pb-1 text-xs text-yugo-ink-muted sm:flex-row sm:items-center sm:justify-between lg:flex">
-          <span>© 2025 Yugo. All rights reserved.</span>
-          <a href="https://yugoo.online" class="hover:underline hover:text-primary transition-colors">
-          yugoo.online
-          </a>
-          <span id="platform">QR/NFC fares · Wallets · Fleet intelligence · Audit logs</span>
-          
-        </footer>
+        <app-public-footer></app-public-footer>
       </div>
     </div>
   `,
