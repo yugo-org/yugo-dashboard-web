@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterLink, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
-import { YugoAvatarComponent } from '@shared/components/yugo-avatar/yugo-avatar.component';
+import { YugoAvatarComponent } from '@shared/components/yugo-avatar/yugo-avatar';
 
 interface NavItem {
   label: string;

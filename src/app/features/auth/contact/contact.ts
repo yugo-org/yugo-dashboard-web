@@ -2,8 +2,8 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { PublicFooterComponent } from '@shared/components/public-footer/public-footer.component';
-import { PublicHeaderComponent } from '@shared/components/public-header/public-header.component';
+import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
+import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 
 @Component({
   selector: 'app-contact',

@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { AppShellComponent } from './layout/shell/app-shell.component';
+import { AppShellComponent } from './layout/shell/app-shell';
 import { authGuard } from './core/guards/auth.guard';
 import { superAdminGuard } from './core/guards/super-admin.guard';
 import { ContactComponent } from './features/auth/contact/contact';
 import { LoginComponent } from './features/auth/login/login';
-import { SupportComponent } from './features/auth/support/support.component';
+import { SupportComponent } from './features/auth/support/support';
 
 export const routes: Routes = [
   { path: '', component: LoginComponent, pathMatch: 'full' },

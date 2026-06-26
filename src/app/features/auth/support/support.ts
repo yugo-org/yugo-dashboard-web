@@ -2,8 +2,8 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } fr
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import lottie, { AnimationItem } from 'lottie-web';
-import { PublicFooterComponent } from '@shared/components/public-footer/public-footer.component';
-import { PublicHeaderComponent } from '@shared/components/public-header/public-header.component';
+import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
+import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 
 interface SupportFaq {
   question: string;

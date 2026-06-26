@@ -4,8 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import lottie, { AnimationItem } from 'lottie-web';
 import { AuthService } from '@core/services/auth.service';
-import { PublicFooterComponent } from '@shared/components/public-footer/public-footer.component';
-import { PublicHeaderComponent } from '@shared/components/public-header/public-header.component';
+import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
+import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 
 @Component({
   selector: 'app-login',
