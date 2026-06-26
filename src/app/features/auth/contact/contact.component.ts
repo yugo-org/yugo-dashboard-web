@@ -10,13 +10,13 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, PublicHeaderComponent, PublicFooterComponent],
   template: `
-    <div class="contact-screen h-dvh overflow-hidden bg-[#eef3fb] text-yugo-ink">
+    <div class="contact-screen min-h-dvh overflow-x-hidden bg-[#eef3fb] text-yugo-ink lg:h-dvh lg:overflow-hidden">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_24%,rgba(14,165,233,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(245,197,24,0.13),transparent_25%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_48%,#f7f6fb_100%)]"></div>
 
-      <div class="relative mx-auto flex h-dvh w-full max-w-[1360px] flex-col px-4 py-3 sm:px-6 lg:px-8">
+      <div class="relative mx-auto flex min-h-dvh w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:h-dvh lg:px-8 lg:py-3">
         <app-public-header active="contact"></app-public-header>
 
-        <main class="grid min-h-0 flex-1 items-center gap-6 py-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(500px,600px)] lg:gap-12">
+        <main class="grid min-h-0 flex-1 items-start gap-6 py-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(500px,600px)] lg:items-center lg:gap-12">
           <section class="hidden lg:block">
             <h1 class="contact-display max-w-2xl text-[clamp(2.15rem,3.9vw,3.6rem)] font-semibold leading-[1.04] text-yugo-primary">
               Need support or have a question?
@@ -47,8 +47,8 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
             </div>
           </section>
 
-          <section class="flex min-h-0 items-center justify-center lg:justify-start">
-            <div class="w-full max-w-[600px] rounded-xl border border-white/70 bg-white/60 p-5 shadow-[0_28px_82px_rgba(73,105,223,0.14)] backdrop-blur-xl sm:p-6">
+          <section class="flex min-h-0 w-full items-start justify-center lg:items-center lg:justify-start">
+            <div class="w-full max-w-[calc(100vw-2rem)] rounded-xl border border-white/70 bg-white/60 p-5 shadow-[0_28px_82px_rgba(73,105,223,0.14)] backdrop-blur-xl sm:max-w-[600px] sm:p-6">
               <div>
                 <h2 class="contact-display text-[clamp(1.65rem,2.1vw,2.1rem)] font-semibold leading-tight text-yugo-ink">Send inquiry</h2>
                 <p class="mt-1 text-sm leading-5 text-yugo-ink-secondary">We will route your message to the right team.</p>

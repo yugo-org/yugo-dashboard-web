@@ -12,13 +12,13 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, PublicHeaderComponent, PublicFooterComponent],
   template: `
-    <div class="login-screen h-dvh overflow-hidden bg-[#eef3fb] text-yugo-ink">
+    <div class="login-screen min-h-dvh overflow-x-hidden bg-[#eef3fb] text-yugo-ink lg:h-dvh lg:overflow-hidden">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(14,165,233,0.16),transparent_28%),radial-gradient(circle_at_74%_20%,rgba(245,197,24,0.14),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_46%,#f7f6fb_100%)]"></div>
 
-      <div class="relative mx-auto flex h-dvh w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:px-8">
+      <div class="relative mx-auto flex min-h-dvh w-full max-w-[1360px] flex-col px-4 py-4 sm:px-6 lg:h-dvh lg:px-8">
         <app-public-header active="overview"></app-public-header>
 
-        <main id="overview" class="grid min-h-0 flex-1 items-center gap-6 py-3 lg:grid-cols-[minmax(0,620px)_400px] lg:gap-14 xl:grid-cols-[minmax(0,650px)_420px]">
+        <main id="overview" class="grid min-h-0 flex-1 items-start gap-6 py-4 lg:grid-cols-[minmax(0,620px)_400px] lg:items-center lg:gap-14 lg:py-3 xl:grid-cols-[minmax(0,650px)_420px]">
           <section class="hidden min-h-0 flex-col justify-center lg:flex">
             <div class="max-w-2xl">
               <div class="mb-3 flex items-center gap-3">
@@ -43,14 +43,13 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
             </div>
           </section>
 
-          <section class="flex min-h-0 items-center justify-center lg:justify-start">
+          <section class="flex min-h-0 w-full items-center justify-center lg:justify-start">
             <form
               [formGroup]="loginForm"
               (ngSubmit)="onSubmit()"
-              class="mx-auto w-full max-w-[400px] space-y-4 rounded-xl border border-white/70 bg-white/50 p-5 shadow-[0_22px_64px_rgba(73,105,223,0.14)] backdrop-blur-xl sm:p-6 lg:bg-white/36 lg:shadow-[0_24px_72px_rgba(73,105,223,0.12)] xl:max-w-[420px]"
+              class="mx-auto w-full max-w-[calc(100vw-2rem)] space-y-4 rounded-xl border border-white/70 bg-white/50 p-5 shadow-[0_22px_64px_rgba(73,105,223,0.14)] backdrop-blur-xl sm:max-w-[400px] sm:p-6 lg:bg-white/36 lg:shadow-[0_24px_72px_rgba(73,105,223,0.12)] xl:max-w-[420px]"
             >
               <div class="lg:hidden">
-                <img src="/logo-full.svg" alt="Yugo Dashboard" class="mb-4 h-10 w-auto" />
                 <h2 class="login-display text-heading font-semibold text-yugo-primary">Sign in to Yugo</h2>
                 <p class="mt-2 text-sm text-yugo-ink-secondary">Smart public transit operations for Kathmandu.</p>
               </div>
