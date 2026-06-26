@@ -1,0 +1,17 @@
+.contact-screen {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .contact-display {
+      font-family: 'Syne', sans-serif;
+    }
+
+    @media (max-height: 840px) and (min-width: 1024px) {
+      .contact-card-details {
+        display: none;
+      }
+
+      .contact-message {
+        min-height: 92px;
+      }
+}

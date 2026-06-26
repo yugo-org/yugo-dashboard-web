@@ -1,0 +1,17 @@
+.login-screen {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.login-display {
+  font-family: 'Syne', sans-serif;
+}
+
+@media (max-height: 760px) and (min-width: 1024px) {
+  .login-feature-grid {
+    display: none;
+  }
+
+  .login-animation {
+    max-width: 300px;
+  }
+}

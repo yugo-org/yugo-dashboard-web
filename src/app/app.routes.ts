@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/shell/app-shell.component';
 import { authGuard } from './core/guards/auth.guard';
 import { superAdminGuard } from './core/guards/super-admin.guard';
-import { ContactComponent } from './features/auth/contact/contact.component';
-import { LoginComponent } from './features/auth/login/login.component';
+import { ContactComponent } from './features/auth/contact/contact';
+import { LoginComponent } from './features/auth/login/login';
 import { SupportComponent } from './features/auth/support/support.component';
 
 export const routes: Routes = [
