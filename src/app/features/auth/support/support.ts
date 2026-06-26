@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import lottie, { AnimationItem } from 'lottie-web';
+import type { AnimationItem } from 'lottie-web';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
 import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 
@@ -152,6 +152,7 @@ export class SupportComponent implements AfterViewInit, OnDestroy {
 
   expandedFaq = signal(0);
   private faqAnimation?: AnimationItem;
+  private destroyed = false;
 
   faqs: SupportFaq[] = [
     {
@@ -185,7 +186,21 @@ export class SupportComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    void this.loadFaqAnimation();
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.faqAnimation?.destroy();
+  }
+
+  private async loadFaqAnimation(): Promise<void> {
     if (!this.faqAnimationHost) {
+      return;
+    }
+
+    const { default: lottie } = await import('lottie-web');
+    if (this.destroyed || !this.faqAnimationHost) {
       return;
     }
 
@@ -196,9 +211,5 @@ export class SupportComponent implements AfterViewInit, OnDestroy {
       autoplay: true,
       path: '/animations/faq.json'
     });
-  }
-
-  ngOnDestroy(): void {
-    this.faqAnimation?.destroy();
   }
 }

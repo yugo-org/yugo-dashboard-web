@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } fr
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import lottie, { AnimationItem } from 'lottie-web';
+import type { AnimationItem } from 'lottie-web';
 import { AuthService } from '@core/services/auth.service';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
 import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
@@ -19,6 +19,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
 
   loginForm!: ReturnType<FormBuilder['group']>;
   private animation?: AnimationItem;
+  private destroyed = false;
 
   constructor(
     private fb: FormBuilder,
@@ -37,7 +38,21 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   showPassword = signal(false);
 
   ngAfterViewInit(): void {
+    void this.loadAnimation();
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.animation?.destroy();
+  }
+
+  private async loadAnimation(): Promise<void> {
     if (!this.animationHost) {
+      return;
+    }
+
+    const { default: lottie } = await import('lottie-web');
+    if (this.destroyed || !this.animationHost) {
       return;
     }
 
@@ -48,10 +63,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
       autoplay: true,
       path: '/animations/login-character.json'
     });
-  }
-
-  ngOnDestroy(): void {
-    this.animation?.destroy();
   }
 
   get phoneError(): string | null {
