@@ -37,7 +37,7 @@ type PublicNavItem = {
 
         <button
           type="button"
-          class="mobile-menu-button flex h-11 items-center justify-center gap-2 rounded-full border border-white/70 bg-white/80 px-3 text-yugo-primary shadow-[0_10px_24px_rgba(73,105,223,0.08)] backdrop-blur md:hidden"
+          class="mobile-menu-button flex h-11 w-11 items-center justify-center text-yugo-primary md:hidden"
           (click)="toggleMobileMenu()"
           [attr.aria-expanded]="mobileMenuOpen()"
           [attr.aria-label]="mobileMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
@@ -47,7 +47,6 @@ type PublicNavItem = {
             <span class="mobile-menu-line" [class.opacity-0]="mobileMenuOpen()"></span>
             <span class="mobile-menu-line" [class.mobile-menu-line-bottom-open]="mobileMenuOpen()"></span>
           </span>
-          <span class="text-xs font-semibold uppercase tracking-[0.12em]">{{ mobileMenuOpen() ? 'Close' : 'Menu' }}</span>
         </button>
       </div>
     </header>
@@ -60,13 +59,12 @@ type PublicNavItem = {
         aria-label="Close navigation menu"
       ></button>
 
-      <aside class="public-display fixed inset-y-[4.75rem] right-4 z-40 flex w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.35rem] border border-white/75 bg-white/94 shadow-[0_24px_60px_rgba(73,105,223,0.18)] backdrop-blur-xl md:hidden">
-        <div class="border-b border-yugo-border/70 px-4 py-4">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-yugo-ink-muted">Yugo public</p>
-          <p class="mt-1 text-sm leading-6 text-yugo-ink-secondary">Overview, support, and contact in one place.</p>
+      <aside class="public-display fixed inset-x-4 top-[4.6rem] z-40 overflow-hidden rounded-[1.15rem] border border-white/75 bg-white/95 shadow-[0_20px_44px_rgba(73,105,223,0.14)] backdrop-blur-xl md:hidden">
+        <div class="border-b border-yugo-border/70 px-4 py-3">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-yugo-ink-muted">Navigation</p>
         </div>
 
-        <nav class="grid gap-2 px-3 py-3">
+        <nav class="grid gap-1.5 px-3 py-3">
           @for (item of navItems; track item.key) {
             <a
               [routerLink]="item.route"
@@ -74,16 +72,15 @@ type PublicNavItem = {
               [class.mobile-nav-item-active]="active === item.key"
               (click)="closeMobileMenu()"
             >
-              <span class="mobile-nav-dot"></span>
               <span>{{ item.label }}</span>
             </a>
           }
         </nav>
 
-        <div class="mt-auto border-t border-yugo-border/70 p-3">
+        <div class="border-t border-yugo-border/70 p-3 pt-2">
           <a
             routerLink="/"
-            class="public-signin-link flex h-11 items-center justify-center rounded-xl bg-yugo-primary text-sm font-semibold text-white shadow-[0_14px_30px_rgba(91,33,182,0.20)]"
+            class="public-signin-link flex h-10 items-center justify-center rounded-xl bg-yugo-primary text-sm font-semibold text-white shadow-[0_12px_24px_rgba(91,33,182,0.18)]"
             (click)="closeMobileMenu()"
           >
             <span>Sign in</span>
@@ -165,13 +162,12 @@ type PublicNavItem = {
     }
 
     .mobile-menu-button {
-      transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+      transition: transform 200ms ease, color 200ms ease, opacity 200ms ease;
     }
 
     .mobile-menu-button:hover {
       transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 16px 30px rgba(73, 105, 223, 0.12);
+      opacity: 0.8;
     }
 
     .mobile-menu-line {
@@ -195,17 +191,18 @@ type PublicNavItem = {
     .mobile-nav-item {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.75rem;
       border-radius: 1rem;
-      padding: 0.95rem 1rem;
+      padding: 0.8rem 1rem;
       color: var(--yugo-ink-secondary);
       transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
     }
 
     .mobile-nav-item:hover {
-      background: rgba(91, 33, 182, 0.06);
+      background: linear-gradient(135deg, rgba(91, 33, 182, 0.1), rgba(73, 105, 223, 0.04));
       color: var(--yugo-primary);
-      transform: translateX(2px);
+      transform: translateX(3px);
+      box-shadow: 0 12px 24px rgba(73, 105, 223, 0.08);
     }
 
     .mobile-nav-item-active {
@@ -220,6 +217,20 @@ type PublicNavItem = {
       border-radius: 999px;
       background: currentColor;
       opacity: 0.55;
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .mobile-nav-item:hover .mobile-nav-dot,
+    .mobile-nav-item-active .mobile-nav-dot {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    @media (hover: none) {
+      .mobile-nav-item:hover {
+        transform: none;
+        box-shadow: none;
+      }
     }
   `]
 })
