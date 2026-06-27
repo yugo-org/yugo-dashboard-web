@@ -14,7 +14,7 @@ interface SupportFaq {
   standalone: true,
   imports: [CommonModule, RouterLink, PublicHeaderComponent, PublicFooterComponent],
   template: `
-    <div class="support-screen min-h-screen bg-[#eef3fb] text-yugo-ink">
+    <div class="support-screen min-h-screen bg-yugo-bg-page text-yugo-ink">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(14,165,233,0.14),transparent_28%),radial-gradient(circle_at_82%_22%,rgba(245,197,24,0.13),transparent_26%),linear-gradient(135deg,#f8fbff_0%,#eef4ff_48%,#f7f6fb_100%)]"></div>
 
       <div class="relative mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-4 py-4 sm:px-6 lg:px-8">
