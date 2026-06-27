@@ -5,7 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '../auth/auth-service';
-import { noAuthGuard } from './no-auth-guard';
+import { noAuthGuard } from './no-auth.guard';
 
 @Component({ template: '<h1>Home Page</h1>' })
 class Home {}

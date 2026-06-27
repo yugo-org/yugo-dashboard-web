@@ -41,5 +41,104 @@
       "title": "सम्पर्कहरू",
       "description": "अपरेटरहरूको मुख्य सम्पर्क निर्देशिका।"
     }
+  },
+  "organizations": {
+    "eyebrow": "बस कम्पनी दर्ता",
+    "title": "संस्थाहरू",
+    "description": "Yugo सञ्जालभरि दर्ता भएका बस कम्पनी, तिनका अपरेटर र सवारी साधनको व्यवस्थापन गर्नुहोस्।",
+    "countLabel": "संस्थाहरू",
+    "createBtn": "संस्था बनाउनुहोस्",
+    "metrics": {
+      "totalOrgs": {
+        "title": "कुल संस्थाहरू",
+        "description": "दर्ता भएका बस कम्पनीहरू",
+        "tooltip": "दर्ताको सबै संस्थाहरू"
+      }
+    },
+    "table": {
+      "title": "संस्था सारांश",
+      "description": "Yugo सञ्जालमा दर्ता भएका सबै बस कम्पनीहरू।",
+      "viewBtn": "हेर्नुहोस्",
+      "columns": {
+        "name": "संस्था",
+        "type": "प्रकार",
+        "phone": "फोन",
+        "address": "ठेगाना",
+        "createdAt": "दर्ता मिति",
+        "actions": ""
+      }
+    }
+  },
+  "orgDetail": {
+    "backBtn": "सबै संस्थाहरू",
+    "members": {
+      "title": "सदस्यहरू",
+      "description": "यस संस्थामा नियुक्त कर्मचारीहरू।",
+      "addOperatorBtn": "अपरेटर थप्नुहोस्",
+      "addMemberBtn": "अवस्थित सदस्य थप्नुहोस्",
+      "columns": {
+        "name": "नाम",
+        "orgRole": "भूमिका",
+        "actions": ""
+      }
+    }
+  },
+  "orgForm": {
+    "title": "संस्था बनाउनुहोस्",
+    "description": "Yugo सञ्जालमा नयाँ बस कम्पनी दर्ता गर्नुहोस्।",
+    "label": {
+      "name": "संस्थाको नाम",
+      "regNumber": "दर्ता नम्बर",
+      "phone": "फोन",
+      "address": "ठेगाना"
+    },
+    "placeholder": {
+      "name": "जस्तै: रत्न बस सेवा",
+      "regNumber": "जस्तै: REG-2024-001",
+      "phone": "जस्तै: ०१-४०००००",
+      "address": "जस्तै: रत्नपार्क, काठमाडौं"
+    }
+  },
+  "operatorForm": {
+    "title": "अपरेटर बनाउनुहोस्",
+    "description": "नयाँ कन्डक्टर वा चालकको खाता बनाउनुहोस् र यस संस्थामा नियुक्त गर्नुहोस्।",
+    "label": {
+      "fullName": "पूरा नाम",
+      "phone": "फोन (नेपाल)",
+      "password": "पासवर्ड",
+      "orgRole": "भूमिका"
+    },
+    "placeholder": {
+      "fullName": "जस्तै: राम बहादुर",
+      "phone": "जस्तै: ९८००००००२",
+      "orgRole": "भूमिका छान्नुहोस्"
+    }
+  },
+  "memberForm": {
+    "title": "अवस्थित सदस्य थप्नुहोस्",
+    "description": "प्रयोगकर्ता ID मार्फत अवस्थित Yugo प्रयोगकर्तालाई यस संस्थामा थप्नुहोस्।",
+    "label": {
+      "userId": "प्रयोगकर्ता ID",
+      "orgRole": "भूमिका"
+    },
+    "placeholder": {
+      "userId": "प्रयोगकर्ता UUID टाँस्नुहोस्",
+      "orgRole": "भूमिका छान्नुहोस्"
+    }
+  },
+  "memberActions": {
+    "remove": "हटाउनुहोस्",
+    "confirmTitle": "सदस्य हटाउने?",
+    "confirmMessage": "यसले सदस्यलाई संस्थाबाट हटाउनेछ। प्रयोगकर्ताको खाता मेटिने छैन।"
+  },
+  "toast": {
+    "orgCreated": "संस्था सफलतापूर्वक बनाइयो",
+    "orgCreateFailed": "संस्था बनाउन असफल भयो",
+    "operatorCreated": "अपरेटरको खाता सफलतापूर्वक बनाइयो",
+    "operatorCreateFailed": "अपरेटर बनाउन असफल भयो",
+    "memberAdded": "सदस्य सफलतापूर्वक थपियो",
+    "memberAddFailed": "सदस्य थप्न असफल भयो",
+    "memberRemoved": "सदस्य हटाइयो",
+    "memberRemoveFailed": "सदस्य हटाउन असफल भयो"
   }
 }

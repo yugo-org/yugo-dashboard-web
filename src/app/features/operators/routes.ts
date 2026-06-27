@@ -5,6 +5,11 @@ export default [
   {
     path: '',
     providers: [provideTranslocoScope('operators')],
-    loadComponent: () => import('./page'),
+    loadComponent: () => import('./pages/organizations'),
+  },
+  {
+    path: ':orgId',
+    providers: [provideTranslocoScope('operators')],
+    loadComponent: () => import('./pages/org-detail'),
   },
 ] as Routes;

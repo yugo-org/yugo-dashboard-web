@@ -41,5 +41,104 @@
       "title": "Contacts",
       "description": "Primary operator contact directory."
     }
+  },
+  "organizations": {
+    "eyebrow": "Bus company registry",
+    "title": "Organizations",
+    "description": "Manage registered bus companies, their operators, and fleet across the Yugo network.",
+    "countLabel": "organizations",
+    "createBtn": "Create Organization",
+    "metrics": {
+      "totalOrgs": {
+        "title": "Total organizations",
+        "description": "Registered bus companies",
+        "tooltip": "All organizations in the registry"
+      }
+    },
+    "table": {
+      "title": "Organization overview",
+      "description": "All registered bus companies in the Yugo network.",
+      "viewBtn": "View",
+      "columns": {
+        "name": "Organization",
+        "type": "Type",
+        "phone": "Phone",
+        "address": "Address",
+        "createdAt": "Created",
+        "actions": ""
+      }
+    }
+  },
+  "orgDetail": {
+    "backBtn": "All Organizations",
+    "members": {
+      "title": "Members",
+      "description": "Staff assigned to this organization.",
+      "addOperatorBtn": "Add Operator",
+      "addMemberBtn": "Add Existing Member",
+      "columns": {
+        "name": "Name",
+        "orgRole": "Role",
+        "actions": ""
+      }
+    }
+  },
+  "orgForm": {
+    "title": "Create Organization",
+    "description": "Register a new bus company in the Yugo network.",
+    "label": {
+      "name": "Organization name",
+      "regNumber": "Registration number",
+      "phone": "Phone",
+      "address": "Address"
+    },
+    "placeholder": {
+      "name": "e.g. Ratna Bus Service",
+      "regNumber": "e.g. REG-2024-001",
+      "phone": "e.g. 01-4000000",
+      "address": "e.g. Ratna Park, Kathmandu"
+    }
+  },
+  "operatorForm": {
+    "title": "Create Operator",
+    "description": "Create a new conductor or driver account and assign them to this organization.",
+    "label": {
+      "fullName": "Full name",
+      "phone": "Phone (Nepal)",
+      "password": "Password",
+      "orgRole": "Role"
+    },
+    "placeholder": {
+      "fullName": "e.g. Ram Bahadur",
+      "phone": "e.g. 9800000002",
+      "orgRole": "Select a role"
+    }
+  },
+  "memberForm": {
+    "title": "Add Existing Member",
+    "description": "Add an existing Yugo user to this organization by their user ID.",
+    "label": {
+      "userId": "User ID",
+      "orgRole": "Role"
+    },
+    "placeholder": {
+      "userId": "Paste user UUID",
+      "orgRole": "Select a role"
+    }
+  },
+  "memberActions": {
+    "remove": "Remove",
+    "confirmTitle": "Remove member?",
+    "confirmMessage": "This will remove the member from the organization. The user account will not be deleted."
+  },
+  "toast": {
+    "orgCreated": "Organization created successfully",
+    "orgCreateFailed": "Failed to create organization",
+    "operatorCreated": "Operator account created successfully",
+    "operatorCreateFailed": "Failed to create operator",
+    "memberAdded": "Member added successfully",
+    "memberAddFailed": "Failed to add member",
+    "memberRemoved": "Member removed",
+    "memberRemoveFailed": "Failed to remove member"
   }
 }

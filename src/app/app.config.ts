@@ -79,23 +79,19 @@ export const appConfig: ApplicationConfig = {
     }),
     provideNgIconsConfig({}, withExceptionLogger()),
     provideSpartanHlm(),
-    provideAppInitializer(() => {
+    provideAppInitializer(async () => {
       // Eagerly instantiate ThemeService so it applies the `dark` class
       // before the first paint (prevents theme flicker on startup).
       inject(ThemeService);
       const authService = inject(AuthService);
       const languageService = inject(LanguageService);
 
-      authService.initializeSession().catch(() => {
-        // Startup should continue even if the auth refresh flow fails.
-      });
-
-      // `defaultLang` only initializes Transloco's active language.
-      // We still call LanguageService to apply app-level side effects:
-      // direction (rtl/ltr), calendar i18n, and locale registration.
-      languageService.setLanguage(getInitialLanguage()).catch(() => {
-        // Language setup should not block app bootstrap.
-      });
+      // Await both so the router starts with auth state and language already
+      // resolved. allSettled ensures neither failure blocks app bootstrap.
+      await Promise.allSettled([
+        authService.initializeSession(),
+        languageService.setLanguage(getInitialLanguage()),
+      ]);
     }),
 
     provideHlmSidebarConfig({
