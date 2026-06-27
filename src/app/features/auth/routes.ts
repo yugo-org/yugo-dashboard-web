@@ -10,16 +10,19 @@ export default [
   {
     path: 'login',
     title: 'login',
+    data: { preload: true },
     loadComponent: () => import('./login/login'),
   },
   {
     path: 'support',
     title: 'support',
+    data: { preload: true },
     loadComponent: () => import('./support/support'),
   },
   {
     path: 'contact',
     title: 'contact',
+    data: { preload: true },
     loadComponent: () => import('./contact/contact'),
   },
   {

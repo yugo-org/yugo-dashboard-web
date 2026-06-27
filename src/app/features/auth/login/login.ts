@@ -7,6 +7,7 @@ import { AuthService } from '@core/auth/auth-service';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
 import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 import { User } from '@shared/models/user';
+import { toast } from '@spartan-ng/brain/sonner';
 
 export const YUGO_PUBLIC_DEMO_USER = {
   id: 'yugo-admin-1',
@@ -120,6 +121,18 @@ export default class LoginComponent implements AfterViewInit, OnDestroy {
     this.error.set(null);
 
     const phone = this.loginForm.getRawValue().phone || '';
+    const password = this.loginForm.getRawValue().password || '';
+
+    if (!this.isValidDemoLogin(phone, password)) {
+      const message = 'Invalid phone or password.';
+      this.error.set(message);
+      this.isLoading.set(false);
+      toast.error('Login failed', {
+        description: message,
+      });
+      return;
+    }
+
     const user: User = {
       ...YUGO_PUBLIC_DEMO_USER,
       id: phone.startsWith('974') ? 'yugo-operator-1' : 'yugo-admin-1',
@@ -132,10 +145,21 @@ export default class LoginComponent implements AfterViewInit, OnDestroy {
 
     this.localStorage?.setItem('token', 'yugo-demo-token');
     this.authService.setUser(user);
+    toast.success('Login successful', {
+      description: `Welcome back, ${user.name}.`,
+    });
 
     void this.router.navigate(['/dashboard']).finally(() => {
       this.isLoading.set(false);
     });
+  }
+
+  private isValidDemoLogin(phone: string, password: string): boolean {
+    if (password !== 'demo123') {
+      return false;
+    }
+
+    return phone === '9841234567' || phone === '9741234567';
   }
 
   private async loadAnimation(): Promise<void> {

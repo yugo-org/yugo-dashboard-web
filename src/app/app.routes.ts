@@ -13,6 +13,7 @@ export const routes: Routes = [
   {
     path: '',
     component: EmptyLayout,
+    data: { preload: true },
     loadChildren: () => import('./features/auth/routes'),
   },
 
