@@ -1,0 +1,109 @@
+<div *transloco="let t; prefix: 'dashboard1.adminOverview'" class="@container/main flex flex-col gap-2">
+  <div class="flex flex-col gap-4 md:gap-6">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+      @for (card of cards(); track card.title) {
+        <adm-metric-card
+          [title]="t(card.title)"
+          [tooltip]="t(card.tooltip)"
+          [value]="card.value"
+          [description]="t(card.description)"
+          [icon]="card.icon"
+          [chartData]="card.chartData"
+          [chartColor]="card.chartColor"
+          [trendValue]="card.trendValue"
+          [trendUp]="card.trendUp"
+        />
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <section hlmCard class="xl:col-span-2">
+        <header hlmCardHeader>
+          <h1 hlmCardTitle class="text-base font-semibold">{{ t('charts.revenueByRoute.title') }}</h1>
+          <p hlmCardDescription>{{ t('charts.revenueByRoute.description') }}</p>
+        </header>
+        <main hlmCardContent class="w-full overflow-hidden">
+          <apx-chart
+            [series]="routeRevenueChart().series!"
+            [chart]="routeRevenueChart().chart!"
+            [xaxis]="routeRevenueChart().xaxis!"
+            [yaxis]="routeRevenueChart().yaxis!"
+            [legend]="routeRevenueChart().legend!"
+            [fill]="routeRevenueChart().fill!"
+            [stroke]="routeRevenueChart().stroke!"
+            [dataLabels]="routeRevenueChart().dataLabels!"
+            [grid]="routeRevenueChart().grid!"
+            [colors]="routeRevenueChart().colors!"
+          />
+        </main>
+      </section>
+
+      <section hlmCard>
+        <header hlmCardHeader>
+          <h1 hlmCardTitle class="text-base font-semibold">{{ t('charts.fleetSpeed.title') }}</h1>
+          <p hlmCardDescription>{{ t('charts.fleetSpeed.description') }}</p>
+        </header>
+        <main hlmCardContent class="w-full overflow-hidden">
+          <apx-chart
+            [series]="fleetChart().series!"
+            [chart]="fleetChart().chart!"
+            [plotOptions]="fleetChart().plotOptions!"
+            [dataLabels]="fleetChart().dataLabels!"
+            [legend]="fleetChart().legend!"
+            [xaxis]="fleetChart().xaxis!"
+            [yaxis]="fleetChart().yaxis!"
+            [grid]="fleetChart().grid!"
+            [colors]="fleetChart().colors!"
+          />
+        </main>
+      </section>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section hlmCard>
+        <header hlmCardHeader>
+          <h1 hlmCardTitle class="text-base font-semibold">{{ t('table.title') }}</h1>
+          <p hlmCardDescription>{{ t('table.description') }}</p>
+        </header>
+        <main hlmCardContent>
+          <adm-data-table [columns]="tripColumns" [data]="trips()" [paginationState]="{ pageIndex: 0, pageSize: 5 }" [pageSizeOptions]="[5, 10]">
+            <ng-template #statusCell let-context>
+              <span
+                hlmBadge
+                variant="outline"
+                [class.text-green-700]="context.getValue() === 'COMPLETED'"
+                [class.text-amber-700]="context.getValue() === 'PENDING'"
+                [class.text-destructive]="context.getValue() === 'FAILED'"
+              >
+                {{ context.getValue() }}
+              </span>
+            </ng-template>
+          </adm-data-table>
+        </main>
+      </section>
+
+      <section hlmCard class="h-full">
+        <header hlmCardHeader>
+          <h1 hlmCardTitle class="text-base font-semibold">{{ t('operatorLoad.title') }}</h1>
+          <p hlmCardDescription>{{ t('operatorLoad.description') }}</p>
+        </header>
+        <main hlmCardContent class="flex flex-col gap-4">
+          @for (item of operatorLoad(); track item.id) {
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium">{{ item.name }}</p>
+                  <p class="text-muted-foreground text-xs">{{ item.routes }} {{ t('operatorLoad.linkedRoutes') }}</p>
+                </div>
+                <span class="text-muted-foreground text-sm">{{ item.share }}%</span>
+              </div>
+              <div class="bg-muted h-2 rounded-full">
+                <div class="bg-primary h-2 rounded-full" [style.width.%]="item.share"></div>
+              </div>
+            </div>
+          }
+        </main>
+      </section>
+    </div>
+  </div>
+</div>

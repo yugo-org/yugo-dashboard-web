@@ -1,0 +1,41 @@
+{
+  "page": {
+    "eyebrow": "Conductor operations",
+    "title": "Conductors",
+    "description": "Review conductor accounts and recent trip validation activity connected to fare collection workflows.",
+    "countLabel": "conductors",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "conductors": {
+        "title": "Conductors",
+        "description": "Assigned staff accounts",
+        "tooltip": "All conductors in the dataset"
+      },
+      "tripsHandled": {
+        "title": "Trips handled",
+        "description": "Recorded trip validations",
+        "tooltip": "Trips under conductor activity"
+      },
+      "completedTrips": {
+        "title": "Completed trips",
+        "description": "Closed successfully",
+        "tooltip": "Completed conductor trips"
+      },
+      "pendingTrips": {
+        "title": "Pending trips",
+        "description": "Needs attention",
+        "tooltip": "Pending validations"
+      }
+    },
+    "table": {
+      "title": "Conductor overview",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "conductor": "Conductor",
+        "trips": "Trips",
+        "completed": "Completed",
+        "pending": "Pending"
+      }
+    }
+  }
+}

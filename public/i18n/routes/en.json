@@ -1,0 +1,46 @@
+{
+  "page": {
+    "eyebrow": "Corridor management",
+    "title": "Routes & Stops",
+    "description": "Inspect service corridors, end points, stop density, fare rates, and operator ownership across the route map.",
+    "countLabel": "routes",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "activeRoutes": {
+        "title": "Active routes",
+        "description": "Operational transit corridors",
+        "tooltip": "Active routes in service"
+      },
+      "totalStops": {
+        "title": "Total stops",
+        "description": "Mapped stop locations",
+        "tooltip": "Stops available in the dataset"
+      },
+      "averageStops": {
+        "title": "Average stop count",
+        "description": "Stops served per route",
+        "tooltip": "Average stop density"
+      },
+      "averageFare": {
+        "title": "Average fare",
+        "description": "Per kilometer across routes",
+        "tooltip": "Average fare rate"
+      }
+    },
+    "table": {
+      "title": "Route registry",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "route": "Route",
+        "direction": "Direction",
+        "stops": "Stops",
+        "fare": "Fare / Km",
+        "status": "Status"
+      }
+    },
+    "stops": {
+      "title": "Mapped stops",
+      "description": "Current stop points available in the dataset."
+    }
+  }
+}

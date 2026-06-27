@@ -1,0 +1,187 @@
+{
+  "theme": {
+    "light": "उज्यालो",
+    "dark": "गाढा"
+  },
+  "commandPalette": {
+    "search": "खोज्नुहोस्",
+    "placeholder": "आदेश टाइप गर्नुहोस् वा खोज्नुहोस्...",
+    "noResults": "कुनै परिणाम भेटिएन।",
+    "navigation": "नेभिगेसन",
+    "quickActions": "द्रुत कार्यहरू",
+    "language": "भाषा",
+    "theme": "थिम",
+    "collapseSidebar": "साइडबार संक्षिप्त गर्नुहोस्",
+    "expandSidebar": "साइडबार विस्तार गर्नुहोस्"
+  },
+  "navUser": {
+    "account": "खाता",
+    "subscription": "सदस्यता",
+    "pro": "प्रो",
+    "theme": "थिम",
+    "language": "भाषा",
+    "help": "सहायता तथा समर्थन",
+    "logout": "लगआउट"
+  },
+  "header": {
+    "toggleTheme": "थिम परिवर्तन गर्नुहोस्",
+    "closeSidebar": "साइडबार बन्द गर्नुहोस्",
+    "openSidebar": "साइडबार खोल्नुहोस्"
+  },
+  "breadcrumbs": {
+    "home": "गृहपृष्ठ"
+  },
+  "titles": {
+    "login": "लगइन",
+    "signup": "दर्ता",
+    "resetPassword": "पासवर्ड बिर्सनुभयो",
+    "twoStepVerification": "दुई-चरण प्रमाणीकरण",
+    "dashboard": "ड्यासबोर्ड",
+    "dashboard-1": "ड्यासबोर्ड १",
+    "dashboard-2": "ड्यासबोर्ड २",
+    "users": "प्रयोगकर्ताहरू",
+    "operators": "अपरेटरहरू",
+    "routes": "मार्गहरू र बस स्टपहरू",
+    "fares": "भाडा व्यवस्थापन",
+    "transactions": "कारोबारहरू",
+    "fleet": "सवारी साधन निगरानी",
+    "conductors": "कन्डक्टरहरू",
+    "evaluation": "मूल्याङ्कन",
+    "audit": "अडिट लगहरू",
+    "notFound": "पृष्ठ फेला परेन",
+    "unauthorized": "अनधिकृत",
+    "serviceUnavailable": "सेवा उपलब्ध छैन",
+    "overview": "सारांश",
+    "analytics": "विश्लेषण",
+    "reports": "प्रतिवेदनहरू",
+    "settings": "सेटिङहरू",
+    "calendar": "क्यालेन्डर",
+    "tasks": "कार्यहरू"
+  },
+  "navigation": {
+    "application": "अनुप्रयोग",
+    "pages": "पृष्ठहरू",
+    "authentication": "प्रमाणीकरण",
+    "errors": "त्रुटिहरू",
+    "login": "लगइन",
+    "signup": "दर्ता",
+    "resetPassword": "पासवर्ड बिर्सनुभयो",
+    "twoStepVerification": "दुई-चरण प्रमाणीकरण",
+    "dashboard": "ड्यासबोर्ड",
+    "dashboard-1": "ड्यासबोर्ड १",
+    "dashboard-2": "ड्यासबोर्ड २",
+    "tasks": "कार्यहरू",
+    "calendar": "क्यालेन्डर",
+    "users": "प्रयोगकर्ताहरू",
+    "operators": "अपरेटरहरू",
+    "routesStops": "मार्गहरू र बस स्टपहरू",
+    "fares": "भाडा व्यवस्थापन",
+    "transactions": "कारोबारहरू",
+    "fleet": "सवारी साधन निगरानी",
+    "conductors": "कन्डक्टरहरू",
+    "evaluation": "मूल्याङ्कन",
+    "audit": "अडिट लगहरू",
+    "settings": "सेटिङहरू",
+    "main": "मुख्य",
+    "operations": "सञ्चालन",
+    "analytics": "विश्लेषण",
+    "system": "प्रणाली",
+    "brandTitle": "Yugo ड्यासबोर्ड",
+    "brandSubtitle": "यातायात सञ्चालन",
+    "other": "अन्य",
+    "notFound": "पृष्ठ फेला परेन",
+    "unauthorized": "अनधिकृत",
+    "serviceUnavailable": "सेवा उपलब्ध छैन"
+  },
+  "pagination": {
+    "itemsPerPage": "प्रति पृष्ठ वस्तुहरू",
+    "nextPage": "अर्को पृष्ठ",
+    "previousPage": "अघिल्लो पृष्ठ",
+    "firstPage": "पहिलो पृष्ठ",
+    "lastPage": "अन्तिम पृष्ठ",
+    "rowSelected": "{{total}} मध्ये {{selected}} पङ्क्ति चयन गरियो",
+    "page": "पृष्ठ {{page}} / {{totalPages}}"
+  },
+  "common": {
+    "noData": "कुनै डाटा उपलब्ध छैन।",
+    "clearFilter": "फिल्टर हटाउनुहोस्",
+    "searchPlaceholder": "खोज्नुहोस्...",
+    "unsavedChangesWarning": "तपाईंका परिवर्तनहरू सुरक्षित भएका छैनन्। सुरक्षित नगरी बाहिर निस्कन चाहनुहुन्छ?"
+  },
+  "actionDropdown": {
+    "edit": "सम्पादन गर्नुहोस्",
+    "makeCopy": "प्रतिलिपि बनाउनुहोस्",
+    "favorite": "मनपर्ने",
+    "delete": "मेटाउनुहोस्"
+  },
+  "buttons": {
+    "submit": "पेश गर्नुहोस्",
+    "cancel": "रद्द गर्नुहोस्",
+    "close": "बन्द गर्नुहोस्",
+    "confirm": "पुष्टि गर्नुहोस्",
+    "edit": "सम्पादन",
+    "delete": "मेटाउनुहोस्",
+    "save": "सुरक्षित गर्नुहोस्",
+    "update": "अद्यावधिक गर्नुहोस्",
+    "columns": "स्तम्भहरू",
+    "refresh": "रिफ्रेस गर्नुहोस्",
+    "clear": "खाली गर्नुहोस्",
+    "import": "आयात गर्नुहोस्",
+    "export": "निर्यात गर्नुहोस्",
+    "clearFilter": "फिल्टर हटाउनुहोस्",
+    "addNew": "नयाँ थप्नुहोस्",
+    "pinStart": "सुरुमा पिन गर्नुहोस्",
+    "pinEnd": "अन्त्यमा पिन गर्नुहोस्",
+    "pinLeft": "बायाँ पिन गर्नुहोस्",
+    "pinRight": "दायाँ पिन गर्नुहोस्",
+    "unpin": "पिन हटाउनुहोस्"
+  },
+  "sort": {
+    "asc": "बढ्दो",
+    "desc": "घट्दो"
+  },
+  "validation": {
+    "required": "यो फिल्ड अनिवार्य छ।",
+    "minLength": "यो फिल्ड कम्तीमा {{ min }} अक्षरको हुनुपर्छ।",
+    "maxLength": "यो फिल्ड {{ max }} अक्षरभन्दा लामो हुन सक्दैन।",
+    "email": "कृपया मान्य इमेल ठेगाना प्रविष्ट गर्नुहोस्।",
+    "invalid": "यो फिल्ड मान्य छैन।",
+    "min": "यो मान कम्तीमा {{ min }} हुनुपर्छ।",
+    "max": "यो मान {{ max }} भन्दा बढी हुन सक्दैन।",
+    "pattern": "यो फिल्ड {{ pattern }} ढाँचाअनुसार हुनुपर्छ।",
+    "passwordMismatch": "पासवर्डहरू मेल खाँदैनन्।",
+    "endBeforeStart": "अन्तिम मिति सुरु मितिपछि हुनुपर्छ।"
+  },
+  "countryPicker": {
+    "selectCountryPlaceholder": "देश चयन गर्नुहोस्...",
+    "searchCountryPlaceholder": "देश खोज्नुहोस्..."
+  },
+  "phoneNumberPicker": {
+    "selectCountryPlaceholder": "देशको कोड चयन गर्नुहोस्...",
+    "searchCountryPlaceholder": "देश खोज्नुहोस्...",
+    "enterPhoneNumberPlaceholder": "फोन नम्बर प्रविष्ट गर्नुहोस्..."
+  },
+  "notifications": {
+    "title": "सूचनाहरू",
+    "markAllAsRead": "सबै पढिएको रूपमा चिन्ह लगाउनुहोस्",
+    "clearAll": "सबै हटाउनुहोस्",
+    "noNotifications": "कुनै सूचना छैन",
+    "noNotificationsDescription": "तपाईं सबै सूचनासँग अद्यावधिक हुनुहुन्छ। नयाँ सूचनाहरू यहाँ देखिनेछन्।",
+    "actions": {
+      "commentedOn": "मा टिप्पणी गर्नुभयो",
+      "liked": "मन पराउनुभयो",
+      "shared": "साझा गर्नुभयो",
+      "mentionedYouIn": "तपाईंलाई उल्लेख गर्नुभयो",
+      "repliedTo": "लाई जवाफ दिनुभयो",
+      "assignedYouTo": "तपाईंलाई जिम्मा दिनुभयो"
+    },
+    "subjects": {
+      "yourPost": "तपाईंको पोस्ट",
+      "theProject": "परियोजना",
+      "aTask": "कार्य",
+      "anIssue": "समस्या",
+      "aDocument": "कागजात",
+      "theReport": "प्रतिवेदन"
+    }
+  }
+}

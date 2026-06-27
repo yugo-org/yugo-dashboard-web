@@ -1,79 +1,117 @@
 import { Routes } from '@angular/router';
-import { AppShellComponent } from './layout/shell/app-shell';
-import { authGuard } from './core/guards/auth.guard';
-import { superAdminGuard } from './core/guards/super-admin.guard';
-import { ContactComponent } from './features/auth/contact/contact';
-import { LoginComponent } from './features/auth/login/login';
-import { SupportComponent } from './features/auth/support/support';
+import { authGuard } from './core/guards/auth-guard';
+import { superAdminGuard } from './core/guards/super-admin-guard';
+import { MainLayout } from './layout/app/layout';
+import { EmptyLayout } from './layout/empty/empty';
 
 export const routes: Routes = [
-  { path: '', component: LoginComponent, pathMatch: 'full' },
-  { path: 'support', component: SupportComponent },
-  { path: 'contact', component: ContactComponent },
   {
     path: '',
-    component: AppShellComponent,
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: '',
+    component: EmptyLayout,
+    loadChildren: () => import('./features/auth/routes'),
+  },
+
+  {
+    path: '',
+    component: MainLayout,
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        loadChildren: () => import('./features/dashboard/dashboard.routes'),
-        data: { title: 'Dashboard' }
+        title: 'dashboard',
+        data: { breadcrumb: 'navigation.dashboard' },
+        loadChildren: () => import('./features/dashboard/routes'),
       },
       {
         path: 'users',
-        loadChildren: () => import('./features/users/users.routes'),
-        data: { title: 'Users' },
-        canActivate: [superAdminGuard]
+        title: 'users',
+        data: { breadcrumb: 'navigation.users', preload: true },
+        canActivate: [superAdminGuard],
+        loadChildren: () => import('./features/users/routes'),
       },
       {
         path: 'operators',
-        loadChildren: () => import('./features/operators/operators.routes'),
-        data: { title: 'Operators' },
-        canActivate: [superAdminGuard]
+        title: 'operators',
+        data: { breadcrumb: 'navigation.operators' },
+        canActivate: [superAdminGuard],
+        loadChildren: () => import('./features/operators/routes'),
       },
       {
         path: 'routes',
-        loadChildren: () => import('./features/routes/routes.routes'),
-        data: { title: 'Routes & Stops' }
+        title: 'routes',
+        data: { breadcrumb: 'navigation.routesStops' },
+        loadChildren: () => import('./features/routes-stops/routes'),
       },
       {
         path: 'fares',
-        loadChildren: () => import('./features/fares/fares.routes'),
-        data: { title: 'Fare Management' }
+        title: 'fares',
+        data: { breadcrumb: 'navigation.fares' },
+        loadChildren: () => import('./features/fares/routes'),
       },
       {
         path: 'transactions',
-        loadChildren: () => import('./features/transactions/transactions.routes'),
-        data: { title: 'Transactions' }
+        title: 'transactions',
+        data: { breadcrumb: 'navigation.transactions' },
+        loadChildren: () => import('./features/transactions/routes'),
       },
       {
         path: 'fleet',
-        loadChildren: () => import('./features/fleet/fleet.routes'),
-        data: { title: 'Fleet Monitoring' }
+        title: 'fleet',
+        data: { breadcrumb: 'navigation.fleet' },
+        loadChildren: () => import('./features/fleet/routes'),
       },
       {
         path: 'conductors',
-        loadChildren: () => import('./features/conductors/conductors.routes'),
-        data: { title: 'Conductors' }
+        title: 'conductors',
+        data: { breadcrumb: 'navigation.conductors' },
+        loadChildren: () => import('./features/conductors/routes'),
       },
       {
         path: 'evaluation',
-        loadChildren: () => import('./features/evaluation/evaluation.routes'),
-        data: { title: 'Evaluation' },
-        canActivate: [superAdminGuard]
+        title: 'evaluation',
+        data: { breadcrumb: 'navigation.evaluation' },
+        canActivate: [superAdminGuard],
+        loadChildren: () => import('./features/evaluation/routes'),
       },
       {
         path: 'audit',
-        loadChildren: () => import('./features/audit/audit.routes'),
-        data: { title: 'Audit Logs' }
+        title: 'audit',
+        data: { breadcrumb: 'navigation.audit' },
+        loadChildren: () => import('./features/audit/routes'),
+      },
+      {
+        path: 'calendar',
+        title: 'calendar',
+        data: { breadcrumb: 'navigation.calendar', preload: true },
+        loadChildren: () => import('./features/calendar/routes'),
+      },
+      {
+        path: 'tasks',
+        title: 'tasks',
+        data: { breadcrumb: 'navigation.tasks' },
+        loadChildren: () => import('./features/tasks/routes'),
       },
       {
         path: 'settings',
-        loadChildren: () => import('./features/settings/settings.routes'),
-        data: { title: 'Settings' }
+        title: 'settings',
+        data: { breadcrumb: 'navigation.settings', preload: true },
+        loadChildren: () => import('./features/settings/routes'),
       },
-    ]
+    ],
   },
-  { path: '**', redirectTo: '' }
+
+  {
+    path: '',
+    component: EmptyLayout,
+    loadChildren: () => import('./features/errors/routes'),
+  },
+
+  { path: '**', redirectTo: '404-not-found' },
 ];

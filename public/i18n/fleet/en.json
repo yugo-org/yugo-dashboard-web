@@ -1,0 +1,42 @@
+{
+  "page": {
+    "eyebrow": "Live fleet monitoring",
+    "title": "Fleet Monitoring",
+    "description": "Review telemetry freshness, route assignment, speed, heading, and battery health across the sample fleet.",
+    "countLabel": "vehicles",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "trackedBuses": {
+        "title": "Tracked buses",
+        "description": "Sending telemetry",
+        "tooltip": "Vehicles in the sample fleet"
+      },
+      "averageSpeed": {
+        "title": "Average speed",
+        "description": "Current moving average",
+        "tooltip": "Average speed across vehicles"
+      },
+      "averageBattery": {
+        "title": "Average battery",
+        "description": "Battery level across the fleet",
+        "tooltip": "Average battery reserve"
+      },
+      "activeRoutes": {
+        "title": "Active routes",
+        "description": "Routes currently linked",
+        "tooltip": "Distinct route assignments"
+      }
+    },
+    "table": {
+      "title": "Fleet telemetry",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "vehicle": "Vehicle",
+        "speed": "Speed",
+        "heading": "Heading",
+        "battery": "Battery",
+        "updated": "Updated"
+      }
+    }
+  }
+}

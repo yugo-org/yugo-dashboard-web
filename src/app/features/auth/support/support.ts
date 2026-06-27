@@ -1,7 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import type { AnimationItem } from 'lottie-web';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
 import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
 
@@ -48,7 +47,7 @@ interface SupportFaq {
           <div class="mt-14 grid items-start gap-12 lg:grid-cols-[minmax(340px,430px)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
             <section class="space-y-10">
               <div>
-                <h2 class="support-display text-heading font-semibold text-yugo-ink">Passenger app</h2>
+                <h2 class="support-display text-2xl font-semibold text-yugo-ink">Passenger app</h2>
                 <p class="mt-3 text-sm leading-7 text-yugo-ink-secondary">
                   Passenger accounts are created from the mobile app. Download it to register, verify your phone, manage wallet fares, and view trip history.
                 </p>
@@ -77,7 +76,7 @@ interface SupportFaq {
               </div>
 
               <div class="border-t border-yugo-border/70 pt-8">
-                <h2 class="support-display text-heading font-semibold text-yugo-ink">Still confused?</h2>
+                <h2 class="support-display text-2xl font-semibold text-yugo-ink">Still confused?</h2>
                 <p class="mt-3 text-sm leading-7 text-yugo-ink-secondary">
                   Send us your question for operator registration, organization onboarding, app issues, wallet help, or dashboard access.
                 </p>
@@ -89,7 +88,7 @@ interface SupportFaq {
 
             <section class="min-w-0">
               <div class="mb-7">
-                <h2 class="support-display text-heading font-semibold text-yugo-ink">Common questions</h2>
+                <h2 class="support-display text-2xl font-semibold text-yugo-ink">Common questions</h2>
                 <p class="mt-1 text-sm text-yugo-ink-secondary">Open the topic that matches what you need.</p>
               </div>
 
@@ -121,64 +120,40 @@ interface SupportFaq {
       </div>
     </div>
   `,
-  styles: [`
-    .support-screen {
-      font-family: 'DM Sans', sans-serif;
-    }
-
-    .support-display {
-      font-family: 'Syne', sans-serif;
-    }
-
-    .animate-faq {
-      animation: faq-in 180ms ease-out both;
-    }
-
-    @keyframes faq-in {
-      from {
-        opacity: 0;
-        transform: translateY(-0.25rem);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-  `]
+  styleUrl: './support.css',
 })
-export class SupportComponent implements AfterViewInit, OnDestroy {
+export default class SupportComponent implements AfterViewInit, OnDestroy {
   @ViewChild('faqAnimationHost') private faqAnimationHost?: ElementRef<HTMLElement>;
 
-  expandedFaq = signal(0);
-  private faqAnimation?: AnimationItem;
+  readonly expandedFaq = signal(0);
+  private faqAnimation?: { destroy(): void };
   private destroyed = false;
 
-  faqs: SupportFaq[] = [
+  readonly faqs: SupportFaq[] = [
     {
       question: 'How do passengers register?',
-      answer: 'Passengers register from the Yugo mobile app. The app handles phone verification, account setup, wallet access, and trip history.'
+      answer: 'Passengers register from the Yugo mobile app. The app handles phone verification, account setup, wallet access, and trip history.',
     },
     {
       question: 'Can operators register themselves?',
-      answer: 'Operators and organizations should contact Yugo first. We verify the organization, route responsibilities, fleet details, and dashboard access requirements before onboarding.'
+      answer: 'Operators and organizations should contact Yugo first. We verify the organization, route responsibilities, fleet details, and dashboard access requirements before onboarding.',
     },
     {
       question: 'Where do I get dashboard access?',
-      answer: 'Dashboard access is for Yugo administrators, operators, and approved organization members. If your organization is already onboarded, contact your admin or send us an access inquiry.'
+      answer: 'Dashboard access is for Yugo administrators, operators, and approved organization members. If your organization is already onboarded, contact your admin or send us an access inquiry.',
     },
     {
       question: 'What should I do for wallet or fare issues?',
-      answer: 'Use the passenger app for basic wallet history. For failed top-ups, fare deductions, refunds, or reconciliation questions, send a contact inquiry with your phone number and trip details.'
+      answer: 'Use the passenger app for basic wallet history. For failed top-ups, fare deductions, refunds, or reconciliation questions, send a contact inquiry with your phone number and trip details.',
     },
     {
       question: 'Does Yugo support QR and NFC fares?',
-      answer: 'Yes. Yugo is designed around QR/NFC fare validation, wallet-backed payments, route operations, fleet monitoring, and audit trails for public transit workflows.'
+      answer: 'Yes. Yugo is designed around QR/NFC fare validation, wallet-backed payments, route operations, fleet monitoring, and audit trails for public transit workflows.',
     },
     {
       question: 'Who should use the contact page?',
-      answer: 'Use it for operator registration, organization onboarding, passenger app support, wallet questions, technical issues, or general Yugo inquiries.'
-    }
+      answer: 'Use it for operator registration, organization onboarding, passenger app support, wallet questions, technical issues, or general Yugo inquiries.',
+    },
   ];
 
   toggleFaq(index: number): void {
@@ -199,7 +174,9 @@ export class SupportComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const { default: lottie } = await import('lottie-web');
+    const lottieModule = await import('lottie-web');
+    const lottie = lottieModule.default;
+
     if (this.destroyed || !this.faqAnimationHost) {
       return;
     }
@@ -209,7 +186,7 @@ export class SupportComponent implements AfterViewInit, OnDestroy {
       renderer: 'svg',
       loop: true,
       autoplay: true,
-      path: '/animations/faq.json'
+      path: '/animations/faq.json',
     });
   }
 }

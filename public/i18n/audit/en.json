@@ -1,0 +1,42 @@
+{
+  "page": {
+    "eyebrow": "Audit trail",
+    "title": "Audit Logs",
+    "description": "Inspect trip lifecycle events, fare outcomes, validation status, and route activity for review.",
+    "countLabel": "events",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "auditEvents": {
+        "title": "Audit events",
+        "description": "Trip lifecycle records",
+        "tooltip": "Events in the audit trail"
+      },
+      "completedEvents": {
+        "title": "Completed events",
+        "description": "Successful lifecycle events",
+        "tooltip": "Completed audit events"
+      },
+      "pendingReview": {
+        "title": "Pending review",
+        "description": "Requires attention",
+        "tooltip": "Pending audit items"
+      },
+      "failedEvents": {
+        "title": "Failed events",
+        "description": "Needs escalation",
+        "tooltip": "Failed audit events"
+      }
+    },
+    "table": {
+      "title": "Audit overview",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "event": "Event",
+        "route": "Route",
+        "boarded": "Boarded",
+        "alighted": "Alighted",
+        "status": "Status"
+      }
+    }
+  }
+}

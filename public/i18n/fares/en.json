@@ -1,0 +1,41 @@
+{
+  "page": {
+    "eyebrow": "Fare policy control",
+    "title": "Fare Management",
+    "description": "Monitor fare-per-kilometer settings by route and compare estimated trip pricing.",
+    "countLabel": "fare rules",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "averageFare": {
+        "title": "Average fare",
+        "description": "Per kilometer",
+        "tooltip": "Average configured fare"
+      },
+      "highestRate": {
+        "title": "Highest rate",
+        "description": "Highest configured fare",
+        "tooltip": "Peak route fare rate"
+      },
+      "fareRoutes": {
+        "title": "Fare routes",
+        "description": "Routes using configured rates",
+        "tooltip": "Routes with fare setup"
+      },
+      "averageEstimate": {
+        "title": "Average estimate",
+        "description": "Estimated trip ticket value",
+        "tooltip": "Estimated route fare values"
+      }
+    },
+    "table": {
+      "title": "Fare rules",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "route": "Route",
+        "fareKm": "Fare / Km",
+        "estimate": "Estimated Fare",
+        "status": "Status"
+      }
+    }
+  }
+}

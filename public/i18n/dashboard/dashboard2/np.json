@@ -1,0 +1,181 @@
+{
+  "header": {
+    "title": "नियन्त्रण कक्ष",
+    "subtitle": "मार्ग, यात्रु, सवारी साधन र भाडा कारोबारको सञ्चालन अवस्थाको समग्र दृश्य।",
+    "filterBy": "फिल्टर गर्नुहोस्",
+    "export": "निर्यात गर्नुहोस्"
+  },
+  "stats": {
+    "totalSales": {
+      "label": "यात्रा आम्दानी",
+      "changeDescription": "हालको नमुनाको स्थिति"
+    },
+    "totalOrders": {
+      "label": "सम्पन्न यात्राहरू",
+      "changeDescription": "सक्रिय मार्गको अवस्था"
+    },
+    "totalVisitors": {
+      "label": "समावेश गरिएका प्रयोगकर्ताहरू",
+      "changeDescription": "हालको दायराभित्रका व्यक्तिहरू"
+    },
+    "refunded": {
+      "label": "सक्रिय बसहरू",
+      "changeDescription": "सवारी साधनको अवस्था"
+    }
+  },
+  "recentActivity": {
+    "title": "हालैका गतिविधिहरू",
+    "period": "अवधि",
+    "columns": {
+      "user": "प्रयोगकर्ता",
+      "status": "स्थिति",
+      "id": "आईडी",
+      "date": "मिति",
+      "amount": "रकम"
+    },
+    "footer": "हालको डाटासेटका पछिल्ला सञ्चालन घटनाहरू।",
+    "description": "Yugo नमुना डाटाबाट लोड गरिएका यात्रा र भाडा घटनाहरू",
+    "status": {
+      "New": "सम्पन्न",
+      "Suspended": "प्रतीक्षारत",
+      "Delete": "असफल"
+    }
+  },
+  "filter": {
+    "title": "फिल्टर विकल्पहरू",
+    "description": "आफ्नो ड्यासबोर्ड दृश्य अनुकूलित गर्नुहोस्",
+    "dateRange": "मिति दायरा",
+    "status": "स्थिति",
+    "minAmount": "न्यूनतम रकम",
+    "maxAmount": "अधिकतम रकम",
+    "dateOptions": {
+      "all": "सबै समय",
+      "today": "आज",
+      "week": "यस हप्ता",
+      "month": "यस महिना",
+      "year": "यस वर्ष"
+    },
+    "statusOptions": {
+      "all": "सबै स्थिति",
+      "new": "नयाँ",
+      "suspended": "प्रतीक्षारत",
+      "delete": "असफल"
+    },
+    "reset": "रिसेट गर्नुहोस्",
+    "apply": "फिल्टर लागू गर्नुहोस्"
+  },
+  "revenueChart": {
+    "title": "आम्दानीको प्रवृत्ति",
+    "value": "रु १४,३२४",
+    "change": "६.५%",
+    "period": "महिना",
+    "series": {
+      "desktop": "उच्च माग भएका मार्गहरू",
+      "mobile": "दोस्रो प्राथमिकताका मार्गहरू"
+    }
+  },
+  "visitorChart": {
+    "title": "यात्रु वितरण",
+    "period": "हालको नमुना वितरण",
+    "trendingText": "हालको नमुनामा सक्रिय सहभागिता",
+    "description": "हालको ड्यासबोर्ड डाटासेटमा आधारित यात्रु वर्गीकरण",
+    "series": {
+      "desktop": "नियमित",
+      "mobile": "विद्यार्थी",
+      "tablet": "ज्येष्ठ नागरिक",
+      "other": "अन्य"
+    }
+  },
+  "months": {
+    "jan": "जन",
+    "feb": "फेब",
+    "mar": "मार्च",
+    "apr": "अप्रिल",
+    "may": "मे",
+    "jun": "जुन"
+  },
+  "operatorOverview": {
+    "cards": {
+      "assignedRoutes": {
+        "title": "तोकिएका मार्गहरू",
+        "description": "हाल व्यवस्थापन गरिएका मार्गहरू"
+      },
+      "tripsServed": {
+        "title": "सेवा दिइएका यात्राहरू",
+        "description": "नमुना यात्रु यात्रा अभिलेखहरू"
+      },
+      "revenue": {
+        "title": "आम्दानी",
+        "description": "अनुगमन गरिएका यात्राबाट सङ्कलित"
+      },
+      "fleetOnline": {
+        "title": "अनलाइन सवारी साधन",
+        "description": "टेलिमेट्री पठाइरहेका सवारी साधनहरू"
+      }
+    },
+    "routePerformance": {
+      "title": "मार्ग प्रदर्शन",
+      "completion": "सम्पन्नता",
+      "sample": "हालको नमुना"
+    },
+    "table": {
+      "title": "हालैको यात्रा गतिविधि",
+      "description": "यस अपरेटरका तोकिएका मार्गसँग सम्बन्धित यात्रा र भाडा घटनाहरू।",
+      "columns": {
+        "rider": "यात्रु",
+        "route": "मार्ग",
+        "status": "स्थिति",
+        "time": "समय",
+        "amount": "रकम"
+      }
+    },
+    "fleetBattery": {
+      "title": "सवारी साधन ब्याट्री वितरण",
+      "activeVehicles": "पछिल्ला ६ मिनेटमा सक्रिय सवारी साधनहरू",
+      "routesUnderOperator": "यस अपरेटर अन्तर्गतका मार्गहरू",
+      "routeLinkedTransactions": "नमुनामा मार्गसँग सम्बन्धित कारोबारहरू"
+    }
+  },
+  "operatorAnalytics": {
+    "routeCompletion": {
+      "title": "मार्ग सम्पन्नता",
+      "description": "लगइन गरिएको अपरेटरका मार्गहरूको सम्पन्नता दर।"
+    },
+    "fareMovement": {
+      "title": "भाडा कारोबार वितरण",
+      "description": "अपरेटरको दायराभित्रका मार्गसँग सम्बन्धित वालेट गतिविधि।"
+    },
+    "routeRanking": {
+      "title": "मार्ग श्रेणीकरण",
+      "description": "अपरेटरलाई तोकिएका मार्गहरूमा आम्दानी र यात्रा सङ्ख्या।",
+      "trips": "यात्राहरू",
+      "completion": "सम्पन्नता"
+    }
+  },
+  "operatorReports": {
+    "operatorRollup": {
+      "title": "अपरेटर सारांश",
+      "description": "लगइन गरिएको अपरेटरको दायराभित्रका अभिलेखहरूको सङ्ख्या।"
+    },
+    "revenueSummary": {
+      "title": "आम्दानी सारांश",
+      "description": "अपरेटरका तोकिएका मार्गहरूको हालको वित्तीय विवरण।",
+      "transactionVolume": "कारोबार सङ्ख्या",
+      "tripFareRevenue": "यात्रा भाडा आम्दानी"
+    },
+    "operationalFlags": {
+      "title": "सञ्चालन सूचकहरू",
+      "description": "अझै अनुगमन वा थप कार्यवाही आवश्यक भएका यात्राहरू।",
+      "pendingTrips": "प्रतीक्षारत यात्राहरू",
+      "failedTrips": "असफल यात्राहरू"
+    },
+    "table": {
+      "columns": {
+        "module": "मोड्युल",
+        "records": "अभिलेखहरू",
+        "owner": "जिम्मेवार",
+        "status": "स्थिति"
+      }
+    }
+  }
+}

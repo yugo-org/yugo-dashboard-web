@@ -1,0 +1,16 @@
+{
+  "layout": {
+    "adminEyebrow": "Yugo control",
+    "operatorEyebrow": "Operator workspace",
+    "title": "Dashboard",
+    "actions": {
+      "filter": "Filter By",
+      "export": "Export"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "reports": "Reports"
+    }
+  }
+}

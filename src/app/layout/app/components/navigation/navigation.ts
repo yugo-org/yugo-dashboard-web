@@ -1,0 +1,115 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterModule } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
+import { TranslocoModule } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideBriefcase,
+  lucideBus,
+  lucideBarChart3,
+  lucideChevronRight,
+  lucideClipboardList,
+  lucideCoins,
+  lucideFileText,
+  lucideLayoutDashboard,
+  lucideMap,
+  lucideSettings,
+  lucideUsers,
+} from '@ng-icons/lucide';
+import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
+
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
+
+import { DirectionalityService } from '@core/config/directionality-service';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { NavGroup } from '../../model/navigation';
+import { NavSecondary } from '../secondary/nav-secondary';
+import { NavUser } from '../user/user';
+
+@Component({
+  selector: 'adm-navigation',
+  imports: [
+    HlmSidebarImports,
+    HlmCollapsibleImports,
+    NgIcon,
+    HlmTooltipImports,
+    NavUser,
+    NavSecondary,
+    RouterLink,
+    RouterModule,
+    NgOptimizedImage,
+    TranslocoModule,
+  ],
+  templateUrl: './navigation.html',
+  providers: [
+    provideIcons({
+      lucideBriefcase,
+      lucideBus,
+      lucideLayoutDashboard,
+      lucideChevronRight,
+      lucideBarChart3,
+      lucideClipboardList,
+      lucideCoins,
+      lucideFileText,
+      lucideMap,
+      lucideUsers,
+      lucideSettings,
+    }),
+  ],
+})
+export class Navigation {
+  // ==========================================
+  // Services
+  // ==========================================
+
+  private readonly _dir = inject(DirectionalityService);
+  private readonly _authService = inject(AuthService);
+  private readonly _sidebarService = inject(HlmSidebarService);
+
+  // ==========================================
+  // State
+  // ==========================================
+
+  protected readonly side = computed<'left' | 'right'>(() => (this._dir.isRtl() ? 'right' : 'left'));
+  protected readonly sideBarCollapsed = computed(() => this._sidebarService.state() === 'collapsed');
+  protected readonly isSuperAdmin = this._authService.isSuperAdmin;
+
+  protected readonly _navigationGroups = computed<NavGroup[]>(() => [
+    {
+      label: 'navigation.main',
+      items: [
+        { title: 'Dashboard', key: 'navigation.dashboard', url: '/dashboard', icon: 'lucideLayoutDashboard' },
+        ...(this.isSuperAdmin() ? [{ title: 'Users', key: 'navigation.users', url: '/users', icon: 'lucideUsers' }] : []),
+        ...(this.isSuperAdmin()
+          ? [{ title: 'Operators', key: 'navigation.operators', url: '/operators', icon: 'lucideBriefcase' }]
+          : []),
+        { title: 'Routes & Stops', key: 'navigation.routesStops', url: '/routes', icon: 'lucideMap' },
+        { title: 'Fare Management', key: 'navigation.fares', url: '/fares', icon: 'lucideCoins' },
+        { title: 'Transactions', key: 'navigation.transactions', url: '/transactions', icon: 'lucideFileText' },
+      ],
+    },
+    {
+      label: 'navigation.operations',
+      items: [
+        { title: 'Fleet Monitoring', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus' },
+        { title: 'Conductors', key: 'navigation.conductors', url: '/conductors', icon: 'lucideUsers' },
+      ],
+    },
+    {
+      label: 'navigation.analytics',
+      items: [
+        ...(this.isSuperAdmin()
+          ? [{ title: 'Evaluation', key: 'navigation.evaluation', url: '/evaluation', icon: 'lucideBarChart3' }]
+          : []),
+        { title: 'Audit Logs', key: 'navigation.audit', url: '/audit', icon: 'lucideClipboardList' },
+      ],
+    },
+    {
+      label: 'navigation.system',
+      items: [{ title: 'Settings', key: 'navigation.settings', url: '/settings', icon: 'lucideSettings' }],
+    },
+  ]);
+
+  protected readonly user = this._authService.currentUser;
+}

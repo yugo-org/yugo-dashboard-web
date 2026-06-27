@@ -1,0 +1,41 @@
+{
+  "page": {
+    "eyebrow": "Performance evaluation",
+    "title": "Evaluation",
+    "description": "Compare route utilization, trip revenue, completion health, and operational performance indicators.",
+    "countLabel": "routes",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "evaluatedRoutes": {
+        "title": "Evaluated routes",
+        "description": "Included in scorecard",
+        "tooltip": "Routes under evaluation"
+      },
+      "completedTrips": {
+        "title": "Completed trips",
+        "description": "Used for completion rate",
+        "tooltip": "Trips completed successfully"
+      },
+      "tripRevenue": {
+        "title": "Trip revenue",
+        "description": "Across sample trips",
+        "tooltip": "Total trip fare revenue"
+      },
+      "averageCompletion": {
+        "title": "Average completion",
+        "description": "Across all routes",
+        "tooltip": "Completion rate score"
+      }
+    },
+    "table": {
+      "title": "Evaluation overview",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "route": "Route",
+        "trips": "Trips",
+        "revenue": "Revenue",
+        "completion": "Completion"
+      }
+    }
+  }
+}

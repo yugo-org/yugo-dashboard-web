@@ -1,0 +1,43 @@
+import { Routes } from '@angular/router';
+import { provideTranslocoScope } from '@jsverse/transloco';
+
+export default [
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: 'login',
+    title: 'login',
+    loadComponent: () => import('./login/login'),
+  },
+  {
+    path: 'support',
+    title: 'support',
+    loadComponent: () => import('./support/support'),
+  },
+  {
+    path: 'contact',
+    title: 'contact',
+    loadComponent: () => import('./contact/contact'),
+  },
+  {
+    path: 'signup',
+    title: 'signup',
+    providers: [provideTranslocoScope('auth')],
+    loadComponent: () => import('./signup/signup'),
+  },
+  {
+    path: 'reset-password',
+    title: 'resetPassword',
+    providers: [provideTranslocoScope('auth')],
+    loadComponent: () => import('./reset-password/reset-password'),
+  },
+  {
+    path: 'two-step-verification',
+    title: 'twoStepVerification',
+    providers: [provideTranslocoScope('auth')],
+    loadComponent: () => import('./two-step-verification/two-step-verification'),
+  },
+] as Routes;

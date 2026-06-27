@@ -10,12 +10,12 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, PublicHeaderComponent, PublicFooterComponent],
   templateUrl: './contact.html',
-  styleUrl:'./contact.css'
+  styleUrl: './contact.css',
 })
-export class ContactComponent {
+export default class ContactComponent {
   submitted = false;
-  submittedSuccessfully = signal(false);
-  contactForm!: ReturnType<FormBuilder['group']>;
+  readonly submittedSuccessfully = signal(false);
+  readonly contactForm: ReturnType<FormBuilder['group']>;
 
   constructor(private fb: FormBuilder) {
     this.contactForm = this.fb.group({
@@ -23,7 +23,7 @@ export class ContactComponent {
       phone: ['', [Validators.required, Validators.pattern(/^9[78]\d{8}$/)]],
       email: ['', [Validators.email]],
       inquiryType: ['Operator or organization registration', [Validators.required]],
-      message: ['', [Validators.required, Validators.minLength(8)]]
+      message: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
 
@@ -110,7 +110,7 @@ export class ContactComponent {
       phone: '',
       email: '',
       inquiryType: 'Operator or organization registration',
-      message: ''
+      message: '',
     });
     this.submitted = false;
   }

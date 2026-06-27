@@ -1,11 +1,24 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import type { AnimationItem } from 'lottie-web';
-import { AuthService } from '@core/services/auth.service';
+import { LOCAL_STORAGE } from '@core/config/tokens';
+import { AuthService } from '@core/auth/auth-service';
 import { PublicFooterComponent } from '@shared/components/public-footer/public-footer';
 import { PublicHeaderComponent } from '@shared/components/public-header/public-header';
+import { User } from '@shared/models/user';
+
+export const YUGO_PUBLIC_DEMO_USER = {
+  id: 'yugo-admin-1',
+  name: 'Yugo Admin',
+  email: 'admin@yugo.online',
+  avatar: 'https://i.pravatar.cc/120?u=yugo-admin',
+  phoneNumber: '+9779841234567',
+  role: 'super_admin' as const,
+  status: 'active' as const,
+  createdAt: new Date('2024-01-01T00:00:00Z'),
+  orgId: null,
+};
 
 @Component({
   selector: 'app-login',
@@ -14,28 +27,26 @@ import { PublicHeaderComponent } from '@shared/components/public-header/public-h
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class LoginComponent implements AfterViewInit, OnDestroy {
+export default class LoginComponent implements AfterViewInit, OnDestroy {
   @ViewChild('animationHost') private animationHost?: ElementRef<HTMLElement>;
 
-  loginForm!: ReturnType<FormBuilder['group']>;
-  private animation?: AnimationItem;
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly localStorage = inject(LOCAL_STORAGE);
+
+  readonly loginForm = this.fb.group({
+    phone: ['', [Validators.required, Validators.pattern(/^9[78]\d{8}$/)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  readonly isLoading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly submitted = signal(false);
+  readonly showPassword = signal(false);
+
+  private animation?: { destroy(): void };
   private destroyed = false;
-
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
-    this.loginForm = this.fb.group({
-      phone: ['', [Validators.required, Validators.pattern(/^9[78]\d{8}$/)]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
-    });
-  }
-
-  isLoading = signal(false);
-  error = signal<string | null>(null);
-  submitted = signal(false);
-  showPassword = signal(false);
 
   ngAfterViewInit(): void {
     void this.loadAnimation();
@@ -44,25 +55,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.animation?.destroy();
-  }
-
-  private async loadAnimation(): Promise<void> {
-    if (!this.animationHost) {
-      return;
-    }
-
-    const { default: lottie } = await import('lottie-web');
-    if (this.destroyed || !this.animationHost) {
-      return;
-    }
-
-    this.animation = lottie.loadAnimation({
-      container: this.animationHost.nativeElement,
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      path: '/animations/login-character.json'
-    });
   }
 
   get phoneError(): string | null {
@@ -107,7 +99,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   fillDemoCredentials(phone = '9841234567'): void {
     this.loginForm.patchValue({
       phone,
-      password: 'demo123'
+      password: 'demo123',
     });
     this.loginForm.markAsDirty();
   }
@@ -127,16 +119,41 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     this.isLoading.set(true);
     this.error.set(null);
 
-    const { phone, password } = this.loginForm.value;
+    const phone = this.loginForm.getRawValue().phone || '';
+    const user: User = {
+      ...YUGO_PUBLIC_DEMO_USER,
+      id: phone.startsWith('974') ? 'yugo-operator-1' : 'yugo-admin-1',
+      name: phone.startsWith('974') ? 'Yugo Operator' : 'Yugo Admin',
+      email: phone.startsWith('974') ? 'operator@yugo.online' : 'admin@yugo.online',
+      phoneNumber: `+977${phone}`,
+      role: phone.startsWith('974') ? 'operator' : 'super_admin',
+      orgId: phone.startsWith('974') ? '1' : null,
+    };
 
-    this.authService.login(phone || '', password || '').subscribe({
-      next: () => {
-        this.router.navigate(['/dashboard']);
-      },
-      error: () => {
-        this.error.set('Invalid phone number or password');
-        this.isLoading.set(false);
-      }
+    this.localStorage?.setItem('token', 'yugo-demo-token');
+    this.authService.setUser(user);
+
+    void this.router.navigate(['/dashboard']).finally(() => {
+      this.isLoading.set(false);
+    });
+  }
+
+  private async loadAnimation(): Promise<void> {
+    if (!this.animationHost) {
+      return;
+    }
+
+    const { default: lottie } = await import('lottie-web');
+    if (this.destroyed || !this.animationHost) {
+      return;
+    }
+
+    this.animation = lottie.loadAnimation({
+      container: this.animationHost.nativeElement,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: '/animations/login-character.json',
     });
   }
 }

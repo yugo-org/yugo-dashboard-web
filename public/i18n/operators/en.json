@@ -1,0 +1,45 @@
+{
+  "page": {
+    "eyebrow": "Operator network",
+    "title": "Operators",
+    "description": "Manage operator organizations, service coverage, owner contacts, and onboarding status across the Yugo network.",
+    "countLabel": "operators",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "totalOperators": {
+        "title": "Total operators",
+        "description": "Registered transport companies",
+        "tooltip": "All operators in the registry"
+      },
+      "activeOperators": {
+        "title": "Active operators",
+        "description": "Approved and serving routes",
+        "tooltip": "Operators in active state"
+      },
+      "pendingOnboarding": {
+        "title": "Pending onboarding",
+        "description": "Requires review and approval",
+        "tooltip": "Pending operator approvals"
+      },
+      "linkedRoutes": {
+        "title": "Linked routes",
+        "description": "Mapped under current operators",
+        "tooltip": "Current assigned routes"
+      }
+    },
+    "table": {
+      "title": "Operator overview",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "operator": "Operator",
+        "contact": "Contact",
+        "routes": "Routes",
+        "status": "Status"
+      }
+    },
+    "contacts": {
+      "title": "Contacts",
+      "description": "Primary operator contact directory."
+    }
+  }
+}

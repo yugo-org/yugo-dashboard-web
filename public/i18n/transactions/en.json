@@ -1,0 +1,42 @@
+{
+  "page": {
+    "eyebrow": "Wallet transaction ledger",
+    "title": "Transactions",
+    "description": "Track top-ups, fare deductions, refunds, and route-linked wallet activity for reconciliation.",
+    "countLabel": "transactions",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "transactions": {
+        "title": "Transactions",
+        "description": "Ledger entries in the sample",
+        "tooltip": "Current transaction volume"
+      },
+      "totalVolume": {
+        "title": "Total volume",
+        "description": "Processed across the ledger",
+        "tooltip": "Gross wallet movement"
+      },
+      "topUps": {
+        "title": "Top ups",
+        "description": "Wallet recharge records",
+        "tooltip": "Funds added to wallets"
+      },
+      "fareDeductions": {
+        "title": "Fare deductions",
+        "description": "Trip fare collections",
+        "tooltip": "Wallet debits for travel"
+      }
+    },
+    "table": {
+      "title": "Transaction overview",
+      "description": "Shared data-table layout aligned with the users page pattern.",
+      "columns": {
+        "user": "User",
+        "type": "Type",
+        "amount": "Amount",
+        "route": "Route",
+        "time": "Time"
+      }
+    }
+  }
+}

@@ -1,23 +1,9 @@
-
-
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "rootDir": "./src",
-    "types": [],
-    "paths": {
-      "@core/*": ["./src/app/core/*"],
-      "@env/*": ["./src/environments/*"],
-      "@shared/*": ["./src/app/shared/*"],
-      "@layout/*": ["./src/app/layout/*"],
-      "@features/*": ["./src/app/features/*"]
-    }
+    "types": []
   },
-  "include": [
-    "src/**/*.ts"
-  ],
-  "exclude": [
-    "src/**/*.spec.ts"
-  ]
+  "include": ["src/**/*.ts", "src/app/libs/**/src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
 }
