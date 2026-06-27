@@ -1,41 +1,51 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { LOCAL_STORAGE } from '@core/config/tokens';
-import { Mocked } from 'vitest';
-import { AuthService } from '../auth/auth.service';
-import { authGuard } from './auth.guard';
+import { AuthService } from '../auth/auth-service';
+import { authGuard } from './auth-guard';
 
 @Component({ template: '<h1>Protected Page</h1>' })
 class Protected {}
+
 @Component({ template: '<h1>Login Page</h1>' })
 class Login {}
 
 describe('authGuard', () => {
-  let authService: Mocked<AuthService>;
-  let harness: RouterTestingHarness;
+  let authService: AuthService;
   let router: Router;
+  let harness: RouterTestingHarness;
 
-  async function setup(isAuthenticated: boolean, token: string | null = null) {
-    authService = {
-      currentUser: vi.fn().mockReturnValue(isAuthenticated ? { id: '1' } : null),
-      isAuthenticated: vi.fn().mockReturnValue(isAuthenticated),
-      setUser: vi.fn(),
-      logout: vi.fn(),
-    } as unknown as Mocked<AuthService>;
-
+  async function setup(isAuthenticated: boolean) {
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: authService },
-        { provide: LOCAL_STORAGE, useValue: { getItem: vi.fn().mockReturnValue(token) } },
+        AuthService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([
           { path: 'protected', component: Protected, canActivate: [authGuard] },
           { path: 'login', component: Login },
         ]),
       ],
     });
+
+    authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
+
+    if (isAuthenticated) {
+      authService.setAccessToken('token');
+      authService.setUser({
+        id: '1',
+        phone: '9800000001',
+        fullName: 'John Doe',
+        role: 'ADMIN',
+        userType: 'REGULAR',
+        isActive: true,
+      });
+    }
+
     harness = await RouterTestingHarness.create();
   }
 
@@ -51,18 +61,5 @@ describe('authGuard', () => {
     await harness.navigateByUrl('/protected', Login);
     expect(harness.routeNativeElement?.textContent).toContain('Login Page');
     expect(router.url).toBe('/login');
-  });
-
-  it('allows navigation when no user in memory but token exists', async () => {
-    await setup(false, 'valid-token');
-    await harness.navigateByUrl('/protected', Protected);
-    expect(harness.routeNativeElement?.textContent).toContain('Protected Page');
-    expect(authService.setUser).toHaveBeenCalledOnce();
-  });
-
-  it('restores a user from token with the correct data shape', async () => {
-    await setup(false, 'valid-token');
-    await harness.navigateByUrl('/protected', Protected);
-    expect(authService.setUser).toHaveBeenCalledWith(expect.objectContaining({ id: '1', role: 'admin', status: 'active' }));
   });
 });

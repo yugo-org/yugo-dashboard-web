@@ -1,0 +1,14 @@
+<adm-auth-layout>
+  <div class="mx-auto w-full max-w-xl rounded-2xl border border-white/70 bg-white/60 p-6 shadow-[0_22px_64px_rgba(73,105,223,0.12)] backdrop-blur-xl">
+    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-yugo-primary">Passenger access</p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-tight text-yugo-ink">Use the mobile app</h1>
+    <p class="mt-4 text-sm leading-7 text-yugo-ink-secondary">
+      Passenger accounts are intended for the Yugo phone app. This web dashboard is for admin, operators, org owners, org managers, conductors, and drivers.
+    </p>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-2">
+      <a hlmBtn variant="default" href="https://yugoo.online" target="_blank" rel="noreferrer">Open mobile app</a>
+      <button type="button" hlmBtn variant="outline" (click)="logout()">Log out</button>
+    </div>
+  </div>
+</adm-auth-layout>

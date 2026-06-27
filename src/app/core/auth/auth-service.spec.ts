@@ -1,72 +1,68 @@
-import { Component } from '@angular/core';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
-import { LOCAL_STORAGE } from '@core/config/tokens';
-import { User } from '@shared/models/user';
-import { AuthService } from './auth.service';
-
-@Component({ selector: 'adm-login', template: '<h1>Login Page</h1>' })
-class Login {}
-
-const mockUser: User = {
-  id: '1',
-  name: 'John',
-  email: 'john@example.com',
-  avatar: '',
-  phoneNumber: '+123456789',
-  role: 'admin',
-  status: 'active',
-  createdAt: new Date('2023-01-01'),
-};
+import { AuthService } from './auth-service';
 
 describe('AuthService', () => {
   let service: AuthService;
   let router: Router;
-  let storage: { removeItem: ReturnType<typeof vi.fn> };
+  let httpMock: HttpTestingController;
 
   beforeEach(() => {
-    storage = {
-      removeItem: vi.fn(),
-    };
-
     TestBed.configureTestingModule({
-      providers: [
-        AuthService,
-        { provide: LOCAL_STORAGE, useValue: storage },
-        provideRouter([{ path: 'login', component: Login }]),
-      ],
+      providers: [AuthService, provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
 
-    router = TestBed.inject(Router);
     service = TestBed.inject(AuthService);
+    router = TestBed.inject(Router);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  describe('initial state', () => {
-    it('currentUser is null', () => {
-      expect(service.currentUser()).toBeNull();
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('starts with an empty session', () => {
+    expect(service.currentUser()).toBeNull();
+    expect(service.accessToken()).toBeNull();
+    expect(service.isAuthenticated()).toBe(false);
+  });
+
+  it('setUser updates currentUser', () => {
+    service.setUser({
+      id: '1',
+      phone: '9800000001',
+      fullName: 'John Doe',
+      role: 'ADMIN',
+      userType: 'REGULAR',
+      isActive: true,
     });
 
-    it('isAuthenticated is false', () => {
-      expect(service.isAuthenticated()).toBe(false);
+    expect(service.currentUser()?.fullName).toBe('John Doe');
+    expect(service.isSuperAdmin()).toBe(true);
+  });
+
+  it('logout clears session and navigates to login', async () => {
+    service.setAccessToken('token');
+    service.setUser({
+      id: '1',
+      phone: '9800000001',
+      fullName: 'John Doe',
+      role: 'ADMIN',
+      userType: 'REGULAR',
+      isActive: true,
     });
-  });
 
-  it('setUser updates currentUser and isAuthenticated', () => {
-    const user = mockUser;
-    service.setUser(user);
+    const logoutPromise = service.logout();
+    const request = httpMock.expectOne('https://api.yugoo.online/api/v1/auth/logout');
+    expect(request.request.method).toBe('POST');
+    request.flush({});
 
-    expect(service.currentUser()).toEqual(user);
-    expect(service.isAuthenticated()).toBe(true);
-  });
-
-  it('logout clears user, removes token, and navigates to /login', async () => {
-    service.setUser(mockUser);
-
-    await service.logout();
+    await logoutPromise;
 
     expect(service.currentUser()).toBeNull();
-    expect(service.isAuthenticated()).toBe(false);
-    expect(storage.removeItem).toHaveBeenCalledWith('token');
+    expect(service.accessToken()).toBeNull();
     expect(router.url).toBe('/login');
   });
 });

@@ -65,19 +65,25 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
               <button type="button" hlm-command-item [value]="role" (selected)="roleSelected(role)">
                 <hlm-checkbox class="mr-2" [checked]="isRoleSelected(role)" />
                 @switch (role) {
-                  @case ('admin') {
+                  @case ('ADMIN') {
                     <ng-icon name="lucideShieldCheck" />
                   }
-                  @case ('user') {
+                  @case ('PASSENGER') {
                     <ng-icon name="lucideUser" />
                   }
-                  @case ('manager') {
+                  @case ('ORG_OWNER') {
                     <ng-icon name="lucideBriefcase" />
                   }
-                  @case ('super_admin') {
+                  @case ('ORG_MANAGER') {
                     <ng-icon name="lucideShieldCheck" />
                   }
-                  @case ('operator') {
+                  @case ('OPERATOR') {
+                    <ng-icon name="lucideBriefcase" />
+                  }
+                  @case ('CONDUCTOR') {
+                    <ng-icon name="lucideUser" />
+                  }
+                  @case ('DRIVER') {
                     <ng-icon name="lucideUser" />
                   }
                   @default never;

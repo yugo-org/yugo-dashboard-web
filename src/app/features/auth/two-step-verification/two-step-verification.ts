@@ -1,144 +1,154 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { LOCAL_STORAGE } from '@core/config/tokens';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
+import { normalizeNepalPhoneNumber } from '@core/auth/phone.util';
 import { TranslocoModule } from '@jsverse/transloco';
-import { provideIcons } from '@ng-icons/core';
-import { lucideMail } from '@ng-icons/lucide';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCircleCheck } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { BrnInputOtp } from '@spartan-ng/brain/input-otp';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { AuthLayout } from '../layout';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'adm-two-step-verification',
+  standalone: true,
   imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
     HlmButtonImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmInputGroupImports,
     HlmInputOtpImports,
     HlmSpinnerImports,
     HlmAlertImports,
     HlmCard,
-    ReactiveFormsModule,
     TranslocoModule,
     AuthLayout,
     BrnInputOtp,
+    NgIcon,
   ],
-  providers: [provideIcons({ lucideMail })],
+  providers: [provideIcons({ lucideCircleCheck })],
   templateUrl: './two-step-verification.html',
 })
 export default class TwoStepVerification {
-  // ==========================================
-  // Services
-  // ==========================================
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  private readonly _router = inject(Router);
-  private readonly _formBuilder = inject(FormBuilder);
-  private readonly _destroyRef = inject(DestroyRef);
-  private readonly _localStorage = inject(LOCAL_STORAGE);
+  protected readonly isBusy = signal(false);
+  protected readonly verified = signal(false);
+  protected readonly error = signal<string | null>(null);
 
-  // ==========================================
-  // State
-  // ==========================================
-
-  protected readonly isLoading = signal(false);
-  protected readonly showError = signal(false);
-  protected readonly countdown = signal(60);
-  protected readonly maxLength = 6;
-  protected readonly email = signal('user@example.com');
-
-  private _intervalId?: ReturnType<typeof setInterval>;
-
-  public readonly otpForm = this._formBuilder.group({
-    otp: ['', [Validators.required, Validators.minLength(this.maxLength), Validators.maxLength(this.maxLength)]],
+  protected readonly verificationForm = this.fb.group({
+    recipient: ['', [Validators.required, Validators.pattern(/^9[78]\d{8}$/)]],
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
   });
 
-  constructor() {
-    this.startCountdown();
-
-    this._destroyRef.onDestroy(() => {
-      this.stopCountdown();
+  get recipientError(): string | null {
+    return this.controlError('recipient', {
+      required: 'Phone number is required',
+      pattern: 'Enter a 10 digit Nepal number starting with 97 or 98',
     });
   }
 
-  // ==========================================
-  // Public Methods
-  // ==========================================
-
-  protected readonly isResendDisabled = () => this.countdown() > 0;
-
-  /** Handles paste by removing dashes */
-  protected transformPaste = (pastedText: string) => pastedText.replaceAll('-', '');
-
-  protected onOtpComplete(): void {
-    if (this.otpForm.valid) {
-      this.onSubmit();
-    }
+  get otpError(): string | null {
+    return this.controlError('otp', {
+      required: 'OTP is required',
+      minlength: 'OTP must be 6 digits',
+      maxlength: 'OTP must be 6 digits',
+    });
   }
 
-  onSubmit(): void {
-    if (this.otpForm.invalid) {
+  normalizePhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const normalized = normalizeNepalPhoneNumber(input.value);
+    input.value = normalized;
+    this.verificationForm.get('recipient')?.setValue(normalized, { emitEvent: false });
+  }
+
+  async sendOtp(): Promise<void> {
+    const recipient = normalizeNepalPhoneNumber(this.verificationForm.get('recipient')?.value ?? '');
+    if (!this.verificationForm.get('recipient')?.valid) {
+      this.verificationForm.get('recipient')?.markAsTouched();
       return;
     }
 
-    this.isLoading.set(true);
-    this.showError.set(false);
+    this.isBusy.set(true);
+    this.error.set(null);
 
-    // Simulate API call for OTP verification
-    setTimeout(() => {
-      this.isLoading.set(false);
-      const otp = this.otpForm.value.otp;
-
-      // Simulate verification
-      if (otp === '123456') {
-        this._localStorage?.setItem('token', 'dummy-jwt-token');
-        this._router.navigate(['/dashboard/dashboard-1']);
-      } else {
-        this.showError.set(true);
-        this.otpForm.reset();
-      }
-    }, 1500);
+    try {
+      await firstValueFrom(this.authService.sendOtp({ recipient, type: 'PHONE' }));
+      toast.success('OTP sent', { description: `A verification code was sent to +977${recipient}.` });
+    } catch (error) {
+      this.error.set(this.messageFromError(error, 'Unable to send the OTP.'));
+      toast.error('OTP send failed', {
+        description: this.error() ?? 'Unable to send the OTP.',
+      });
+    } finally {
+      this.isBusy.set(false);
+    }
   }
 
-  resendOtp(): void {
-    if (this.isResendDisabled()) {
+  async verifyOtp(): Promise<void> {
+    this.verificationForm.markAllAsTouched();
+    if (this.verificationForm.invalid) {
       return;
     }
 
-    this.isLoading.set(true);
-
-    // Simulate resend API call
-    setTimeout(() => {
-      this.isLoading.set(false);
-      this.resetCountdown();
-    }, 1000);
-  }
-
-  // ==========================================
-  // Private Methods
-  // ==========================================
-
-  private resetCountdown(): void {
-    this.countdown.set(60);
-    this.startCountdown();
-  }
-
-  private startCountdown(): void {
-    this.stopCountdown();
-    this._intervalId = setInterval(() => {
-      this.countdown.update((countdown) => Math.max(0, countdown - 1));
-      if (this.countdown() === 0) {
-        this.stopCountdown();
-      }
-    }, 1000);
-  }
-
-  private stopCountdown(): void {
-    if (this._intervalId) {
-      clearInterval(this._intervalId);
-      this._intervalId = undefined;
+    const { recipient: rawRecipient, otp } = this.verificationForm.getRawValue();
+    const recipient = normalizeNepalPhoneNumber(rawRecipient ?? '');
+    if (!recipient || !otp) {
+      return;
     }
+
+    this.isBusy.set(true);
+    this.error.set(null);
+
+    try {
+      await firstValueFrom(this.authService.verifyOtp({ recipient, code: otp, type: 'PHONE' }));
+      this.verified.set(true);
+      toast.success('OTP verified');
+      await this.router.navigate(['/signup'], { queryParams: { phone: recipient } });
+    } catch (error) {
+      this.error.set(this.messageFromError(error, 'OTP verification failed.'));
+      toast.error('Verification failed', {
+        description: this.error() ?? 'OTP verification failed.',
+      });
+    } finally {
+      this.isBusy.set(false);
+    }
+  }
+
+  private controlError(controlName: string, messages: Record<string, string>): string | null {
+    const control = this.verificationForm.get(controlName);
+    if (!control || !(control.touched || control.dirty)) {
+      return null;
+    }
+    for (const [key, value] of Object.entries(messages)) {
+      if (control.hasError(key)) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  private messageFromError(error: unknown, fallback: string): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+    return fallback;
   }
 }

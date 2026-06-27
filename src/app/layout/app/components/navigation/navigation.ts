@@ -23,6 +23,7 @@ import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
 import { DirectionalityService } from '@core/config/directionality-service';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { User } from '@shared/models/user';
 import { NavGroup } from '../../model/navigation';
 import { NavSecondary } from '../secondary/nav-secondary';
 import { NavUser } from '../user/user';
@@ -74,6 +75,24 @@ export class Navigation {
   protected readonly side = computed<'left' | 'right'>(() => (this._dir.isRtl() ? 'right' : 'left'));
   protected readonly sideBarCollapsed = computed(() => this._sidebarService.state() === 'collapsed');
   protected readonly isSuperAdmin = this._authService.isSuperAdmin;
+  protected readonly user = computed<User | null>(() => {
+    const currentUser = this._authService.currentUser();
+    if (!currentUser) {
+      return null;
+    }
+
+    return {
+      id: currentUser.id,
+      name: currentUser.fullName,
+      email: currentUser.phone,
+      avatar: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(currentUser.fullName)}`,
+      phoneNumber: currentUser.phone.startsWith('+') ? currentUser.phone : `+977${currentUser.phone}`,
+      role: currentUser.role === 'ADMIN' ? 'admin' : currentUser.role === 'PASSENGER' ? 'user' : 'operator',
+      status: currentUser.isActive ? 'active' : 'inactive',
+      createdAt: new Date(),
+      orgId: currentUser.orgId ?? null,
+    };
+  });
 
   protected readonly _navigationGroups = computed<NavGroup[]>(() => [
     {
@@ -111,5 +130,4 @@ export class Navigation {
     },
   ]);
 
-  protected readonly user = this._authService.currentUser;
 }

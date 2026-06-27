@@ -136,27 +136,13 @@
 
           <div class="flex items-center gap-4 text-sm text-yugo-ink-muted">
             <span class="h-px flex-1 bg-yugo-border"></span>
-            Demo access
+            Account help
             <span class="h-px flex-1 bg-yugo-border"></span>
           </div>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              class="rounded-lg bg-[#e9eefb]/80 px-4 py-3 text-left text-sm text-yugo-ink-secondary shadow-sm transition hover:bg-white"
-              (click)="loginAsDemo('admin')"
-            >
-              <span class="block font-semibold text-yugo-ink">Super Admin</span>
-              +977 9841234567
-            </button>
-            <button
-              type="button"
-              class="rounded-lg bg-[#e9eefb]/80 px-4 py-3 text-left text-sm text-yugo-ink-secondary shadow-sm transition hover:bg-white"
-              (click)="loginAsDemo('operator')"
-            >
-              <span class="block font-semibold text-yugo-ink">Operator</span>
-              +977 9741234567
-            </button>
+          <div class="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <a routerLink="/signup" class="font-semibold text-yugo-primary hover:text-yugo-primary-dark">Create an account</a>
+            <a routerLink="/reset-password" class="font-semibold text-yugo-primary hover:text-yugo-primary-dark">Reset password</a>
           </div>
         </form>
       </section>

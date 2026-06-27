@@ -81,6 +81,6 @@ export class NavUser {
   }
 
   protected onLogout(): void {
-    this._authService.logout();
+    void this._authService.logout();
   }
 }

@@ -1,107 +1,108 @@
 <adm-auth-layout>
-  <div *transloco="let t; prefix: 'auth.signup'" hlmCard class="mx-auto w-full max-w-xl justify-center p-4">
-    <div class="flex flex-col gap-2 text-center">
-      <h1 class="text-2xl font-semibold tracking-tight">{{ t('title') }}</h1>
-      <p class="text-muted-foreground text-center text-sm">
-        {{ t('haveAccount') }}
-        <a routerLink="/login" class="text-primary font-semibold underline-offset-4 hover:cursor-pointer hover:underline">
-          {{ t('signIn') }}
-        </a>
-      </p>
+  <div hlmCard class="mx-auto w-full max-w-xl justify-center p-4">
+    <div class="mb-6 flex flex-col gap-2 text-center">
+      <h1 class="text-2xl font-semibold tracking-tight">Create account</h1>
+      <p class="text-muted-foreground text-sm">Verify your phone, then register your Yugo account.</p>
     </div>
 
-    <form class="flex flex-col gap-4" [formRoot]="signupForm">
+    <form class="flex flex-col gap-4" [formGroup]="signupForm" (ngSubmit)="onSignup()">
       <hlm-field>
-        <hlm-field-label>{{ t('nameLabel') }}</hlm-field-label>
-        <input
-          hlmInput
-          id="name"
-          type="text"
-          autocomplete="name"
-          [placeholder]="t('namePlaceholder')"
-          [formField]="signupForm.name"
-        />
-        @for (error of signupForm.name().errors(); track error.kind) {
-          <hlm-field-error *transloco="let t">{{ t('validation.' + error.kind) }}</hlm-field-error>
+        <hlm-field-label>Full name</hlm-field-label>
+        <input hlmInput formControlName="fullName" placeholder="Ram Bahadur" />
+        @if (fullNameError) {
+          <p class="text-sm text-red-600">{{ fullNameError }}</p>
         }
       </hlm-field>
 
       <hlm-field>
-        <hlm-field-label>{{ t('emailLabel') }}</hlm-field-label>
-        <input
-          hlmInput
-          id="email"
-          type="email"
-          autocomplete="email"
-          [placeholder]="t('emailPlaceholder')"
-          [formField]="signupForm.email"
-        />
-        @for (error of signupForm.email().errors(); track error.kind) {
-          <hlm-field-error *transloco="let t">{{ t('validation.' + error.kind) }}</hlm-field-error>
+        <hlm-field-label>Phone number</hlm-field-label>
+        <hlm-input-group>
+          <hlm-input-group-addon align="inline-start">+977</hlm-input-group-addon>
+          <input hlmInputGroupInput formControlName="phone" placeholder="98XXXXXXXX" (input)="normalizePhoneInput($event)" />
+          <button type="button" hlmBtn variant="outline" size="sm" (click)="sendOtp()" [disabled]="isBusy()">
+            Send OTP
+          </button>
+        </hlm-input-group>
+        @if (phoneError) {
+          <p class="text-sm text-red-600">{{ phoneError }}</p>
         }
       </hlm-field>
 
       <hlm-field>
-        <hlm-field-label>{{ t('passwordLabel') }}</hlm-field-label>
+        <hlm-field-label>User type</hlm-field-label>
+        <select hlmInput formControlName="userType">
+          <option value="REGULAR">Regular</option>
+          <option value="STUDENT">Student</option>
+          <option value="ELDERLY">Elderly</option>
+          <option value="DISABLED">Disabled</option>
+        </select>
+      </hlm-field>
+
+      @if (otpSent()) {
+        <hlm-field>
+          <hlm-field-label>OTP</hlm-field-label>
+          <input hlmInput formControlName="otp" maxlength="6" placeholder="123456" />
+          @if (otpError) {
+            <p class="text-sm text-red-600">{{ otpError }}</p>
+          }
+        </hlm-field>
+
+        <button type="button" hlmBtn variant="secondary" (click)="verifyOtp()" [disabled]="isBusy()">
+          Verify OTP
+        </button>
+      }
+
+      <hlm-field>
+        <hlm-field-label>Password</hlm-field-label>
         <hlm-input-group>
           <input
             hlmInputGroupInput
-            id="password"
-            autocomplete="new-password"
             [type]="showPassword() ? 'text' : 'password'"
-            [placeholder]="t('passwordPlaceholder')"
-            [formField]="signupForm.password"
+            formControlName="password"
+            placeholder="Password"
           />
-          <hlm-input-group-addon align="inline-end">
-            <ng-icon
-              class="cursor-pointer"
-              [name]="showPassword() ? 'lucideEye' : 'lucideEyeOff'"
-              (click)="showPassword.set(!showPassword())"
-          /></hlm-input-group-addon>
+          <button type="button" hlmBtn variant="ghost" size="icon" (click)="togglePasswordVisibility()">
+            <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" />
+          </button>
         </hlm-input-group>
-
-        @for (error of signupForm.password().errors(); track error.kind) {
-          <hlm-field-error *transloco="let t">{{ t('validation.' + error.kind) }}</hlm-field-error>
+        @if (passwordError) {
+          <p class="text-sm text-red-600">{{ passwordError }}</p>
         }
       </hlm-field>
 
       <hlm-field>
-        <hlm-field-label>{{ t('confirmPasswordLabel') }}</hlm-field-label>
+        <hlm-field-label>Confirm password</hlm-field-label>
         <hlm-input-group>
           <input
             hlmInputGroupInput
-            id="confirmPassword"
-            autocomplete="new-password"
             [type]="showConfirmPassword() ? 'text' : 'password'"
-            [placeholder]="t('confirmPasswordPlaceholder')"
-            [formField]="signupForm.confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="Confirm password"
           />
-          <hlm-input-group-addon align="inline-end">
-            <ng-icon
-              class="cursor-pointer"
-              [name]="showConfirmPassword() ? 'lucideEye' : 'lucideEyeOff'"
-              (click)="showConfirmPassword.set(!showConfirmPassword())"
-          /></hlm-input-group-addon>
+          <button type="button" hlmBtn variant="ghost" size="icon" (click)="toggleConfirmPasswordVisibility()">
+            <ng-icon [name]="showConfirmPassword() ? 'lucideEyeOff' : 'lucideEye'" />
+          </button>
         </hlm-input-group>
-        @for (error of signupForm.confirmPassword().errors(); track error.kind) {
-          <hlm-field-error *transloco="let t">{{ t('validation.' + error.kind) }}</hlm-field-error>
+        @if (confirmPasswordError) {
+          <p class="text-sm text-red-600">{{ confirmPasswordError }}</p>
         }
       </hlm-field>
 
-      <button type="submit" hlmBtn [disabled]="signupForm().submitting()">
-        @if (signupForm().submitting()) {
+      @if (error()) {
+        <p class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</p>
+      }
+
+      <button type="submit" hlmBtn [disabled]="isBusy() || !otpVerified()">
+        @if (isBusy()) {
           <hlm-spinner />
         }
-        {{ t('signupButton') }}
+        Create account
       </button>
-    </form>
 
-    <p class="text-muted-foreground text-center text-sm sm:px-8">
-      {{ t('termsText') }}
-      <a class="hover:text-primary cursor-pointer underline underline-offset-4">{{ t('termsOfService') }}</a>
-      {{ t('and') }}
-      <a class="hover:text-primary cursor-pointer underline underline-offset-4">{{ t('privacyPolicy') }}</a>
-      .
-    </p>
+      <p class="text-center text-sm text-muted-foreground">
+        Already have an account?
+        <a routerLink="/login" class="font-semibold text-primary underline-offset-4 hover:underline">Sign in</a>
+      </p>
+    </form>
   </div>
 </adm-auth-layout>

@@ -43,4 +43,9 @@ export default [
     providers: [provideTranslocoScope('auth')],
     loadComponent: () => import('./two-step-verification/two-step-verification'),
   },
+  {
+    path: 'passenger-notice',
+    title: 'passengerNotice',
+    loadComponent: () => import('./passenger-notice/passenger-notice'),
+  },
 ] as Routes;

@@ -1,7 +1,7 @@
-export const USER_ROLES = ['super_admin', 'operator', 'admin', 'user', 'manager'] as const;
+export const USER_ROLES = ['PASSENGER', 'ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'] as const;
 export const USER_STATUSES = ['active', 'inactive', 'pending'] as const;
 
-export type UserRole = (typeof USER_ROLES)[number];
+export type UserRole = (typeof USER_ROLES)[number] | 'super_admin' | 'admin' | 'operator' | 'user' | 'manager';
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 export interface User {

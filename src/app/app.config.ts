@@ -15,14 +15,16 @@ import {
   withViewTransitions,
 } from '@angular/router';
 
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
 import { provideNgIconsConfig, withExceptionLogger } from '@ng-icons/core';
 import { routes } from './app.routes';
+import { AuthService } from './core/auth/auth-service';
 import { FlagBasedPreloadingStrategy } from './core/config/flag-based-preloading.strategy';
 import { Language, LANGUAGES, LanguageService } from './core/config/language-service';
 import { ThemeService } from './core/config/theme-service';
 import { TranslateTitleStrategy } from './core/config/title-i18n-strategy';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { TranslocoHttpLoader } from './transloco-loader';
 
 import { provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
@@ -62,7 +64,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
     ),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     provideTransloco({
       config: {
         availableLangs: ['en', 'np'],
@@ -77,16 +79,23 @@ export const appConfig: ApplicationConfig = {
     }),
     provideNgIconsConfig({}, withExceptionLogger()),
     provideSpartanHlm(),
-    provideAppInitializer(async () => {
+    provideAppInitializer(() => {
       // Eagerly instantiate ThemeService so it applies the `dark` class
       // before the first paint (prevents theme flicker on startup).
       inject(ThemeService);
+      const authService = inject(AuthService);
+      const languageService = inject(LanguageService);
+
+      authService.initializeSession().catch(() => {
+        // Startup should continue even if the auth refresh flow fails.
+      });
 
       // `defaultLang` only initializes Transloco's active language.
       // We still call LanguageService to apply app-level side effects:
       // direction (rtl/ltr), calendar i18n, and locale registration.
-      const languageService = inject(LanguageService);
-      await languageService.setLanguage(getInitialLanguage());
+      languageService.setLanguage(getInitialLanguage()).catch(() => {
+        // Language setup should not block app bootstrap.
+      });
     }),
 
     provideHlmSidebarConfig({
