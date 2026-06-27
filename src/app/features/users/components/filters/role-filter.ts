@@ -74,6 +74,12 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
                   @case ('manager') {
                     <ng-icon name="lucideBriefcase" />
                   }
+                  @case ('super_admin') {
+                    <ng-icon name="lucideShieldCheck" />
+                  }
+                  @case ('operator') {
+                    <ng-icon name="lucideUser" />
+                  }
                   @default never;
                 }
                 <span *transloco="let t; prefix: 'users.role'"> {{ t(role) }} </span>
