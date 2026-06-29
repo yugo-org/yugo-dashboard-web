@@ -10,7 +10,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { OrgMember } from '@shared/models/organization';
 import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
-import { OrganizationsService } from '../../service/organizations-service';
+import { OrganizationsService } from '../../service/organizations.service';
 
 @Component({
   selector: 'adm-member-action-dropdown',

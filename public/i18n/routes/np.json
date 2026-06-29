@@ -1,4 +1,50 @@
 {
+  "routeForm": {
+    "createTitle": "मार्ग सिर्जना गर्नुहोस्",
+    "createDescription": "भाडा नीतिसहित नयाँ सेवा मार्ग परिभाषित गर्नुहोस्।",
+    "editTitle": "मार्ग सम्पादन गर्नुहोस्",
+    "editDescription": "मार्गको नाम, भाडा मोड र मूल्य निर्धारण अद्यावधिक गर्नुहोस्।",
+    "label": {
+      "code": "मार्ग कोड",
+      "name": "नाम",
+      "fareMode": "भाडा मोड",
+      "baseFare": "आधार भाडा (रु.)",
+      "farePerKm": "प्रति किमि भाडा (रु.)",
+      "flatFare": "समान भाडा (रु.)"
+    },
+    "placeholder": {
+      "code": "जस्तै: RP-KOT",
+      "name": "जस्तै: रत्नपार्क - कोटेश्वर",
+      "fareMode": "भाडा मोड छान्नुहोस्",
+      "baseFare": "१५.००",
+      "farePerKm": "८.००",
+      "flatFare": "३०.००"
+    }
+  },
+  "stopForm": {
+    "createTitle": "बस स्टप सिर्जना गर्नुहोस्",
+    "createDescription": "बस स्टप दर्तामा नयाँ स्थान दर्ता गर्नुहोस्।",
+    "editTitle": "बस स्टप सम्पादन गर्नुहोस्",
+    "editDescription": "स्टपको नाम, स्थान र पहिचान सेटिङ अद्यावधिक गर्नुहोस्।",
+    "label": {
+      "code": "स्टप कोड",
+      "name": "नाम",
+      "stopClass": "वर्ग",
+      "landmark": "स्थलचिह्न",
+      "latitude": "अक्षांश",
+      "longitude": "देशान्तर",
+      "detectionRadius": "पहिचान दायरा (मि.)"
+    },
+    "placeholder": {
+      "code": "जस्तै: RAT-PARK",
+      "name": "जस्तै: रत्नपार्क",
+      "stopClass": "वर्ग छान्नुहोस्",
+      "landmark": "जस्तै: रानी पोखरी नजिक",
+      "latitude": "२७.७०४१",
+      "longitude": "८५.३१३१",
+      "detectionRadius": "५०"
+    }
+  },
   "page": {
     "eyebrow": "मार्ग व्यवस्थापन",
     "title": "मार्गहरू र बस स्टपहरू",

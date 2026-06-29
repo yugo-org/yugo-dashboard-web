@@ -16,7 +16,7 @@ import { map, EMPTY } from 'rxjs';
 import { MemberActionDropdown } from '../components/table/member-action-dropdown';
 import { MemberForm } from '../components/form/member-form';
 import { OperatorForm } from '../components/form/operator-form';
-import { OrganizationsService } from '../service/organizations-service';
+import { OrganizationsService } from '../service/organizations.service';
 
 @Component({
   selector: 'adm-org-detail',

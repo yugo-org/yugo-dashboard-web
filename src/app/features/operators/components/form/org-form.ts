@@ -9,7 +9,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { CreateOrgPayload } from '@shared/models/organization';
-import { OrganizationsService } from '../../service/organizations-service';
+import { OrganizationsService } from '../../service/organizations.service';
 
 interface OrgFormModel {
   name: string;

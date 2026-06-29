@@ -59,10 +59,6 @@ export class AuthService {
       return;
     }
 
-    if (this.isPublicAuthPath()) {
-      return;
-    }
-
     try {
       await this.refreshAccessToken();
     } catch {
@@ -196,15 +192,6 @@ export class AuthService {
     const user = this.normalizeUser(response.user);
     this._currentUser.set(user);
     return user;
-  }
-
-  private isPublicAuthPath(): boolean {
-    if (typeof window === 'undefined') {
-      return false;
-    }
-
-    const path = window.location.pathname.replace(/\/$/, '') || '/';
-    return path === '/' || path === '/login' || path === '/signup' || path === '/reset-password' || path === '/passenger-notice';
   }
 
   private normalizeUser(user: AuthUser): AuthUser {

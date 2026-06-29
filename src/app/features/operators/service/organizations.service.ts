@@ -16,7 +16,7 @@ export class OrganizationsService {
   private readonly _base = `${environment.apiBase}/api/v1`;
 
   getOrganizations() {
-    return this._http.get<Organization[]>(`${this._base}/admin/organizations`);
+    return this._http.get<Organization[]>(`${this._base}/organizations`);
   }
 
   getOrganization(orgId: string) {
@@ -24,7 +24,7 @@ export class OrganizationsService {
   }
 
   createOrganization(payload: CreateOrgPayload) {
-    return this._http.post<Organization>(`${this._base}/admin/organizations`, payload);
+    return this._http.post<Organization>(`${this._base}/organizations`, payload);
   }
 
   getOrgMembers(orgId: string) {
@@ -32,14 +32,14 @@ export class OrganizationsService {
   }
 
   addOrgMember(orgId: string, payload: AddMemberPayload) {
-    return this._http.post<void>(`${this._base}/admin/organizations/${orgId}/members`, payload);
+    return this._http.post<void>(`${this._base}/organizations/${orgId}/members`, payload);
   }
 
   removeOrgMember(orgId: string, userId: string) {
-    return this._http.delete<void>(`${this._base}/admin/organizations/${orgId}/members/${userId}`);
+    return this._http.delete<void>(`${this._base}/organizations/${orgId}/members/${userId}`);
   }
 
   createOperator(payload: CreateOperatorPayload) {
-    return this._http.post<AuthUser>(`${this._base}/admin/operators`, payload);
+    return this._http.post<AuthUser>(`${this._base}/operators`, payload);
   }
 }

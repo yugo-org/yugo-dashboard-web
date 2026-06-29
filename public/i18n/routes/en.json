@@ -1,4 +1,50 @@
 {
+  "routeForm": {
+    "createTitle": "Create route",
+    "createDescription": "Define a new service corridor with fare policy.",
+    "editTitle": "Edit route",
+    "editDescription": "Update route name, fare mode, and pricing.",
+    "label": {
+      "code": "Route code",
+      "name": "Name",
+      "fareMode": "Fare mode",
+      "baseFare": "Base fare (NPR)",
+      "farePerKm": "Fare per km (NPR)",
+      "flatFare": "Flat fare (NPR)"
+    },
+    "placeholder": {
+      "code": "e.g. RP-KOT",
+      "name": "e.g. Ratna Park - Koteshwor",
+      "fareMode": "Select fare mode",
+      "baseFare": "15.00",
+      "farePerKm": "8.00",
+      "flatFare": "30.00"
+    }
+  },
+  "stopForm": {
+    "createTitle": "Create stop",
+    "createDescription": "Register a new stop location in the stop registry.",
+    "editTitle": "Edit stop",
+    "editDescription": "Update stop name, location, and detection settings.",
+    "label": {
+      "code": "Stop code",
+      "name": "Name",
+      "stopClass": "Class",
+      "landmark": "Landmark",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "detectionRadius": "Detection radius (m)"
+    },
+    "placeholder": {
+      "code": "e.g. RAT-PARK",
+      "name": "e.g. Ratna Park",
+      "stopClass": "Select class",
+      "landmark": "e.g. Near Rani Pokhari",
+      "latitude": "27.7041",
+      "longitude": "85.3131",
+      "detectionRadius": "50"
+    }
+  },
   "page": {
     "eyebrow": "Corridor management",
     "title": "Routes & Stops",

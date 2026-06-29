@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
+import { noAuthGuard } from '@core/guards/no-auth.guard';
 
 export default [
   {
@@ -10,6 +11,7 @@ export default [
   {
     path: 'login',
     title: 'login',
+    canActivate: [noAuthGuard],
     data: { preload: true },
     loadComponent: () => import('./login/login'),
   },
@@ -28,12 +30,14 @@ export default [
   {
     path: 'signup',
     title: 'signup',
+    canActivate: [noAuthGuard],
     providers: [provideTranslocoScope('auth')],
     loadComponent: () => import('./signup/signup'),
   },
   {
     path: 'reset-password',
     title: 'resetPassword',
+    canActivate: [noAuthGuard],
     providers: [provideTranslocoScope('auth')],
     loadComponent: () => import('./reset-password/reset-password'),
   },

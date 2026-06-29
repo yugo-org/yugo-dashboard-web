@@ -9,6 +9,7 @@
 @import 'highlight.js/styles/github-dark.css' layer(base);
 @import './styles/full-calendar.css' layer(base);
 @import './styles/apex-charts.css' layer(base);
+@import 'leaflet/dist/leaflet.css' layer(base);
 
 @import '@fontsource/geist';
 

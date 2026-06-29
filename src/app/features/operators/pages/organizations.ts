@@ -16,7 +16,7 @@ import { CellContext, ColumnDef } from '@tanstack/angular-table';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { OverviewMetricCard } from '../../dashboards/dashboard-1/overview/components/metric-card';
 import { OrgForm } from '../components/form/org-form';
-import { OrganizationsService } from '../service/organizations-service';
+import { OrganizationsService } from '../service/organizations.service';
 
 @Component({
   selector: 'adm-organizations',

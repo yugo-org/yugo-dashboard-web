@@ -10,7 +10,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { OrgRole, ORG_ROLES } from '@shared/models/organization';
-import { OrganizationsService } from '../../service/organizations-service';
+import { OrganizationsService } from '../../service/organizations.service';
 
 interface MemberFormModel {
   userId: string;
