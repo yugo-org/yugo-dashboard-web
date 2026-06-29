@@ -105,8 +105,52 @@
         "role": "Role",
         "userType": "User Type",
         "phone": "Phone",
-        "wallet": "Wallet"
+        "wallet": "Wallet",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "updateProfile": "प्रोफाइल अद्यावधिक गर्नुहोस्",
+        "resetPassword": "पासवर्ड परिवर्तन गर्नुहोस्",
+        "activate": "सक्रिय गर्नुहोस्",
+        "deactivate": "निष्क्रिय गर्नुहोस्",
+        "delete": "मेटाउनुहोस्",
+        "activateSuccess": "प्रयोगकर्ता सक्रिय गरियो।",
+        "activateFailed": "प्रयोगकर्ता सक्रिय गर्न सकिएन।",
+        "deactivateSuccess": "प्रयोगकर्ता निष्क्रिय गरियो।",
+        "deactivateFailed": "प्रयोगकर्ता निष्क्रिय गर्न सकिएन।",
+        "deleteConfirm": "\"{{name}}\" प्रयोगकर्तालाई मेटाउने? यो कार्य फिर्ता लिन सकिँदैन।",
+        "deleteSuccess": "प्रयोगकर्ता मेटाइयो।",
+        "deleteFailed": "प्रयोगकर्ता मेटाउन सकिएन।"
       }
+    },
+    "profileDialog": {
+      "title": "प्रोफाइल अद्यावधिक गर्नुहोस्",
+      "description": "प्रयोगकर्ताको प्रोफाइल विवरण सम्पादन गर्नुहोस्।",
+      "label": {
+        "fullName": "पूरा नाम",
+        "email": "इमेल",
+        "avatarUrl": "अवतार URL"
+      },
+      "placeholder": {
+        "fullName": "पूरा नाम प्रविष्ट गर्नुहोस्",
+        "email": "इमेल ठेगाना प्रविष्ट गर्नुहोस्",
+        "avatarUrl": "अवतार URL प्रविष्ट गर्नुहोस्"
+      },
+      "success": "प्रोफाइल सफलतापूर्वक अद्यावधिक भयो।",
+      "failure": "प्रोफाइल अद्यावधिक गर्न सकिएन।"
+    },
+    "passwordDialog": {
+      "title": "पासवर्ड परिवर्तन गर्नुहोस्",
+      "description": "{{name}} को लागि नयाँ पासवर्ड सेट गर्नुहोस्।",
+      "label": {
+        "newPassword": "नयाँ पासवर्ड"
+      },
+      "placeholder": {
+        "newPassword": "नयाँ पासवर्ड प्रविष्ट गर्नुहोस्"
+      },
+      "success": "पासवर्ड सफलतापूर्वक अद्यावधिक भयो।",
+      "failure": "पासवर्ड अद्यावधिक गर्न सकिएन।"
     }
   }
 }

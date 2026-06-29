@@ -105,8 +105,52 @@
         "role": "Role",
         "userType": "User Type",
         "phone": "Phone",
-        "wallet": "Wallet"
+        "wallet": "Wallet",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "updateProfile": "Update profile",
+        "resetPassword": "Reset password",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "delete": "Delete",
+        "activateSuccess": "User activated.",
+        "activateFailed": "Failed to activate user.",
+        "deactivateSuccess": "User deactivated.",
+        "deactivateFailed": "Failed to deactivate user.",
+        "deleteConfirm": "Delete user \"{{name}}\"? This action cannot be undone.",
+        "deleteSuccess": "User deleted.",
+        "deleteFailed": "Failed to delete user."
       }
+    },
+    "profileDialog": {
+      "title": "Update profile",
+      "description": "Edit the user profile details.",
+      "label": {
+        "fullName": "Full name",
+        "email": "Email",
+        "avatarUrl": "Avatar URL"
+      },
+      "placeholder": {
+        "fullName": "Enter full name",
+        "email": "Enter email address",
+        "avatarUrl": "Enter avatar URL"
+      },
+      "success": "Profile updated successfully.",
+      "failure": "Failed to update profile."
+    },
+    "passwordDialog": {
+      "title": "Reset password",
+      "description": "Set a new password for {{name}}.",
+      "label": {
+        "newPassword": "New password"
+      },
+      "placeholder": {
+        "newPassword": "Enter new password"
+      },
+      "success": "Password updated successfully.",
+      "failure": "Failed to update password."
     }
   }
 }

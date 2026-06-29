@@ -188,7 +188,37 @@ export default class RouteDetailPage {
     stream: ({ params: routeId }) => (routeId ? this._routesService.getRouteStops(routeId) : EMPTY),
   });
 
-  protected readonly routeStops = computed<RouteStop[]>(() => this.stopsResource.value() ?? []);
+  protected readonly stopCatalogResource = rxResource({
+    stream: () => this._routesService.getStops({ page: 0, size: 500 }).pipe(map((response) => response.content)),
+  });
+
+  protected readonly routeStops = computed<RouteStop[]>(() => {
+    const routeStops = this.stopsResource.value() ?? [];
+    const stopCatalog = this.stopCatalogResource.value() ?? [];
+
+    if (!stopCatalog.length) {
+      return routeStops;
+    }
+
+    const stopMap = new Map(stopCatalog.map((stop) => [stop.stopId ?? stop.id ?? '', stop]));
+
+    return routeStops.map((routeStop) => {
+      if (routeStop.lat != null && routeStop.lon != null) {
+        return routeStop;
+      }
+
+      const stop = stopMap.get(routeStop.stopId);
+      if (!stop) {
+        return routeStop;
+      }
+
+      return {
+        ...routeStop,
+        lat: stop.latitude,
+        lon: stop.longitude,
+      };
+    });
+  });
 
   protected readonly pathPoints = computed(() => this.parsePath(this.routeResource.value()?.path ?? null));
 

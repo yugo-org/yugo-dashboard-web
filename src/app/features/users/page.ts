@@ -3,32 +3,39 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronFirst,
   lucideChevronLast,
   lucideChevronLeft,
   lucideChevronRight,
+  lucideEllipsisVertical,
+  lucideKeyRound,
   lucidePower,
   lucidePowerOff,
   lucideSearch,
   lucideTrash2,
+  lucideUserRoundPen,
   lucideX,
 } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { ApiUser } from './types';
+import { ApiUser, UsersFilterParams } from './types';
+import { AdminPasswordForm } from './components/form/admin-password-form';
+import { AdminProfileForm } from './components/form/admin-profile-form';
 import { ApiUsersService } from './service/api-user.service';
 
 const USER_ROLES = ['', 'ADMIN', 'PASSENGER', 'OPERATOR'] as const;
-const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VERIFIED', 'EMAIL_VERIFIED', 'FULLY_VERIFIED'] as const;
+const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as const;
 
 @Component({
   selector: 'yugo-users-page',
@@ -38,6 +45,7 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
     HlmBadgeImports,
     HlmButtonImports,
     HlmCardImports,
+    HlmDropdownMenuImports,
     HlmSpinnerImports,
     HlmTableImports,
     FormsModule,
@@ -50,10 +58,13 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
       lucideChevronLast,
       lucideChevronLeft,
       lucideChevronRight,
+      lucideEllipsisVertical,
+      lucideKeyRound,
       lucidePower,
       lucidePowerOff,
       lucideSearch,
       lucideTrash2,
+      lucideUserRoundPen,
       lucideX,
     }),
   ],
@@ -122,11 +133,11 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
             <select
               hlmInput
               class="h-9 max-w-44 text-sm"
-              [ngModel]="filterVerificationStatus()"
-              (ngModelChange)="onFilterChange('verificationStatus', $event)"
+              [ngModel]="filterKycStatus()"
+              (ngModelChange)="onFilterChange('kycStatus', $event)"
             >
-              @for (vs of VERIFICATION_STATUSES; track vs) {
-                <option [value]="vs">{{ vs || 'All verification' }}</option>
+              @for (status of KYC_STATUSES; track status) {
+                <option [value]="status">{{ status || 'All KYC' }}</option>
               }
             </select>
             <label class="flex items-center gap-2 text-sm">
@@ -163,7 +174,7 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
                     <th hlmTh>{{ t('table.columns.userType') }}</th>
                     <th hlmTh>Verification</th>
                     <th hlmTh>{{ t('table.columns.status') || 'Status' }}</th>
-                    <th hlmTh class="text-right">Actions</th>
+                    <th hlmTh class="text-right">{{ translateOverviewKey('table.columns.actions', 'Actions') }}</th>
                   </tr>
                 </thead>
                 <tbody hlmTBody>
@@ -194,14 +205,21 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
                         <span
                           hlmBadge
                           variant="outline"
-                          [class.text-emerald-700]="user.userVerificationStatus === 'FULLY_VERIFIED'"
-                          [class.text-yellow-700]="user.userVerificationStatus === 'UNVERIFIED'"
-                          [class.text-blue-700]="user.userVerificationStatus === 'PHONE_VERIFIED'"
-                          [class.text-purple-700]="user.userVerificationStatus === 'IDENTITY_VERIFIED'"
-                          [class.text-sky-700]="user.userVerificationStatus === 'EMAIL_VERIFIED'"
+                          [class.text-emerald-700]="user.kycStatus === 'APPROVED'"
+                          [class.text-amber-700]="user.kycStatus === 'PENDING'"
+                          [class.text-red-700]="user.kycStatus === 'REJECTED'"
+                          [class.text-slate-700]="user.kycStatus === 'NOT_SUBMITTED'"
                         >
-                          {{ user.userVerificationStatus }}
+                          {{ user.kycStatus }}
                         </span>
+                        <div class="mt-1 flex flex-wrap gap-1">
+                          <span hlmBadge variant="outline" [class.text-emerald-700]="user.phoneVerified" [class.text-slate-500]="!user.phoneVerified">
+                            {{ user.phoneVerified ? 'Phone verified' : 'Phone unverified' }}
+                          </span>
+                          <span hlmBadge variant="outline" [class.text-emerald-700]="user.emailVerified" [class.text-slate-500]="!user.emailVerified">
+                            {{ user.emailVerified ? 'Email verified' : 'Email unverified' }}
+                          </span>
+                        </div>
                       </td>
                       <td hlmTd>
                         <span
@@ -214,28 +232,39 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
                         </span>
                       </td>
                       <td hlmTd (click)="$event.stopPropagation()">
-                        <div class="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            size="icon-sm"
-                            variant="outline"
-                            hlmBtn
-                            [title]="user.active ? 'Deactivate' : 'Activate'"
-                            (click)="toggleUserActive(user)"
-                          >
-                            <ng-icon [name]="user.active ? 'lucidePowerOff' : 'lucidePower'" class="size-4" />
+                        <div class="flex justify-end">
+                          <button type="button" size="icon-sm" variant="ghost" hlmBtn [hlmDropdownMenuTrigger]="actionsMenu">
+                            <ng-icon name="lucideEllipsisVertical" class="size-4" />
                           </button>
-                          <button
-                            type="button"
-                            size="icon-sm"
-                            variant="outline"
-                            hlmBtn
-                            class="text-destructive hover:text-destructive"
-                            title="Delete"
-                            (click)="deleteUser(user)"
-                          >
-                            <ng-icon name="lucideTrash2" class="size-4" />
-                          </button>
+                          <ng-template #actionsMenu>
+                            <hlm-dropdown-menu>
+                              <hlm-dropdown-menu-group>
+                                <button type="button" hlmDropdownMenuItem (click)="promptProfileUpdate(user)">
+                                  <ng-icon name="lucideUserRoundPen" class="mr-2 size-4" />
+                                  {{ translateOverviewKey('table.actions.updateProfile', 'Update profile') }}
+                                </button>
+                                <button type="button" hlmDropdownMenuItem (click)="promptPasswordReset(user)">
+                                  <ng-icon name="lucideKeyRound" class="mr-2 size-4" />
+                                  {{ translateOverviewKey('table.actions.resetPassword', 'Reset password') }}
+                                </button>
+                                <button type="button" hlmDropdownMenuItem (click)="toggleUserActive(user)">
+                                  <ng-icon [name]="user.active ? 'lucidePowerOff' : 'lucidePower'" class="mr-2 size-4" />
+                                  {{
+                                    user.active
+                                      ? translateOverviewKey('table.actions.deactivate', 'Deactivate')
+                                      : translateOverviewKey('table.actions.activate', 'Activate')
+                                  }}
+                                </button>
+                              </hlm-dropdown-menu-group>
+                              <hlm-dropdown-menu-separator />
+                              <hlm-dropdown-menu-group>
+                                <button type="button" hlmDropdownMenuItem class="text-destructive focus:text-destructive" (click)="deleteUser(user)">
+                                  <ng-icon name="lucideTrash2" class="mr-2 size-4" />
+                                  {{ translateOverviewKey('table.actions.delete', 'Delete') }}
+                                </button>
+                              </hlm-dropdown-menu-group>
+                            </hlm-dropdown-menu>
+                          </ng-template>
                         </div>
                       </td>
                     </tr>
@@ -259,7 +288,7 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
                 <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousPage()" (click)="goToPreviousPage()">
                   <ng-icon name="lucideChevronLeft" />
                 </button>
-                <span class="text-muted-foreground mx-1 min-w-[5rem] text-center text-sm">
+                <span class="text-muted-foreground mx-1 min-w-20 text-center text-sm">
                   Page {{ currentPage() }} of {{ totalPages() }}
                 </span>
                 <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextPage()" (click)="goToNextPage()">
@@ -278,58 +307,57 @@ const VERIFICATION_STATUSES = ['', 'UNVERIFIED', 'PHONE_VERIFIED', 'IDENTITY_VER
 })
 export default class UsersPage {
   protected readonly USER_ROLES = USER_ROLES;
-  protected readonly VERIFICATION_STATUSES = VERIFICATION_STATUSES;
+  protected readonly KYC_STATUSES = KYC_STATUSES;
 
   private readonly _apiUsersService = inject(ApiUsersService);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _dialog = inject(HlmDialogService);
+  private readonly _transloco = inject(TranslocoService);
 
   protected readonly filterName = signal('');
   protected readonly filterPhone = signal('');
   protected readonly filterRole = signal('');
-  protected readonly filterVerificationStatus = signal('');
+  protected readonly filterKycStatus = signal('');
   protected readonly filterActive = signal<boolean | undefined>(undefined);
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = 20;
 
   protected readonly usersResource = rxResource({
-    stream: () => this._apiUsersService.getUsers(),
+    params: () => {
+      const params: UsersFilterParams = {
+        page: this.pageIndex(),
+        size: this.pageSize,
+      };
+      if (this.filterName()) params.fullName = this.filterName();
+      if (this.filterPhone()) params.phone = this.filterPhone();
+      if (this.filterRole()) params.role = this.filterRole();
+      if (this.filterKycStatus()) params.kycStatus = this.filterKycStatus();
+      if (this.filterActive() !== undefined) params.isActive = this.filterActive();
+      return params;
+    },
+    stream: ({ params }) => this._apiUsersService.getUsers(params as UsersFilterParams),
   });
 
-  private readonly filteredUsers = computed(() => {
-    const name = this.filterName().trim().toLowerCase();
-    const phone = this.filterPhone().trim().toLowerCase();
-    const role = this.filterRole();
-    const verificationStatus = this.filterVerificationStatus();
-    const active = this.filterActive();
-
-    return (this.usersResource.value() ?? []).filter((user) => {
-      const matchesName = !name || user.fullName.toLowerCase().includes(name);
-      const matchesPhone = !phone || user.phone.toLowerCase().includes(phone);
-      const matchesRole = !role || user.role === role;
-      const matchesVerification = !verificationStatus || user.userVerificationStatus === verificationStatus;
-      const matchesActive = active === undefined || user.active === active;
-      return matchesName && matchesPhone && matchesRole && matchesVerification && matchesActive;
-    });
-  });
-
-  protected readonly totalElements = computed(() => this.filteredUsers().length);
-  protected readonly users = computed(() => {
-    const start = this.pageIndex() * this.pageSize;
-    return this.filteredUsers().slice(start, start + this.pageSize);
-  });
+  protected readonly users = computed(() => this.usersResource.value()?.content ?? []);
+  protected readonly totalElements = computed(() => this.usersResource.value()?.totalElements ?? 0);
   protected readonly currentPage = computed(() => this.pageIndex() + 1);
-  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalElements() / this.pageSize)));
+  protected readonly totalPages = computed(() => this.usersResource.value()?.totalPages ?? 1);
   protected readonly canGoToPreviousPage = computed(() => this.pageIndex() > 0);
   protected readonly canGoToNextPage = computed(() => this.pageIndex() + 1 < this.totalPages());
   protected readonly hasActiveFilters = computed(
-    () => !!(this.filterName() || this.filterPhone() || this.filterRole() || this.filterVerificationStatus() || this.filterActive() !== undefined),
+    () => !!(this.filterName() || this.filterPhone() || this.filterRole() || this.filterKycStatus() || this.filterActive() !== undefined),
   );
+
+  protected translateOverviewKey(key: string, fallback: string): string {
+    const translated = this._transloco.translate(`users.overviewPage.${key}`);
+    return translated === `users.overviewPage.${key}` ? fallback : translated;
+  }
 
   protected onFilterChange(field: string, value: string): void {
     if (field === 'name') this.filterName.set(value);
     if (field === 'phone') this.filterPhone.set(value);
     if (field === 'role') this.filterRole.set(value);
-    if (field === 'verificationStatus') this.filterVerificationStatus.set(value);
+    if (field === 'kycStatus') this.filterKycStatus.set(value);
     this.pageIndex.set(0);
   }
 
@@ -345,7 +373,7 @@ export default class UsersPage {
     this.filterName.set('');
     this.filterPhone.set('');
     this.filterRole.set('');
-    this.filterVerificationStatus.set('');
+    this.filterKycStatus.set('');
     this.filterActive.set(undefined);
     this.pageIndex.set(0);
   }
@@ -365,33 +393,61 @@ export default class UsersPage {
   }
 
   protected goToLastPage(): void {
-    this.pageIndex.set(this.totalPages() - 1);
+    this.pageIndex.set(Math.max(0, this.totalPages() - 1));
   }
 
   protected toggleUserActive(user: ApiUser): void {
     const newActive = !user.active;
     this._apiUsersService.toggleUserActive(user.id, newActive).pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
       next: () => {
-        toast.success(newActive ? 'User activated' : 'User deactivated');
+        toast.success(this._transloco.translate(newActive ? 'users.overviewPage.table.actions.activateSuccess' : 'users.overviewPage.table.actions.deactivateSuccess'));
         this.usersResource.reload();
       },
       error: () => {
-        toast.error(`Failed to ${newActive ? 'activate' : 'deactivate'} user`);
+        toast.error(this._transloco.translate(newActive ? 'users.overviewPage.table.actions.activateFailed' : 'users.overviewPage.table.actions.deactivateFailed'));
       },
     });
   }
 
   protected deleteUser(user: ApiUser): void {
-    const confirmed = window.confirm(`Delete user "${user.fullName}"? This action cannot be undone.`);
+    const confirmed = window.confirm(this._transloco.translate('users.overviewPage.table.actions.deleteConfirm', { name: user.fullName }));
     if (!confirmed) return;
     this._apiUsersService.deleteUser(user.id).pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
       next: () => {
-        toast.success('User deleted');
+        toast.success(this._transloco.translate('users.overviewPage.table.actions.deleteSuccess'));
         this.usersResource.reload();
       },
       error: () => {
-        toast.error('Failed to delete user');
+        toast.error(this._transloco.translate('users.overviewPage.table.actions.deleteFailed'));
       },
+    });
+  }
+
+  protected promptPasswordReset(user: ApiUser): void {
+    this._dialog.open(AdminPasswordForm, {
+      context: {
+        userId: user.id,
+        fullName: user.fullName,
+      },
+      contentClass: 'sm:min-w-md',
+    });
+  }
+
+  protected promptProfileUpdate(user: ApiUser): void {
+    const dialogRef = this._dialog.open(AdminProfileForm, {
+      context: {
+        userId: user.id,
+        fullName: user.fullName,
+        email: user.email ?? '',
+        avatarUrl: user.avatarUrl ?? '',
+      },
+      contentClass: 'sm:min-w-lg',
+    });
+
+    dialogRef.closed$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((result) => {
+      if (result) {
+        this.usersResource.reload();
+      }
     });
   }
 }
