@@ -810,7 +810,7 @@ export default class RoutesStopsPage {
     return route.id || (route as Route & { routeId?: string }).routeId || '';
   }
 
-  private stopIdFor(stop: Stop): string {
+  protected stopIdFor(stop: Stop): string {
     return stop.id || (stop as Stop & { stopId?: string }).stopId || '';
   }
 }
