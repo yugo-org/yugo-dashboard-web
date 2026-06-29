@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, inject, TemplateRef, viewChild } from '@angular/core';
+import { Component, DestroyRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { translateSignal, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
 import { DataTable } from '@shared/datatable/table/data-table';
@@ -12,11 +12,12 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
-import { CellContext, ColumnDef } from '@tanstack/angular-table';
+import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { OverviewMetricCard } from '../../dashboards/dashboard-1/overview/components/metric-card';
 import { OrgForm } from '../components/form/org-form';
 import { OrganizationsService } from '../service/organizations.service';
+import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 
 @Component({
   selector: 'adm-organizations',
@@ -46,7 +47,7 @@ import { OrganizationsService } from '../service/organizations.service';
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <span hlmBadge variant="outline">{{ orgsResource.value()?.length ?? 0 }} {{ t('countLabel') }}</span>
+            <span hlmBadge variant="outline">{{ orgsResource.value()?.totalElements ?? 0 }} {{ t('countLabel') }}</span>
             <button type="button" hlmBtn (click)="createOrg()">
               <ng-icon name="lucidePlus" />
               {{ t('createBtn') }}
@@ -58,7 +59,7 @@ import { OrganizationsService } from '../service/organizations.service';
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card
           [title]="t('metrics.totalOrgs.title')"
-          [value]="(orgsResource.value()?.length ?? 0).toString()"
+          [value]="(orgsResource.value()?.totalElements ?? 0).toString()"
           [description]="t('metrics.totalOrgs.description')"
           icon="lucideBuilding2"
           [tooltip]="t('metrics.totalOrgs.tooltip')"
@@ -76,12 +77,16 @@ import { OrganizationsService } from '../service/organizations.service';
         </div>
         <div hlmCardContent>
           <adm-data-table
+            mode="server"
             [columns]="columns"
-            [data]="orgsResource.value() ?? []"
+            [data]="orgsResource.value()?.content ?? []"
+            [totalElements]="orgsResource.value()?.totalElements ?? 0"
             [isLoading]="orgsResource.isLoading()"
-            [paginationState]="{ pageIndex: 0, pageSize: 10 }"
+            [paginationState]="pagination()"
+            [sortingState]="sorting()"
             [pageSizeOptions]="[10, 25, 50]"
             [enableColumnResizing]="true"
+            (stateChange)="handleStateChange($event)"
           >
             <ng-template #nameCell let-context>
               <div class="flex flex-col gap-1">
@@ -92,7 +97,7 @@ import { OrganizationsService } from '../service/organizations.service';
 
             <ng-template #typeCell let-context>
               <span hlmBadge variant="outline" class="text-primary">
-                {{ context.getValue() }}
+                {{ translateOrgType(context.getValue()) }}
               </span>
             </ng-template>
 
@@ -115,6 +120,10 @@ export default class Organizations {
   private readonly _orgsService = inject(OrganizationsService);
   private readonly _dialogService = inject(HlmDialogService);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _transloco = inject(TranslocoService);
+
+  protected readonly pagination = signal<PaginationState>({ pageIndex: 0, pageSize: 10 });
+  protected readonly sorting = signal<SortingState>([]);
 
   protected readonly nameCell =
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, Organization, string>>>('nameCell');
@@ -126,36 +135,41 @@ export default class Organizations {
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, Organization, unknown>>>('actionsCell');
 
   protected readonly orgsResource = rxResource({
-    stream: () => this._orgsService.getOrganizations(),
+    params: () => this.pagination(),
+    stream: ({ params }) =>
+      this._orgsService.getOrganizations({
+        page: params.pageIndex,
+        size: params.pageSize,
+      }),
   });
 
   protected readonly columns: ColumnDef<DataTableFeatures, Organization>[] = [
     {
       id: 'name',
       accessorKey: 'name',
-      header: translateSignal('operators.organizations.table.columns.name'),
+      header: translateSignal('organizations.table.columns.name'),
       cell: () => this.nameCell(),
     },
     {
       id: 'type',
       accessorKey: 'type',
-      header: translateSignal('operators.organizations.table.columns.type'),
+      header: translateSignal('organizations.table.columns.type'),
       cell: () => this.typeCell(),
     },
     {
       id: 'phone',
       accessorKey: 'phone',
-      header: translateSignal('operators.organizations.table.columns.phone'),
+      header: translateSignal('organizations.table.columns.phone'),
     },
     {
       id: 'address',
       accessorKey: 'address',
-      header: translateSignal('operators.organizations.table.columns.address'),
+      header: translateSignal('organizations.table.columns.address'),
     },
     {
       id: 'createdAt',
       accessorKey: 'createdAt',
-      header: translateSignal('operators.organizations.table.columns.createdAt'),
+      header: translateSignal('organizations.table.columns.createdAt'),
       cell: () => this.createdAtCell(),
     },
     {
@@ -176,5 +190,14 @@ export default class Organizations {
     dialogRef.closed$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((result) => {
       if (result) this.orgsResource.reload();
     });
+  }
+
+  protected handleStateChange(event: DataTableStateChangeEvent): void {
+    this.pagination.set(event.pagination);
+    this.sorting.set(event.sorting);
+  }
+
+  protected translateOrgType(type: string): string {
+    return this._transloco.translate(`operators.orgTypes.${type}`);
   }
 }

@@ -76,7 +76,7 @@ interface OperatorFormModel {
           </hlm-select-trigger>
           <hlm-select-content *hlmSelectPortal>
             @for (role of orgRoles; track role) {
-              <hlm-select-item [value]="role">{{ role }}</hlm-select-item>
+              <hlm-select-item [value]="role">{{ translateRole(role) }}</hlm-select-item>
             }
           </hlm-select-content>
         </hlm-select>
@@ -148,5 +148,9 @@ export class OperatorForm {
 
   protected closeDialog(): void {
     this._dialogRef.close();
+  }
+
+  protected translateRole(role: OrgRole): string {
+    return this._transloco.translate(`operators.orgRoles.${role}`);
   }
 }

@@ -1,9 +1,10 @@
-import { Component, computed, DestroyRef, inject, TemplateRef, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, DestroyRef, inject, TemplateRef, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { translateSignal, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideUserPlus, lucideUsers } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideCircleCheck, lucideCircleOff, lucideUserPlus, lucideUsers } from '@ng-icons/lucide';
 import { DataTable } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { OrgMember } from '@shared/models/organization';
@@ -21,6 +22,7 @@ import { OrganizationsService } from '../service/organizations.service';
 @Component({
   selector: 'adm-org-detail',
   imports: [
+    DatePipe,
     RouterLink,
     NgIcon,
     HlmBadgeImports,
@@ -30,7 +32,7 @@ import { OrganizationsService } from '../service/organizations.service';
     TranslocoModule,
   ],
   providers: [
-    provideIcons({ lucideArrowLeft, lucideUserPlus, lucideUsers }),
+    provideIcons({ lucideArrowLeft, lucideCircleCheck, lucideCircleOff, lucideUserPlus, lucideUsers }),
   ],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
@@ -49,7 +51,7 @@ import { OrganizationsService } from '../service/organizations.service';
               <div>
                 <div class="flex items-center gap-3">
                   <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ org.name }}</h1>
-                  <span hlmBadge variant="outline" class="text-primary">{{ org.type }}</span>
+                  <span hlmBadge variant="outline" class="text-primary">{{ translateOrgType(org.type) }}</span>
                 </div>
                 <p hlmCardDescription class="mt-2 text-base">
                   {{ org.regNumber }} &mdash; {{ org.phone }} &mdash; {{ org.address }}
@@ -70,6 +72,54 @@ import { OrganizationsService } from '../service/organizations.service';
         </div>
       </section>
 
+      <section *transloco="let t; prefix: 'operators.orgDetail.details'" hlmCard>
+        <div hlmCardHeader class="border-b">
+          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('title') }}</h2>
+          <p hlmCardDescription>{{ t('description') }}</p>
+        </div>
+        <div hlmCardContent>
+          @if (orgResource.isLoading()) {
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              @for (_ of [1, 2, 3, 4]; track $index) {
+                <div class="h-24 animate-pulse rounded-lg border bg-muted/30"></div>
+              }
+            </div>
+          } @else if (orgResource.value(); as org) {
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div class="rounded-lg border p-4">
+                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.registrationNumber') }}</p>
+                <p class="mt-2 text-base font-semibold">{{ org.regNumber }}</p>
+              </div>
+              <div class="rounded-lg border p-4">
+                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.memberCount') }}</p>
+                <p class="mt-2 text-base font-semibold">{{ org.memberCount ?? 0 }}</p>
+              </div>
+              <div class="rounded-lg border p-4">
+                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.status') }}</p>
+                <div class="mt-2">
+                  <span
+                    hlmBadge
+                    variant="outline"
+                    class="gap-1.5"
+                    [class.text-emerald-700]="org.active"
+                    [class.text-slate-600]="!org.active"
+                  >
+                    <ng-icon [name]="org.active ? 'lucideCircleCheck' : 'lucideCircleOff'" class="size-3.5" />
+                    {{ org.active ? t('status.active') : t('status.inactive') }}
+                  </span>
+                </div>
+              </div>
+              <div class="rounded-lg border p-4">
+                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.createdAt') }}</p>
+                <p class="mt-2 text-base font-semibold">
+                  {{ org.createdAt ? (org.createdAt | date: 'mediumDate') : t('empty.createdAt') }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
       <!-- Members Table -->
       <section *transloco="let t; prefix: 'operators.orgDetail.members'" hlmCard>
         <div hlmCardHeader class="border-b">
@@ -85,15 +135,32 @@ import { OrganizationsService } from '../service/organizations.service';
             [pageSizeOptions]="[10, 25]"
             [enableColumnResizing]="true"
           >
-            <ng-template #memberNameCell let-context>
+            <ng-template #memberIdCell let-context>
               <div class="flex flex-col gap-1">
-                <span class="font-medium">{{ context.row.original.fullName }}</span>
-                <span class="text-muted-foreground text-xs">{{ context.row.original.phone }}</span>
+                <span class="font-medium">{{ context.row.original.userId }}</span>
+                <span class="text-muted-foreground text-xs">{{ context.row.original.id }}</span>
               </div>
             </ng-template>
 
             <ng-template #orgRoleCell let-context>
-              <span hlmBadge variant="outline">{{ context.getValue() }}</span>
+              <span hlmBadge variant="outline">{{ translateOrgRole(context.getValue()) }}</span>
+            </ng-template>
+
+            <ng-template #activeCell let-context>
+              <span
+                hlmBadge
+                variant="outline"
+                class="gap-1.5"
+                [class.text-emerald-700]="context.getValue()"
+                [class.text-slate-600]="!context.getValue()"
+              >
+                <ng-icon [name]="context.getValue() ? 'lucideCircleCheck' : 'lucideCircleOff'" class="size-3.5" />
+                {{ context.getValue() ? t('status.active') : t('status.inactive') }}
+              </span>
+            </ng-template>
+
+            <ng-template #joinedAtCell let-context>
+              {{ context.getValue() | date: 'mediumDate' }}
             </ng-template>
           </adm-data-table>
         </div>
@@ -107,6 +174,7 @@ export default class OrgDetail {
   private readonly _dialogService = inject(HlmDialogService);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _route = inject(ActivatedRoute);
+  private readonly _transloco = inject(TranslocoService);
 
   protected readonly orgId = toSignal(this._route.paramMap.pipe(map((p) => p.get('orgId') ?? '')));
 
@@ -120,23 +188,39 @@ export default class OrgDetail {
     stream: ({ params: id }) => (id ? this._orgsService.getOrgMembers(id) : EMPTY),
   });
 
-  protected readonly memberNameCell =
-    viewChild.required<TemplateRef<CellContext<DataTableFeatures, OrgMember, string>>>('memberNameCell');
+  protected readonly memberIdCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, OrgMember, string>>>('memberIdCell');
   protected readonly orgRoleCell =
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, OrgMember, string>>>('orgRoleCell');
+  protected readonly activeCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, OrgMember, boolean>>>('activeCell');
+  protected readonly joinedAtCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, OrgMember, string>>>('joinedAtCell');
 
   protected readonly memberColumns: ColumnDef<DataTableFeatures, OrgMember>[] = [
     {
-      id: 'fullName',
-      accessorKey: 'fullName',
-      header: translateSignal('operators.orgDetail.members.columns.name'),
-      cell: () => this.memberNameCell(),
+      id: 'userId',
+      accessorKey: 'userId',
+      header: translateSignal('orgDetail.members.columns.userId'),
+      cell: () => this.memberIdCell(),
     },
     {
       id: 'orgRole',
       accessorKey: 'orgRole',
-      header: translateSignal('operators.orgDetail.members.columns.orgRole'),
+      header: translateSignal('orgDetail.members.columns.orgRole'),
       cell: () => this.orgRoleCell(),
+    },
+    {
+      id: 'active',
+      accessorKey: 'active',
+      header: translateSignal('orgDetail.members.columns.active'),
+      cell: () => this.activeCell(),
+    },
+    {
+      id: 'joinedAt',
+      accessorKey: 'joinedAt',
+      header: translateSignal('orgDetail.members.columns.joinedAt'),
+      cell: () => this.joinedAtCell(),
     },
     {
       id: 'actions',
@@ -181,5 +265,13 @@ export default class OrgDetail {
     dialogRef.closed$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((result) => {
       if (result) this.membersResource.reload();
     });
+  }
+
+  protected translateOrgType(type: string): string {
+    return this._transloco.translate(`operators.orgTypes.${type}`);
+  }
+
+  protected translateOrgRole(role: string): string {
+    return this._transloco.translate(`operators.orgRoles.${role}`);
   }
 }

@@ -65,21 +65,44 @@
         "phone": "Phone",
         "address": "Address",
         "createdAt": "Created",
-        "actions": ""
+        "actions": "Actions"
       }
     }
   },
   "orgDetail": {
     "backBtn": "All Organizations",
+    "details": {
+      "title": "Organization details",
+      "description": "Current organization record returned by the organization detail endpoint.",
+      "fields": {
+        "registrationNumber": "Registration number",
+        "memberCount": "Members",
+        "status": "Status",
+        "createdAt": "Created"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "empty": {
+        "createdAt": "Not available"
+      }
+    },
     "members": {
       "title": "Members",
-      "description": "Staff assigned to this organization.",
+      "description": "Members assigned to this organization from the organization membership registry.",
       "addOperatorBtn": "Add Operator",
       "addMemberBtn": "Add Existing Member",
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
       "columns": {
-        "name": "Name",
+        "userId": "User ID",
         "orgRole": "Role",
-        "actions": ""
+        "active": "Status",
+        "joinedAt": "Joined",
+        "actions": "Actions"
       }
     }
   },
@@ -127,9 +150,29 @@
     }
   },
   "memberActions": {
+    "openMenu": "Open member actions",
     "remove": "Remove",
     "confirmTitle": "Remove member?",
     "confirmMessage": "This will remove the member from the organization. The user account will not be deleted."
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "PENDING": "Pending",
+    "SUSPENDED": "Suspended"
+  },
+  "orgTypes": {
+    "BUS_COMPANY": "Bus company",
+    "PRIVATE": "Private",
+    "PUBLIC": "Public",
+    "COOPERATIVE": "Cooperative"
+  },
+  "orgRoles": {
+    "ORG_OWNER": "Organization owner",
+    "ORG_MANAGER": "Organization manager",
+    "OWNER": "Owner",
+    "MANAGER": "Manager",
+    "CONDUCTOR": "Conductor",
+    "DRIVER": "Driver"
   },
   "toast": {
     "orgCreated": "Organization created successfully",

@@ -65,21 +65,44 @@
         "phone": "फोन",
         "address": "ठेगाना",
         "createdAt": "दर्ता मिति",
-        "actions": ""
+        "actions": "कार्यहरू"
       }
     }
   },
   "orgDetail": {
     "backBtn": "सबै संस्थाहरू",
+    "details": {
+      "title": "संस्था विवरण",
+      "description": "संस्था विवरण एन्डपोइन्टबाट प्राप्त हालको संस्था रेकर्ड।",
+      "fields": {
+        "registrationNumber": "दर्ता नम्बर",
+        "memberCount": "सदस्य संख्या",
+        "status": "स्थिति",
+        "createdAt": "सिर्जना मिति"
+      },
+      "status": {
+        "active": "सक्रिय",
+        "inactive": "निष्क्रिय"
+      },
+      "empty": {
+        "createdAt": "उपलब्ध छैन"
+      }
+    },
     "members": {
       "title": "सदस्यहरू",
-      "description": "यस संस्थामा नियुक्त कर्मचारीहरू।",
+      "description": "संस्था सदस्यता अभिलेखका आधारमा यस संस्थासँग सम्बन्धित सदस्यहरू।",
       "addOperatorBtn": "अपरेटर थप्नुहोस्",
       "addMemberBtn": "अवस्थित सदस्य थप्नुहोस्",
+      "status": {
+        "active": "सक्रिय",
+        "inactive": "निष्क्रिय"
+      },
       "columns": {
-        "name": "नाम",
+        "userId": "प्रयोगकर्ता ID",
         "orgRole": "भूमिका",
-        "actions": ""
+        "active": "स्थिति",
+        "joinedAt": "जोडिएको मिति",
+        "actions": "कार्यहरू"
       }
     }
   },
@@ -127,9 +150,29 @@
     }
   },
   "memberActions": {
+    "openMenu": "सदस्य कार्यहरू खोल्नुहोस्",
     "remove": "हटाउनुहोस्",
     "confirmTitle": "सदस्य हटाउने?",
     "confirmMessage": "यसले सदस्यलाई संस्थाबाट हटाउनेछ। प्रयोगकर्ताको खाता मेटिने छैन।"
+  },
+  "status": {
+    "ACTIVE": "सक्रिय",
+    "PENDING": "पेन्डिङ",
+    "SUSPENDED": "निलम्बित"
+  },
+  "orgTypes": {
+    "BUS_COMPANY": "बस कम्पनी",
+    "PRIVATE": "निजी",
+    "PUBLIC": "सार्वजनिक",
+    "COOPERATIVE": "सहकारी"
+  },
+  "orgRoles": {
+    "ORG_OWNER": "संस्था स्वामी",
+    "ORG_MANAGER": "संस्था प्रबन्धक",
+    "OWNER": "स्वामी",
+    "MANAGER": "प्रबन्धक",
+    "CONDUCTOR": "कन्डक्टर",
+    "DRIVER": "चालक"
   },
   "toast": {
     "orgCreated": "संस्था सफलतापूर्वक बनाइयो",

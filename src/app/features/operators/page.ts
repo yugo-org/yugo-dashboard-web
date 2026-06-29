@@ -1,7 +1,7 @@
-import { Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { YUGO_OPERATORS, YUGO_ROUTES } from '@core/mock/yugo-ops-data';
-import { translateSignal, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBuilding2, lucideCircleAlert, lucideCircleCheck, lucideMapPinned, lucidePhone } from '@ng-icons/lucide';
 import { DataTable } from '@shared/datatable/table/data-table';
@@ -27,7 +27,7 @@ interface OperatorRow {
   imports: [RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
   providers: [provideIcons({ lucideBuilding2, lucideCircleAlert, lucideCircleCheck, lucideMapPinned, lucidePhone })],
   template: `
-    <div *transloco="let t; prefix: 'operators.page'" class="@container/main flex flex-1 flex-col gap-6">
+    <div *transloco="let t; prefix: 'page'" class="@container/main flex flex-1 flex-col gap-6">
       <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
@@ -73,7 +73,7 @@ interface OperatorRow {
               </ng-template>
               <ng-template #statusCell let-context>
                 <span hlmBadge variant="outline" [class.text-green-700]="context.getValue() === 'ACTIVE'" [class.text-amber-700]="context.getValue() === 'PENDING'" [class.text-slate-700]="context.getValue() === 'SUSPENDED'">
-                  {{ context.getValue() }}
+                  {{ translateStatus(context.getValue()) }}
                 </span>
               </ng-template>
             </adm-data-table>
@@ -105,6 +105,8 @@ interface OperatorRow {
   `,
 })
 export default class OperatorsPage {
+  private readonly _transloco = inject(TranslocoService);
+
   protected readonly YUGO_ROUTES = YUGO_ROUTES;
   protected readonly operatorCell =
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, OperatorRow, string>>>('operatorCell');
@@ -126,12 +128,16 @@ export default class OperatorsPage {
   );
 
   protected readonly columns: ColumnDef<DataTableFeatures, OperatorRow>[] = [
-    { id: 'operator', accessorKey: 'operator', header: translateSignal('operators.page.table.columns.operator'), cell: () => this.operatorCell() },
-    { id: 'contact', accessorKey: 'contact', header: translateSignal('operators.page.table.columns.contact'), cell: () => this.contactCell() },
-    { id: 'routes', accessorKey: 'routes', header: translateSignal('operators.page.table.columns.routes') },
-    { id: 'status', accessorKey: 'status', header: translateSignal('operators.page.table.columns.status'), cell: () => this.statusCell() },
+    { id: 'operator', accessorKey: 'operator', header: translateSignal('page.table.columns.operator'), cell: () => this.operatorCell() },
+    { id: 'contact', accessorKey: 'contact', header: translateSignal('page.table.columns.contact'), cell: () => this.contactCell() },
+    { id: 'routes', accessorKey: 'routes', header: translateSignal('page.table.columns.routes') },
+    { id: 'status', accessorKey: 'status', header: translateSignal('page.table.columns.status'), cell: () => this.statusCell() },
   ];
 
   protected readonly activeCount = computed(() => YUGO_OPERATORS.filter((operator) => operator.status === 'ACTIVE').length);
   protected readonly pendingCount = computed(() => YUGO_OPERATORS.filter((operator) => operator.status === 'PENDING').length);
+
+  protected translateStatus(status: OperatorRow['status']): string {
+    return this._transloco.translate(`status.${status}`, {}, 'operators');
+  }
 }

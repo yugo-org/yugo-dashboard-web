@@ -1,8 +1,12 @@
-export type OrgType = 'BUS_COMPANY';
-export const ORG_TYPES = ['BUS_COMPANY'] as const;
+import { PageResponse } from './route-stop';
+
+export type OrgType = string;
+export const ORG_TYPES = ['BUS_COMPANY', 'PRIVATE', 'PUBLIC', 'COOPERATIVE'] as const;
 
 export type OrgRole = 'ORG_OWNER' | 'ORG_MANAGER' | 'CONDUCTOR' | 'DRIVER';
 export const ORG_ROLES: OrgRole[] = ['ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'];
+export type OrgMemberRole = 'OWNER' | 'MANAGER' | 'CONDUCTOR' | 'DRIVER';
+export const ORG_MEMBER_ROLES: OrgMemberRole[] = ['OWNER', 'MANAGER', 'CONDUCTOR', 'DRIVER'];
 
 export interface Organization {
   id: string;
@@ -11,14 +15,18 @@ export interface Organization {
   regNumber: string;
   phone: string;
   address: string;
-  createdAt: string;
+  active?: boolean;
+  memberCount?: number;
+  createdAt: string | null;
 }
 
 export interface OrgMember {
+  id: string;
+  orgId: string;
   userId: string;
-  phone: string;
-  fullName: string;
-  orgRole: OrgRole;
+  orgRole: OrgMemberRole;
+  active: boolean;
+  joinedAt: string;
 }
 
 export interface CreateOrgPayload {
@@ -31,7 +39,7 @@ export interface CreateOrgPayload {
 
 export interface AddMemberPayload {
   userId: string;
-  orgRole: OrgRole;
+  orgRole: OrgMemberRole;
 }
 
 export interface CreateOperatorPayload {
@@ -41,3 +49,10 @@ export interface CreateOperatorPayload {
   orgId: string;
   orgRole: OrgRole;
 }
+
+export interface OrganizationFilterParams {
+  page?: number;
+  size?: number;
+}
+
+export type OrganizationPageResponse = PageResponse<Organization>;

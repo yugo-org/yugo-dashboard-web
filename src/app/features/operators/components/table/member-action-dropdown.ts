@@ -23,7 +23,7 @@ import { OrganizationsService } from '../../service/organizations.service';
       variant="ghost"
       size="icon"
       align="end"
-      aria-label="Open row actions"
+      [attr.aria-label]="_transloco.translate('operators.memberActions.openMenu')"
       [hlmDropdownMenuTrigger]="menu"
     >
       <ng-icon name="lucideEllipsisVertical" />
@@ -64,7 +64,7 @@ import { OrganizationsService } from '../../service/organizations.service';
 })
 export class MemberActionDropdown {
   private readonly _orgsService = inject(OrganizationsService);
-  private readonly _transloco = inject(TranslocoService);
+  protected readonly _transloco = inject(TranslocoService);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _context = injectFlexRenderContext<CellContext<DataTableFeatures, OrgMember, unknown>>();
 

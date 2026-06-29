@@ -7,6 +7,8 @@ import {
   CreateOrgPayload,
   OrgMember,
   Organization,
+  OrganizationFilterParams,
+  OrganizationPageResponse,
 } from '@shared/models/organization';
 import { environment } from '../../../../environments/environment';
 
@@ -15,8 +17,13 @@ export class OrganizationsService {
   private readonly _http = inject(HttpClient);
   private readonly _base = `${environment.apiBase}/api/v1`;
 
-  getOrganizations() {
-    return this._http.get<Organization[]>(`${this._base}/organizations`);
+  getOrganizations(params: OrganizationFilterParams = {}) {
+    return this._http.get<OrganizationPageResponse>(`${this._base}/organizations`, {
+      params: {
+        page: params.page ?? 0,
+        size: params.size ?? 10,
+      },
+    });
   }
 
   getOrganization(orgId: string) {

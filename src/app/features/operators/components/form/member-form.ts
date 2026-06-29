@@ -9,12 +9,12 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { OrgRole, ORG_ROLES } from '@shared/models/organization';
+import { OrgMemberRole, ORG_MEMBER_ROLES } from '@shared/models/organization';
 import { OrganizationsService } from '../../service/organizations.service';
 
 interface MemberFormModel {
   userId: string;
-  orgRole: OrgRole | null;
+  orgRole: OrgMemberRole | null;
 }
 
 @Component({
@@ -58,7 +58,7 @@ interface MemberFormModel {
           </hlm-select-trigger>
           <hlm-select-content *hlmSelectPortal>
             @for (role of orgRoles; track role) {
-              <hlm-select-item [value]="role">{{ role }}</hlm-select-item>
+              <hlm-select-item [value]="role">{{ translateRole(role) }}</hlm-select-item>
             }
           </hlm-select-content>
         </hlm-select>
@@ -85,7 +85,7 @@ export class MemberForm {
   private readonly _dialogRef = inject(BrnDialogRef);
   private readonly _ctx = injectBrnDialogContext<{ orgId: string }>();
 
-  protected readonly orgRoles = ORG_ROLES;
+  protected readonly orgRoles = ORG_MEMBER_ROLES;
 
   private readonly _model = signal<MemberFormModel>({ userId: '', orgRole: null });
 
@@ -99,7 +99,7 @@ export class MemberForm {
       this._orgsService
         .addOrgMember(this._ctx.orgId, {
           userId: this.memberForm.userId().value(),
-          orgRole: this.memberForm.orgRole().value() as OrgRole,
+          orgRole: this.memberForm.orgRole().value() as OrgMemberRole,
         })
         .subscribe({
           next: () => {
@@ -115,5 +115,9 @@ export class MemberForm {
 
   protected closeDialog(): void {
     this._dialogRef.close();
+  }
+
+  protected translateRole(role: OrgMemberRole): string {
+    return this._transloco.translate(`operators.orgRoles.${role}`);
   }
 }
