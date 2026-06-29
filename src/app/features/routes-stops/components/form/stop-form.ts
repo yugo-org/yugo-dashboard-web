@@ -10,7 +10,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { STOP_CLASSES, Stop, StopClass } from '@shared/models/route-stop';
-import { RoutesService } from '../../service/routes-service';
+import { RoutesService } from '../../service/routes.service';
 
 interface StopFormModel {
   code: string;
@@ -152,7 +152,7 @@ export class StopForm {
       };
 
       const obs$ = this.isEdit
-        ? this._routesService.updateStop(this._ctx.stop!.id, payload)
+        ? this._routesService.updateStop(this._ctx.stop!.stopId ?? this._ctx.stop!.id ?? '', payload)
         : this._routesService.createStop(payload);
 
       obs$.subscribe({

@@ -8,14 +8,17 @@ import {
   lucideBriefcase,
   lucideBus,
   lucideBarChart3,
+  lucideBadgeIndianRupee,
   lucideChevronRight,
   lucideClipboardList,
   lucideCoins,
   lucideFileText,
+  lucideLandmark,
   lucideLayoutDashboard,
   lucideMap,
   lucideSettings,
   lucideUsers,
+  lucideWallet,
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 
@@ -50,11 +53,14 @@ import { NavUser } from '../user/user';
       lucideLayoutDashboard,
       lucideChevronRight,
       lucideBarChart3,
+      lucideBadgeIndianRupee,
       lucideClipboardList,
       lucideCoins,
       lucideFileText,
+      lucideLandmark,
       lucideMap,
       lucideUsers,
+      lucideWallet,
       lucideSettings,
     }),
   ],
@@ -105,7 +111,15 @@ export class Navigation {
           : []),
         { title: 'Routes & Stops', key: 'navigation.routesStops', url: '/routes', icon: 'lucideMap' },
         { title: 'Fare Management', key: 'navigation.fares', url: '/fares', icon: 'lucideCoins' },
-        { title: 'Transactions', key: 'navigation.transactions', url: '/transactions', icon: 'lucideFileText' },
+        ...(this.isSuperAdmin()
+          ? [{ title: 'Transactions', key: 'navigation.transactions', url: '/transactions', icon: 'lucideFileText' }]
+          : []),
+        ...(this.isSuperAdmin()
+          ? [{ title: 'Wallets', key: 'navigation.wallets', url: '/wallets', icon: 'lucideWallet' }]
+          : []),
+        ...(this.isSuperAdmin() || this.user()?.role === 'operator'
+          ? [{ title: 'Platform Ledger', key: 'navigation.ledger', url: '/ledger', icon: 'lucideLandmark' }]
+          : []),
       ],
     },
     {

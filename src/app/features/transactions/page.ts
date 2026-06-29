@@ -1,16 +1,19 @@
+import { DatePipe } from '@angular/common';
 import { Component, TemplateRef, computed, inject, viewChild } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { YUGO_USERS } from '@core/mock/yugo-ops-data';
-import { YugoScopeService } from '@core/services/yugo-scope-service';
-import { translateSignal, TranslocoModule } from '@jsverse/transloco';
+import { WalletsService } from '@core/services/wallets.service';
+import { translateSignal, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideArrowDownCircle,
   lucideArrowUpCircle,
   lucideBadgeDollarSign,
-  lucideRefreshCcw,
+  lucideCircleAlert,
+  lucideCircleCheck,
+  lucideClock3,
   lucideWallet,
 } from '@ng-icons/lucide';
+import { WalletTransaction, WalletTransactionStatus, WalletTransactionType } from '@shared/models/wallet';
 import { DataTable } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -19,25 +22,16 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
 import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
 
-interface TransactionRow {
-  id: string;
-  user: string;
-  contact: string;
-  type: 'TOP_UP' | 'FARE_DEDUCTION' | 'REFUND';
-  amount: string;
-  route: string;
-  time: string;
-}
-
 @Component({
   selector: 'yugo-transactions-page',
-  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
   providers: [
     provideIcons({
-      lucideArrowDownCircle,
       lucideArrowUpCircle,
       lucideBadgeDollarSign,
-      lucideRefreshCcw,
+      lucideCircleAlert,
+      lucideCircleCheck,
+      lucideClock3,
       lucideWallet,
     }),
   ],
@@ -63,46 +57,46 @@ interface TransactionRow {
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card
           [title]="t('metrics.transactions.title')"
-          value="{{ rows().length }}"
+          [value]="rows().length.toString()"
           [description]="t('metrics.transactions.description')"
           icon="lucideWallet"
           [tooltip]="t('metrics.transactions.tooltip')"
-          trendValue="+12%"
+          trendValue="+0%"
           [trendUp]="true"
-          [chartData]="[4, 6, 5, 7, 8, 6]"
+          [chartData]="[1, 1, 2, 2, 3, 3]"
           chartColor="hsl(var(--primary))"
         />
         <adm-metric-card
           [title]="t('metrics.totalVolume.title')"
-          value="NPR {{ totalVolume() }}"
+          [value]="formatCurrency(totalVolume())"
           [description]="t('metrics.totalVolume.description')"
           icon="lucideBadgeDollarSign"
           [tooltip]="t('metrics.totalVolume.tooltip')"
-          trendValue="+8%"
+          trendValue="+0%"
           [trendUp]="true"
-          [chartData]="[2, 3, 5, 6, 6, 8]"
+          [chartData]="[2, 3, 4, 4, 5, 6]"
           chartColor="hsl(var(--primary))"
         />
         <adm-metric-card
           [title]="t('metrics.topUps.title')"
-          value="{{ topUps() }}"
+          [value]="topUps().toString()"
           [description]="t('metrics.topUps.description')"
           icon="lucideArrowUpCircle"
           [tooltip]="t('metrics.topUps.tooltip')"
-          trendValue="+5%"
+          trendValue="+0%"
           [trendUp]="true"
-          [chartData]="[1, 2, 2, 3, 4, 4]"
+          [chartData]="[1, 1, 1, 2, 2, 3]"
           chartColor="hsl(var(--primary))"
         />
         <adm-metric-card
-          [title]="t('metrics.fareDeductions.title')"
-          value="{{ deductions() }}"
-          [description]="t('metrics.fareDeductions.description')"
-          icon="lucideArrowDownCircle"
-          [tooltip]="t('metrics.fareDeductions.tooltip')"
-          trendValue="-2%"
+          [title]="t('metrics.pending.title')"
+          [value]="pending().toString()"
+          [description]="t('metrics.pending.description')"
+          icon="lucideClock3"
+          [tooltip]="t('metrics.pending.tooltip')"
+          trendValue="+0%"
           [trendUp]="false"
-          [chartData]="[6, 5, 5, 4, 4, 3]"
+          [chartData]="[3, 3, 2, 2, 1, 1]"
           chartColor="hsl(var(--destructive))"
         />
       </div>
@@ -113,28 +107,40 @@ interface TransactionRow {
           <p hlmCardDescription>{{ t('table.description') }}</p>
         </div>
         <div hlmCardContent>
-          <adm-data-table [columns]="columns" [data]="rows()" [paginationState]="{ pageIndex: 0, pageSize: 5 }" [pageSizeOptions]="[5, 10, 25]" [enableColumnResizing]="true">
-            <ng-template #userCell let-context>
-              <div class="flex flex-col gap-1">
-                <span class="font-medium">{{ context.row.original.user }}</span>
-                <span class="text-muted-foreground text-xs">{{ context.row.original.contact }}</span>
-              </div>
+          <adm-data-table
+            [columns]="columns"
+            [data]="rows()"
+            [isLoading]="transactionsResource.isLoading()"
+            [paginationState]="{ pageIndex: 0, pageSize: 10 }"
+            [pageSizeOptions]="[10, 25, 50]"
+            [enableColumnResizing]="true"
+          >
+            <ng-template #typeCell let-context>
+              <span hlmBadge variant="outline">{{ translateType(context.getValue()) }}</span>
             </ng-template>
 
-            <ng-template #typeCell let-context>
+            <ng-template #statusCell let-context>
               <span
                 hlmBadge
                 variant="outline"
-                [class.text-green-700]="context.getValue() === 'TOP_UP'"
-                [class.text-amber-700]="context.getValue() === 'REFUND'"
-                [class.text-slate-700]="context.getValue() === 'FARE_DEDUCTION'"
+                [class.text-emerald-700]="context.getValue() === 'SUCCESS'"
+                [class.text-amber-700]="context.getValue() === 'PENDING'"
+                [class.text-destructive]="context.getValue() === 'FAILED'"
               >
-                {{ context.getValue() }}
+                {{ translateStatus(context.getValue()) }}
               </span>
             </ng-template>
 
             <ng-template #amountCell let-context>
-              <span class="font-medium">{{ context.getValue() }}</span>
+              <span class="font-medium">{{ formatCurrency(context.getValue()) }}</span>
+            </ng-template>
+
+            <ng-template #paymentCell let-context>
+              <span class="text-muted-foreground text-sm">{{ context.getValue() || t('table.emptyPaymentUrl') }}</span>
+            </ng-template>
+
+            <ng-template #createdAtCell let-context>
+              {{ context.getValue() | date: 'medium' }}
             </ng-template>
           </adm-data-table>
         </div>
@@ -143,78 +149,47 @@ interface TransactionRow {
   `,
 })
 export default class TransactionsPage {
-  private readonly _scope = inject(YugoScopeService);
-  protected readonly userCell =
-    viewChild.required<TemplateRef<CellContext<DataTableFeatures, TransactionRow, string>>>('userCell');
+  private readonly _walletsService = inject(WalletsService);
+  private readonly _transloco = inject(TranslocoService);
+
+  protected readonly transactionsResource = rxResource({
+    stream: () => this._walletsService.getTransactions(),
+  });
+
   protected readonly typeCell =
-    viewChild.required<TemplateRef<CellContext<DataTableFeatures, TransactionRow, TransactionRow['type']>>>('typeCell');
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, WalletTransactionType>>>('typeCell');
+  protected readonly statusCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, WalletTransactionStatus>>>('statusCell');
   protected readonly amountCell =
-    viewChild.required<TemplateRef<CellContext<DataTableFeatures, TransactionRow, string>>>('amountCell');
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, number>>>('amountCell');
+  protected readonly paymentCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, string | null | undefined>>>('paymentCell');
+  protected readonly createdAtCell =
+    viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, string>>>('createdAtCell');
 
-  protected readonly rows = computed<TransactionRow[]>(() =>
-    this._scope.transactions().map((transaction) => {
-      const user = YUGO_USERS.find((entry) => entry.id === transaction.userId);
-      return {
-        id: transaction.id,
-        user: user?.name ?? transaction.userId,
-        contact: user?.phone ?? '-',
-        type: transaction.type,
-        amount: `NPR ${new Intl.NumberFormat('en-US').format(transaction.amountNpr)}`,
-        route: transaction.routeId ? this.routeName(transaction.routeId) : 'Wallet',
-        time: this.formatDate(transaction.createdAt),
-      };
-    }),
-  );
+  protected readonly rows = computed(() => this.transactionsResource.value() ?? []);
+  protected readonly totalVolume = computed(() => this.rows().reduce((sum, transaction) => sum + transaction.amount, 0));
+  protected readonly topUps = computed(() => this.rows().filter((transaction) => transaction.type === 'TOPUP').length);
+  protected readonly pending = computed(() => this.rows().filter((transaction) => transaction.status === 'PENDING').length);
 
-  protected readonly columns: ColumnDef<DataTableFeatures, TransactionRow>[] = [
-    {
-      id: 'user',
-      accessorKey: 'user',
-      header: translateSignal('transactions.page.table.columns.user'),
-      cell: () => this.userCell(),
-    },
-    {
-      id: 'type',
-      accessorKey: 'type',
-      header: translateSignal('transactions.page.table.columns.type'),
-      cell: () => this.typeCell(),
-    },
-    {
-      id: 'amount',
-      accessorKey: 'amount',
-      header: translateSignal('transactions.page.table.columns.amount'),
-      cell: () => this.amountCell(),
-    },
-    {
-      id: 'route',
-      accessorKey: 'route',
-      header: translateSignal('transactions.page.table.columns.route'),
-    },
-    {
-      id: 'time',
-      accessorKey: 'time',
-      header: translateSignal('transactions.page.table.columns.time'),
-    },
+  protected readonly columns: ColumnDef<DataTableFeatures, WalletTransaction>[] = [
+    { id: 'id', accessorKey: 'id', header: translateSignal('page.table.columns.id') },
+    { id: 'type', accessorKey: 'type', header: translateSignal('page.table.columns.type'), cell: () => this.typeCell() },
+    { id: 'amount', accessorKey: 'amount', header: translateSignal('page.table.columns.amount'), cell: () => this.amountCell() },
+    { id: 'status', accessorKey: 'status', header: translateSignal('page.table.columns.status'), cell: () => this.statusCell() },
+    { id: 'createdAt', accessorKey: 'createdAt', header: translateSignal('page.table.columns.createdAt'), cell: () => this.createdAtCell() },
+    { id: 'paymentUrl', accessorKey: 'paymentUrl', header: translateSignal('page.table.columns.paymentUrl'), cell: () => this.paymentCell() },
   ];
 
-  protected readonly totalVolume = computed(() =>
-    new Intl.NumberFormat('en-US').format(this._scope.transactions().reduce((sum, transaction) => sum + transaction.amountNpr, 0)),
-  );
-  protected readonly topUps = computed(() => this._scope.transactions().filter((transaction) => transaction.type === 'TOP_UP').length);
-  protected readonly deductions = computed(
-    () => this._scope.transactions().filter((transaction) => transaction.type === 'FARE_DEDUCTION').length,
-  );
-
-  private routeName(routeId: number): string {
-    return `KTM-00${routeId}`;
+  protected translateType(type: WalletTransactionType): string {
+    return this._transloco.translate(`transactions.type.${type}`);
   }
 
-  private formatDate(value: string): string {
-    return new Date(value).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  protected translateStatus(status: WalletTransactionStatus): string {
+    return this._transloco.translate(`transactions.status.${status}`);
+  }
+
+  protected formatCurrency(amount: number): string {
+    return `NPR ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(amount)}`;
   }
 }

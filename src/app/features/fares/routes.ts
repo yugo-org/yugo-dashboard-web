@@ -7,4 +7,9 @@ export default [
     providers: [provideTranslocoScope('fares')],
     loadComponent: () => import('./page'),
   },
+  {
+    path: ':routeId',
+    providers: [provideTranslocoScope('fares')],
+    loadComponent: () => import('./detail/page'),
+  },
 ] as Routes;

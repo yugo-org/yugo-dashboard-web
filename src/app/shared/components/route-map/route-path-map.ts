@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, inject, input, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, effect, inject, input, viewChild } from '@angular/core';
 import * as L from 'leaflet';
+import { RouteStop } from '@shared/models/route-stop';
 
 type GeoJsonLineString = {
   type: 'LineString';
@@ -11,24 +12,33 @@ type GeoJsonLineString = {
   template: `<div #mapEl class="h-full w-full rounded-lg"></div>`,
   host: { class: 'block h-[440px] w-full' },
 })
-export class RoutePathMap implements AfterViewInit, OnChanges, OnDestroy {
+export class RoutePathMap implements AfterViewInit, OnDestroy {
   public readonly path = input<string | null>(null);
+  public readonly stops = input<RouteStop[]>([]);
 
   private readonly _mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
   private readonly _zone = inject(NgZone);
 
   private _map: L.Map | null = null;
   private _markersLayer: L.LayerGroup | null = null;
-  private _polyline: L.Polyline | null = null;
+  private _stopPolyline: L.Polyline | null = null;
+  private _pathPolyline: L.Polyline | null = null;
+
+  constructor() {
+    effect(() => {
+      // Track signal inputs so the effect re-runs when they change
+      this.path();
+      this.stops();
+
+      // Re-render map when data changes (only after map is initialized)
+      if (this._map) {
+        this._zone.runOutsideAngular(() => this._renderMap());
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     this._zone.runOutsideAngular(() => this._initMap());
-  }
-
-  ngOnChanges(): void {
-    if (this._map) {
-      this._zone.runOutsideAngular(() => this._renderPath());
-    }
   }
 
   ngOnDestroy(): void {
@@ -46,34 +56,67 @@ export class RoutePathMap implements AfterViewInit, OnChanges, OnDestroy {
     }).addTo(this._map);
 
     this._markersLayer = L.layerGroup().addTo(this._map);
-    this._renderPath();
+    this._renderMap();
   }
 
-  private _renderPath(): void {
+  private _renderMap(): void {
     if (!this._map || !this._markersLayer) return;
 
     this._markersLayer.clearLayers();
-    this._polyline?.remove();
+    this._stopPolyline?.remove();
+    this._pathPolyline?.remove();
+    this._stopPolyline = null;
+    this._pathPolyline = null;
 
-    const path = this._parsePath(this.path());
-    if (!path.length) {
-      this._map.setView([27.7172, 85.324], 12);
+    // 1. Draw GeoJSON road path (teal underlay)
+    const pathCoords = this._parsePath(this.path());
+    if (pathCoords.length) {
+      const latlngs: L.LatLngExpression[] = pathCoords.map(([lon, lat]) => [lat, lon]);
+      this._pathPolyline = L.polyline(latlngs, { color: '#0f766e', weight: 5, opacity: 0.55 }).addTo(this._map);
+    }
+
+    // 2. Draw stop markers (skip stops without coordinates)
+    const stops = this.stops();
+    const stopsWithCoords = stops.filter(
+      (s): s is RouteStop & { lat: number; lon: number } =>
+        s.lat != null && s.lon != null && Number.isFinite(s.lat) && Number.isFinite(s.lon),
+    );
+
+    if (!stopsWithCoords.length) {
+      if (this._pathPolyline) {
+        this._map.fitBounds(this._pathPolyline.getBounds(), { padding: [32, 32] });
+      } else {
+        this._map.setView([27.7172, 85.324], 12);
+      }
       return;
     }
 
-    const coords: L.LatLngExpression[] = path.map(([lon, lat]) => [lat, lon]);
-    this._polyline = L.polyline(coords, { color: '#0f766e', weight: 5, opacity: 0.85 }).addTo(this._map);
+    const sorted = [...stopsWithCoords].sort((a, b) => a.sequence - b.sequence);
+    const stopCoords: L.LatLngExpression[] = sorted.map((s) => [s.lat, s.lon]);
 
-    const start = coords[0];
-    const end = coords[coords.length - 1];
-    L.circleMarker(start, { radius: 7, color: '#14532d', fillColor: '#22c55e', fillOpacity: 1, weight: 2 })
-      .bindPopup('Start')
-      .addTo(this._markersLayer);
-    L.circleMarker(end, { radius: 7, color: '#7f1d1d', fillColor: '#ef4444', fillOpacity: 1, weight: 2 })
-      .bindPopup('End')
-      .addTo(this._markersLayer);
+    for (const stop of sorted) {
+      const icon = L.divIcon({
+        html: `<div style="background:#5b21b6;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">${stop.sequence}</div>`,
+        className: '',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14],
+      });
 
-    this._map.fitBounds(L.latLngBounds(coords), { padding: [32, 32] });
+      L.marker([stop.lat, stop.lon], { icon })
+        .bindPopup(`<strong>${stop.stopName}</strong><br>Stop ${stop.sequence} &mdash; ${stop.distanceFromStart} km`)
+        .addTo(this._markersLayer);
+    }
+
+    // 3. Connect stops with a dashed line
+    this._stopPolyline = L.polyline(stopCoords, { color: '#5b21b6', weight: 3, opacity: 0.8, dashArray: '6 4' }).addTo(this._map);
+
+    // Fit view to combined bounds
+    const allBounds = L.latLngBounds(stopCoords);
+    if (this._pathPolyline) {
+      allBounds.extend(this._pathPolyline.getBounds());
+    }
+    this._map.fitBounds(allBounds, { padding: [40, 40] });
   }
 
   private _parsePath(raw: string | null): [number, number][] {

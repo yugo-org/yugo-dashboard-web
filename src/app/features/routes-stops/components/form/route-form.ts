@@ -10,7 +10,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { FARE_MODES, FareMode, Route } from '@shared/models/route-stop';
-import { RoutesService } from '../../service/routes-service';
+import { RoutesService } from '../../service/routes.service';
 
 interface RouteFormModel {
   code: string;
@@ -143,7 +143,7 @@ export class RouteForm {
       const flatFare = this.routeForm.flatFare().value() ? parseFloat(this.routeForm.flatFare().value()) : null;
 
       const obs$ = this.isEdit
-        ? this._routesService.updateRoute(this._ctx.route!.id, { name, baseFare, fareMode, farePerKm, flatFare })
+        ? this._routesService.updateRoute(this._ctx.route!.routeId ?? this._ctx.route!.id ?? '', { name, baseFare, fareMode, farePerKm, flatFare })
         : this._routesService.createRoute({ code, name, baseFare, fareMode, farePerKm, flatFare });
 
       obs$.subscribe({

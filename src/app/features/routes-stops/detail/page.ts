@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RoutePathMap } from '@shared/components/route-map/route-path-map';
-import { RouteWithStops } from '@shared/models/route-stop';
+import { RouteStop } from '@shared/models/route-stop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucideRoute } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -10,7 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RoutesService } from '../service/routes-service';
+import { RoutesService } from '../service/routes.service';
 import { EMPTY, map } from 'rxjs';
 
 @Component({
@@ -68,7 +68,7 @@ import { EMPTY, map } from 'rxjs';
         <section hlmCard>
           <div hlmCardContent class="space-y-2 p-6">
             <p class="text-muted-foreground text-sm">Stops</p>
-            <p class="text-4xl font-semibold tracking-tight">{{ routeWithStops()?.stops?.length ?? 0 }}</p>
+            <p class="text-4xl font-semibold tracking-tight">{{ routeStops().length }}</p>
             <p class="text-muted-foreground text-sm">Route stop assignments</p>
           </div>
         </section>
@@ -97,13 +97,7 @@ import { EMPTY, map } from 'rxjs';
           </div>
 
           <div hlmCardContent class="p-4">
-            @if (routeResource.value()?.path) {
-              <adm-route-path-map [path]="routeResource.value()?.path ?? null" />
-            } @else {
-              <div class="flex h-[440px] items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-                No path geometry returned for this route.
-              </div>
-            }
+            <adm-route-path-map [path]="routeResource.value()?.path ?? null" [stops]="routeStops()" />
           </div>
         </section>
 
@@ -137,8 +131,8 @@ import { EMPTY, map } from 'rxjs';
                   </tr>
                 </thead>
                 <tbody>
-                  @if (routeWithStops()) {
-                    @for (stop of routeWithStops()!.stops; track stop.stopId) {
+                  @if (routeStops().length) {
+                    @for (stop of routeStops(); track stop.stopId) {
                       <tr class="border-b last:border-b-0">
                         <td class="px-4 py-3 align-top">
                           <div class="flex flex-col gap-1">
@@ -156,10 +150,16 @@ import { EMPTY, map } from 'rxjs';
                         </td>
                       </tr>
                     }
-                  } @else {
+                  } @else if (stopsResource.isLoading()) {
                     <tr>
                       <td class="px-4 py-6 text-center text-sm text-muted-foreground" colspan="3">
                         Loading route stops...
+                      </td>
+                    </tr>
+                  } @else {
+                    <tr>
+                      <td class="px-4 py-6 text-center text-sm text-muted-foreground" colspan="3">
+                        No stops returned for this route.
                       </td>
                     </tr>
                   }
@@ -185,10 +185,10 @@ export default class RouteDetailPage {
 
   protected readonly stopsResource = rxResource({
     params: () => this.routeId(),
-    stream: ({ params: routeId }) => (routeId ? this._routesService.getRouteWithStops(routeId) : EMPTY),
+    stream: ({ params: routeId }) => (routeId ? this._routesService.getRouteStops(routeId) : EMPTY),
   });
 
-  protected readonly routeWithStops = computed<RouteWithStops | null>(() => this.stopsResource.value() ?? null);
+  protected readonly routeStops = computed<RouteStop[]>(() => this.stopsResource.value() ?? []);
 
   protected readonly pathPoints = computed(() => this.parsePath(this.routeResource.value()?.path ?? null));
 

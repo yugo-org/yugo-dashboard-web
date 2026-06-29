@@ -60,7 +60,21 @@ export const routes: Routes = [
         path: 'transactions',
         title: 'transactions',
         data: { breadcrumb: 'navigation.transactions' },
+        canActivate: [superAdminGuard],
         loadChildren: () => import('./features/transactions/routes'),
+      },
+      {
+        path: 'wallets',
+        title: 'wallets',
+        data: { breadcrumb: 'navigation.wallets' },
+        canActivate: [superAdminGuard],
+        loadChildren: () => import('./features/wallet/routes'),
+      },
+      {
+        path: 'ledger',
+        title: 'ledger',
+        data: { breadcrumb: 'navigation.ledger' },
+        loadChildren: () => import('./features/ledger/routes'),
       },
       {
         path: 'fleet',

@@ -168,7 +168,11 @@ export class CommandPalette {
     ...(this._authService.isSuperAdmin() ? [{ title: 'Operators', icon: 'lucideUsers', url: '/operators' }] : []),
     { title: 'Routes & Stops', icon: 'lucideLayoutDashboard', url: '/routes' },
     { title: 'Fare Management', icon: 'lucideLayoutDashboard', url: '/fares' },
-    { title: 'Transactions', icon: 'lucideLayoutDashboard', url: '/transactions' },
+    ...(this._authService.isSuperAdmin() ? [{ title: 'Transactions', icon: 'lucideLayoutDashboard', url: '/transactions' }] : []),
+    ...(this._authService.isSuperAdmin() ? [{ title: 'Wallets', icon: 'lucideLayoutDashboard', url: '/wallets' }] : []),
+    ...(this._authService.isSuperAdmin() || this._authService.currentUser()?.role === 'ORG_OWNER'
+      ? [{ title: 'Platform Ledger', icon: 'lucideLayoutDashboard', url: '/ledger' }]
+      : []),
     { title: 'Fleet Monitoring', icon: 'lucideLayoutDashboard', url: '/fleet' },
     { title: 'Conductors', icon: 'lucideUsers', url: '/conductors' },
     ...(this._authService.isSuperAdmin() ? [{ title: 'Evaluation', icon: 'lucideLayoutDashboard', url: '/evaluation' }] : []),

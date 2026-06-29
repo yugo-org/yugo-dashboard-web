@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, inject, input, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, effect, inject, input, viewChild } from '@angular/core';
 import * as L from 'leaflet';
 import { RouteStop } from '@shared/models/route-stop';
 
@@ -7,24 +7,33 @@ import { RouteStop } from '@shared/models/route-stop';
   template: `<div #mapEl class="h-full w-full rounded-lg"></div>`,
   host: { class: 'block h-[400px] w-full' },
 })
-export class RouteMap implements AfterViewInit, OnChanges, OnDestroy {
+export class RouteMap implements AfterViewInit, OnDestroy {
   public readonly stops = input<RouteStop[]>([]);
+  public readonly path = input<string | null>(null);
 
   private readonly _mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
   private readonly _zone = inject(NgZone);
 
   private _map: L.Map | null = null;
   private _markersLayer: L.LayerGroup | null = null;
-  private _polyline: L.Polyline | null = null;
+  private _stopPolyline: L.Polyline | null = null;
+  private _pathLayer: L.Polyline | null = null;
+
+  constructor() {
+    effect(() => {
+      // Track signal inputs so the effect re-runs when they change
+      this.path();
+      this.stops();
+
+      // Re-render map when data changes (only after map is initialized)
+      if (this._map) {
+        this._zone.runOutsideAngular(() => this._render());
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     this._zone.runOutsideAngular(() => this._initMap());
-  }
-
-  ngOnChanges(): void {
-    if (this._map) {
-      this._zone.runOutsideAngular(() => this._renderStops());
-    }
   }
 
   ngOnDestroy(): void {
@@ -42,23 +51,42 @@ export class RouteMap implements AfterViewInit, OnChanges, OnDestroy {
     }).addTo(this._map);
 
     this._markersLayer = L.layerGroup().addTo(this._map);
-    this._renderStops();
+    this._render();
   }
 
-  private _renderStops(): void {
+  private _render(): void {
     if (!this._map || !this._markersLayer) return;
 
     this._markersLayer.clearLayers();
-    this._polyline?.remove();
+    this._stopPolyline?.remove();
+    this._pathLayer?.remove();
+    this._stopPolyline = null;
+    this._pathLayer = null;
+
+    // Draw GeoJSON road path (teal underlay)
+    const pathCoords = this._parsePath(this.path());
+    if (pathCoords.length) {
+      const latlngs: L.LatLngExpression[] = pathCoords.map(([lon, lat]) => [lat, lon]);
+      this._pathLayer = L.polyline(latlngs, { color: '#0f766e', weight: 5, opacity: 0.55 }).addTo(this._map!);
+    }
 
     const stops = this.stops();
-    if (!stops.length) {
-      this._map.setView([27.7172, 85.324], 12);
+    const stopsWithCoords = stops.filter(
+      (s): s is RouteStop & { lat: number; lon: number } =>
+        s.lat != null && s.lon != null && Number.isFinite(s.lat) && Number.isFinite(s.lon),
+    );
+
+    if (!stopsWithCoords.length) {
+      if (this._pathLayer) {
+        this._map.fitBounds(this._pathLayer.getBounds(), { padding: [32, 32] });
+      } else {
+        this._map.setView([27.7172, 85.324], 12);
+      }
       return;
     }
 
-    const sorted = [...stops].sort((a, b) => a.sequence - b.sequence);
-    const coords: L.LatLngExpression[] = sorted.map((s) => [s.lat, s.lon]);
+    const sorted = [...stopsWithCoords].sort((a, b) => a.sequence - b.sequence);
+    const stopCoords: L.LatLngExpression[] = sorted.map((s) => [s.lat, s.lon]);
 
     for (const stop of sorted) {
       const icon = L.divIcon({
@@ -74,7 +102,18 @@ export class RouteMap implements AfterViewInit, OnChanges, OnDestroy {
         .addTo(this._markersLayer!);
     }
 
-    this._polyline = L.polyline(coords, { color: '#5b21b6', weight: 4, opacity: 0.8 }).addTo(this._map);
-    this._map.fitBounds(L.latLngBounds(coords), { padding: [40, 40] });
+    this._stopPolyline = L.polyline(stopCoords, { color: '#5b21b6', weight: 3, opacity: 0.8, dashArray: '6 4' }).addTo(this._map!);
+    this._map.fitBounds(L.latLngBounds(stopCoords), { padding: [40, 40] });
+  }
+
+  private _parsePath(raw: string | null): [number, number][] {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw) as { type?: string; coordinates?: [number, number][] };
+      if (parsed.type !== 'LineString' || !Array.isArray(parsed.coordinates)) return [];
+      return parsed.coordinates.filter((c) => Array.isArray(c) && c.length >= 2) as [number, number][];
+    } catch {
+      return [];
+    }
   }
 }

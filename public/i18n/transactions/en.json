@@ -8,12 +8,12 @@
     "metrics": {
       "transactions": {
         "title": "Transactions",
-        "description": "Ledger entries in the sample",
+        "description": "All wallet transactions returned by the API",
         "tooltip": "Current transaction volume"
       },
       "totalVolume": {
         "title": "Total volume",
-        "description": "Processed across the ledger",
+        "description": "Sum of transaction amounts",
         "tooltip": "Gross wallet movement"
       },
       "topUps": {
@@ -21,22 +21,36 @@
         "description": "Wallet recharge records",
         "tooltip": "Funds added to wallets"
       },
-      "fareDeductions": {
-        "title": "Fare deductions",
-        "description": "Trip fare collections",
-        "tooltip": "Wallet debits for travel"
+      "pending": {
+        "title": "Pending",
+        "description": "Transactions awaiting completion",
+        "tooltip": "Transactions in pending state"
       }
     },
     "table": {
       "title": "Transaction overview",
-      "description": "Shared data-table layout aligned with the users page pattern.",
+      "description": "All wallet transactions across users.",
+      "emptyPaymentUrl": "No payment URL",
       "columns": {
-        "user": "User",
+        "id": "Transaction ID",
         "type": "Type",
         "amount": "Amount",
-        "route": "Route",
-        "time": "Time"
+        "status": "Status",
+        "createdAt": "Created",
+        "paymentUrl": "Payment URL"
       }
     }
+  },
+  "type": {
+    "TOPUP": "Top up",
+    "FARE": "Fare",
+    "FARE_DEDUCTION": "Fare deduction",
+    "REFUND": "Refund"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "COMPLETED": "Completed",
+    "SUCCESS": "Success",
+    "FAILED": "Failed"
   }
 }

@@ -44,6 +44,8 @@
     "routes": "Routes & Stops",
     "fares": "Fare Management",
     "transactions": "Transactions",
+    "wallets": "Wallets",
+    "ledger": "Platform Ledger",
     "fleet": "Fleet Monitoring",
     "conductors": "Conductors",
     "evaluation": "Evaluation",
@@ -77,6 +79,8 @@
     "routesStops": "Routes & Stops",
     "fares": "Fare Management",
     "transactions": "Transactions",
+    "wallets": "Wallets",
+    "ledger": "Platform Ledger",
     "fleet": "Fleet Monitoring",
     "conductors": "Conductors",
     "evaluation": "Evaluation",
@@ -182,6 +186,291 @@
       "anIssue": "an issue",
       "aDocument": "a document",
       "theReport": "the report"
+    }
+  },
+  "routes": {
+    "page": {
+      "eyebrow": "Routes & Stops",
+      "title": "Route and stop operations",
+      "description": "Manage routes, stops, and stop sequencing from one workspace. The Routes tab carries route policy and route-stop assignment; the Stops tab carries the registry.",
+      "badgeRoutes": "routes",
+      "stopsLink": "Stops",
+      "newRoute": "New route",
+      "stats": {
+        "routes": { "title": "Routes", "description": "Loaded from /api/v1/routes" },
+        "activeRoutes": { "title": "Active routes", "description": "Currently available for trips" }
+      },
+      "routesPanel": {
+        "title": "Routes",
+        "description": "Read and manage route records, activation, and fare mode settings.",
+        "page": "Page {{page}} of {{total}}",
+        "filterRouteId": "Route ID...",
+        "filterName": "Name...",
+        "filterCode": "Code...",
+        "filterClear": "Clear",
+        "loading": "Loading routes...",
+        "noData": "No routes returned by the API.",
+        "showing": "Showing {{count}} of {{total}} routes.",
+        "previous": "Previous",
+        "next": "Next",
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "mode": "Mode",
+          "fare": "Fare",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "open": "Open",
+        "edit": "Edit",
+        "activate": "Activate",
+        "deactivate": "Deactivate"
+      }
+    },
+    "stopsPage": {
+      "back": "Back to routes",
+      "eyebrow": "Stops",
+      "title": "Stop registry",
+      "description": "Maintain the stop registry and manage stop details.",
+      "countLabel": "stops",
+      "newStop": "New stop",
+      "panel": {
+        "title": "Stops",
+        "description": "All registered stops in the system.",
+        "page": "Page {{page}} of {{total}}",
+        "filterName": "Name...",
+        "filterCode": "Code...",
+        "filterClass": "All classes",
+        "filterClear": "Clear",
+        "loading": "Loading stops...",
+        "noData": "No stops returned by the API.",
+        "showing": "Showing {{count}} of {{total}} stops.",
+        "previous": "Previous",
+        "next": "Next",
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "class": "Class",
+          "radius": "Radius",
+          "coordinates": "Coordinates",
+          "actions": "Actions"
+        },
+        "edit": "Edit",
+        "delete": "Delete"
+      }
+    },
+    "routeForm": {
+      "label": {
+        "code": "Route Code",
+        "name": "Route Name",
+        "baseFare": "Base Fare",
+        "fareMode": "Fare Mode",
+        "farePerKm": "Fare per Km",
+        "flatFare": "Flat Fare"
+      },
+      "placeholder": {
+        "code": "e.g. RT-001",
+        "name": "Enter route name",
+        "baseFare": "0.00",
+        "fareMode": "Select fare mode",
+        "farePerKm": "0.00",
+        "flatFare": "0.00"
+      }
+    },
+    "stopForm": {
+      "title": "Create stop",
+      "description": "Register a new stop with location coordinates.",
+      "label": {
+        "code": "Stop Code",
+        "name": "Stop Name",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "detectionRadius": "Detection Radius (m)",
+        "stopClass": "Stop Class"
+      },
+      "placeholder": {
+        "code": "e.g. ST-001",
+        "name": "Enter stop name",
+        "latitude": "27.7172",
+        "longitude": "85.3240",
+        "detectionRadius": "50",
+        "stopClass": "Select class"
+      }
+    },
+    "toast": {
+      "routeCreated": "Route created",
+      "routeCreateFailed": "Unable to create route",
+      "routeActivated": "Route activated",
+      "routeDeactivated": "Route deactivated",
+      "routeActivateFailed": "Unable to activate route",
+      "routeDeactivateFailed": "Unable to deactivate route",
+      "stopAddedToRoute": "Stop added to route",
+      "stopAddToRouteFailed": "Unable to add stop to route",
+      "stopUpdated": "Route stop updated",
+      "stopUpdateFailed": "Unable to update route stop position",
+      "stopRemoved": "Stop removed from route",
+      "stopRemoveFailed": "Unable to remove route stop",
+      "stopDeleted": "Stop deleted",
+      "stopDeleteFailed": "Unable to delete stop"
+    }
+  },
+  "operators": {
+    "page": {
+      "eyebrow": "Operators",
+      "title": "Operators Overview",
+      "description": "View and manage all bus companies operating on the Yugo platform.",
+      "countLabel": "Operators",
+      "back": "Dashboard",
+      "metrics": {
+        "totalOperators": {
+          "title": "Total Operators",
+          "description": "All registered bus operators",
+          "tooltip": "Total number of bus operators registered on the platform"
+        },
+        "activeOperators": {
+          "title": "Active Operators",
+          "description": "Operators currently running trips",
+          "tooltip": "Operators with active bus routes and trips"
+        },
+        "pendingOnboarding": {
+          "title": "Pending Onboarding",
+          "description": "Operators awaiting approval",
+          "tooltip": "New operators pending verification and activation"
+        },
+        "linkedRoutes": {
+          "title": "Linked Routes",
+          "description": "Total routes across all operators",
+          "tooltip": "Total number of bus routes managed by all operators"
+        }
+      },
+      "table": {
+        "title": "All Operators",
+        "description": "Complete list of bus operators and their contact details.",
+        "columns": {
+          "operator": "Operator",
+          "contact": "Contact",
+          "routes": "Routes",
+          "status": "Status"
+        }
+      },
+      "contacts": {
+        "title": "Key Contacts",
+        "description": "Primary contacts for each operator."
+      }
+    },
+    "organizations": {
+      "eyebrow": "Organizations",
+      "title": "Organizations",
+      "description": "Manage bus companies and their organizational details.",
+      "countLabel": "Total",
+      "createBtn": "Create Organization",
+      "metrics": {
+        "totalOrgs": {
+          "title": "Total Organizations",
+          "description": "All registered organizations",
+          "tooltip": "Total number of bus companies registered under Yugo"
+        }
+      },
+      "table": {
+        "title": "Organizations",
+        "description": "All registered bus companies and their details.",
+        "viewBtn": "View",
+        "columns": {
+          "name": "Organization",
+          "type": "Type",
+          "phone": "Phone",
+          "address": "Address",
+          "createdAt": "Created"
+        }
+      }
+    },
+    "orgDetail": {
+      "backBtn": "Back to Organizations",
+      "members": {
+        "title": "Members",
+        "description": "Users and operators assigned to this organization.",
+        "addMemberBtn": "Add Member",
+        "addOperatorBtn": "Add Operator",
+        "columns": {
+          "name": "Name",
+          "orgRole": "Role"
+        }
+      }
+    },
+    "orgForm": {
+      "title": "Create Organization",
+      "description": "Register a new bus company on the platform.",
+      "label": {
+        "name": "Organization Name",
+        "regNumber": "Registration Number",
+        "phone": "Phone Number",
+        "address": "Address"
+      },
+      "placeholder": {
+        "name": "Enter organization name",
+        "regNumber": "Enter registration number",
+        "phone": "Enter phone number",
+        "address": "Enter physical address"
+      }
+    },
+    "operatorForm": {
+      "title": "Add Operator",
+      "description": "Create a new operator account for this organization.",
+      "label": {
+        "fullName": "Full Name",
+        "phone": "Phone Number",
+        "password": "Password",
+        "orgRole": "Organization Role"
+      },
+      "placeholder": {
+        "fullName": "Enter full name",
+        "phone": "Enter phone number",
+        "orgRole": "Select a role"
+      }
+    },
+    "memberForm": {
+      "title": "Add Member",
+      "description": "Add an existing user to this organization.",
+      "label": {
+        "userId": "User ID",
+        "orgRole": "Organization Role"
+      },
+      "placeholder": {
+        "userId": "Enter user ID",
+        "orgRole": "Select a role"
+      }
+    },
+    "memberActions": {
+      "openMenu": "Open member actions",
+      "remove": "Remove Member",
+      "confirmTitle": "Remove Member",
+      "confirmMessage": "Are you sure you want to remove this member from the organization? This action cannot be undone."
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING": "Pending",
+      "SUSPENDED": "Suspended"
+    },
+    "orgTypes": {
+      "BUS_COMPANY": "Bus company",
+      "PRIVATE": "Private",
+      "PUBLIC": "Public"
+    },
+    "orgRoles": {
+      "ORG_OWNER": "Organization owner",
+      "ORG_MANAGER": "Organization manager",
+      "CONDUCTOR": "Conductor",
+      "DRIVER": "Driver"
+    },
+    "toast": {
+      "orgCreated": "Organization created successfully.",
+      "orgCreateFailed": "Failed to create organization.",
+      "operatorCreated": "Operator created successfully.",
+      "operatorCreateFailed": "Failed to create operator.",
+      "memberAdded": "Member added successfully.",
+      "memberAddFailed": "Failed to add member.",
+      "memberRemoved": "Member removed successfully.",
+      "memberRemoveFailed": "Failed to remove member."
     }
   }
 }

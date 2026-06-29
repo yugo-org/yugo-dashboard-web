@@ -8,6 +8,16 @@ export default [
     loadComponent: () => import('./page'),
   },
   {
+    path: 'stops',
+    providers: [provideTranslocoScope('routes')],
+    loadComponent: () => import('./stops/page'),
+  },
+  {
+    path: 'new',
+    providers: [provideTranslocoScope('routes')],
+    loadComponent: () => import('./create/page'),
+  },
+  {
     path: ':routeId',
     providers: [provideTranslocoScope('routes')],
     loadComponent: () => import('./detail/page'),

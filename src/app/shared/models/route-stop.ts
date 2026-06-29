@@ -3,18 +3,24 @@ export type StopClass = 'MAJOR' | 'MINOR';
 export type UserType = 'REGULAR' | 'STUDENT' | 'ELDERLY' | 'DISABLED';
 
 export interface Route {
-  id: string;
+  routeId: string;
   code: string;
   name: string;
-  fareMode: FareMode;
-  baseFare: number;
+  stopCount: number;
+  active: boolean;
+  // Optional fields — only present in individual route detail/update endpoints
+  id?: string;
+  baseFare?: number;
+  fareMode?: FareMode;
   farePerKm?: number | null;
   flatFare?: number | null;
-  isActive: boolean;
+  path?: string | null;
+  isActive?: boolean;
 }
 
 export interface RouteDetail {
   routeId: string;
+  id?: string;
   code: string;
   name: string;
   baseFare: number;
@@ -25,24 +31,52 @@ export interface RouteDetail {
   isActive?: boolean;
 }
 
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface RouteFilterParams {
+  name?: string;
+  code?: string;
+  routeId?: string;
+  page?: number;
+  size?: number;
+}
+
 export interface Stop {
-  id: string;
+  stopId: string;
+  id?: string; // some endpoints may return 'id'
   code: string;
   name: string;
   landmark?: string | null;
   latitude: number;
   longitude: number;
-  detectionRadius?: number;
-  stopClass?: StopClass;
+  detectionRadius?: number | null;
+  stopClass?: StopClass | null;
+}
+
+export interface StopFilterParams {
+  name?: string;
+  code?: string;
+  stopClass?: string;
+  page?: number;
+  size?: number;
 }
 
 export interface RouteStop {
+  routeId: string;
   stopId: string;
   stopName: string;
   sequence: number;
   distanceFromStart: number;
-  lat: number;
-  lon: number;
+  lat?: number | null;
+  lon?: number | null;
 }
 
 export interface RouteWithStops {
@@ -91,10 +125,9 @@ export interface UpdateRouteStopPayload {
 
 export interface FareResult {
   baseFare: number;
-  discountPercent: number;
   discountAmount: number;
   finalFare: number;
-  currency: string;
+  currency: string | null;
 }
 
 export const FARE_MODES: FareMode[] = ['DISTANCE', 'FLAT'];

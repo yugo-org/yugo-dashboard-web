@@ -4,11 +4,14 @@ import {
   AddRouteStopPayload,
   CreateRoutePayload,
   CreateStopPayload,
+  PageResponse,
   Route,
   RouteDetail,
+  RouteFilterParams,
   RouteStop,
   RouteWithStops,
   Stop,
+  StopFilterParams,
   UpdateRoutePayload,
   UpdateRouteStopPayload,
 } from '@shared/models/route-stop';
@@ -19,8 +22,14 @@ export class RoutesService {
   private readonly _http = inject(HttpClient);
   private readonly _base = `${environment.apiBase}/api/v1`;
 
-  getRoutes() {
-    return this._http.get<Route[]>(`${this._base}/routes`);
+  getRoutes(params?: RouteFilterParams) {
+    const query: Record<string, string> = {};
+    if (params?.name) query['name'] = params.name;
+    if (params?.code) query['code'] = params.code;
+    if (params?.routeId) query['routeId'] = params.routeId;
+    if (params?.page !== undefined) query['page'] = String(params.page);
+    if (params?.size !== undefined) query['size'] = String(params.size);
+    return this._http.get<PageResponse<Route>>(`${this._base}/routes`, { params: query });
   }
 
   getRoute(routeId: string) {
@@ -59,8 +68,18 @@ export class RoutesService {
     return this._http.delete<void>(`${this._base}/routes/${routeId}/stops/${stopId}`);
   }
 
-  getStops() {
-    return this._http.get<Stop[]>(`${this._base}/stops`);
+  updateRouteStop(routeId: string, stopId: string, payload: UpdateRouteStopPayload) {
+    return this._http.patch<void>(`${this._base}/routes/${routeId}/stops/${stopId}`, payload);
+  }
+
+  getStops(params?: StopFilterParams) {
+    const query: Record<string, string> = {};
+    if (params?.name) query['name'] = params.name;
+    if (params?.code) query['code'] = params.code;
+    if (params?.stopClass) query['stopClass'] = params.stopClass;
+    if (params?.page !== undefined) query['page'] = String(params.page);
+    if (params?.size !== undefined) query['size'] = String(params.size);
+    return this._http.get<PageResponse<Stop>>(`${this._base}/stops`, { params: query });
   }
 
   createStop(payload: CreateStopPayload) {
@@ -73,9 +92,5 @@ export class RoutesService {
 
   deleteStop(stopId: string) {
     return this._http.delete<void>(`${this._base}/stops/${stopId}`);
-  }
-
-  updateRouteStop(routeId: string, stopId: string, payload: UpdateRouteStopPayload) {
-    return this._http.patch<void>(`${this._base}/routes/${routeId}/stops/${stopId}`, payload);
   }
 }

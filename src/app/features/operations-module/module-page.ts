@@ -34,7 +34,7 @@ interface ModuleStat {
 
 interface ModuleView {
   eyebrow: string;
-  title: string;
+  title?: string;
   description: string;
   recordCount: string;
   stats: ModuleStat[];

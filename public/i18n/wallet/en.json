@@ -1,0 +1,74 @@
+{
+  "page": {
+    "eyebrow": "Wallet registry",
+    "title": "Wallets",
+    "description": "Review all user wallets and the full wallet ledger from the admin view.",
+    "countLabel": "wallets",
+    "back": "Back to Dashboard",
+    "metrics": {
+      "wallets": {
+        "title": "Wallets",
+        "description": "Wallet records returned by the API",
+        "tooltip": "Total number of wallets"
+      },
+      "totalBalance": {
+        "title": "Total balance",
+        "description": "Combined balance across wallets",
+        "tooltip": "Total wallet balance"
+      },
+      "currencies": {
+        "title": "Currencies",
+        "description": "Distinct currencies in wallet data",
+        "tooltip": "Unique wallet currencies"
+      },
+      "ledgerEntries": {
+        "title": "Ledger entries",
+        "description": "Double-entry ledger records",
+        "tooltip": "Total wallet ledger entries"
+      }
+    },
+    "walletTable": {
+      "title": "Wallet overview",
+      "description": "All user wallets returned by the admin endpoint.",
+      "viewBtn": "View",
+      "columns": {
+        "userId": "User ID",
+        "balance": "Balance",
+        "currency": "Currency",
+        "version": "Version",
+        "updatedAt": "Updated"
+      }
+    },
+    "ledgerTable": {
+      "title": "Wallet ledger",
+      "description": "Full double-entry wallet ledger across the platform.",
+      "columns": {
+        "walletId": "Wallet ID",
+        "transactionId": "Transaction ID",
+        "entryType": "Entry Type",
+        "amount": "Amount",
+        "balanceSnapshot": "Balance Snapshot",
+        "createdAt": "Created"
+      }
+    }
+  },
+  "detail": {
+    "eyebrow": "Wallet detail",
+    "title": "Wallet detail",
+    "description": "Wallet record for the selected user.",
+    "back": "Back to Wallets",
+    "summary": {
+      "title": "Wallet summary",
+      "description": "Wallet details returned by the user wallet endpoint."
+    },
+    "fields": {
+      "userId": "User ID",
+      "balance": "Balance",
+      "currency": "Currency",
+      "version": "Version",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "empty": "No wallet data returned."
+  }
+}
