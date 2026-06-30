@@ -3,6 +3,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -79,9 +80,9 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
               <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
             </div>
           </div>
-
           <div class="flex flex-wrap items-center gap-3">
             <span hlmBadge variant="outline">{{ totalElements() }} {{ t('countLabel') }}</span>
+            <a routerLink="verification" hlmBtn variant="default">Verification Requests</a>
             <a routerLink="/dashboard" hlmBtn variant="outline">{{ t('back') }}</a>
           </div>
         </div>

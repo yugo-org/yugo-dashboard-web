@@ -50,7 +50,11 @@
         "balanceSnapshot": "Balance Snapshot",
         "createdAt": "Created"
       }
-    }
+    },
+    "tabs": {
+    "wallets": "Wallets",
+    "ledger": "Ledger"
+  }
   },
   "detail": {
     "eyebrow": "Wallet detail",
@@ -75,9 +79,6 @@
     },
     "emptyValue": "Not provided",
     "empty": "No wallet data returned."
-  },
-  "tabs": {
-    "wallets": "Wallets",
-    "ledger": "Ledger"
   }
+  
 }

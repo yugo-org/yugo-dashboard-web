@@ -7,4 +7,11 @@ export default [
     providers: [provideTranslocoScope('users')],
     loadComponent: () => import('./page'),
   },
+  {
+    path: '',
+    children: [
+      { path: '', loadComponent: () => import('./page') },
+      { path: 'verification', loadComponent: () => import('./verification/page') },
+    ],
+  },
 ] as Routes;

@@ -23,3 +23,24 @@ export interface UsersFilterParams {
   size?: number;
   sort?: string;
 }
+
+export type VerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | string;
+
+export interface VerificationDocument {
+  docId: string;
+  docType: string;
+  s3Path: string;
+}
+
+export interface VerificationRequest {
+  requestId: string;
+  status: VerificationStatus;
+  requestType: string;
+  documents: VerificationDocument[];
+  createdAt: string;
+}
+
+export interface VerificationReviewPayload {
+  approved: boolean;
+  remarks?: string;
+}
