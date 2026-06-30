@@ -24,15 +24,10 @@ import { RoutesService } from '../routes-stops/service/routes.service';
   ],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">Fare management</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">Route fare table</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">
-                Browse the route catalog and click a route to inspect its stops and calculate fares.
-              </p>
             </div>
           </div>
 
@@ -41,7 +36,6 @@ import { RoutesService } from '../routes-stops/service/routes.service';
             <span hlmBadge variant="outline">{{ totalPages() }} pages</span>
           </div>
         </div>
-      </section>
 
       <section hlmCard>
         <div hlmCardHeader class="border-b">

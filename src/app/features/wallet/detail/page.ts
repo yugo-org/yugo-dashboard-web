@@ -14,23 +14,18 @@ import { EMPTY, catchError, map, of, timeout } from 'rxjs';
   imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, TranslocoModule],
   template: `
     <div *transloco="let t; prefix: 'wallet.detail'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
             </div>
           </div>
           <a routerLink="/wallets" hlmBtn variant="outline">{{ t('back') }}</a>
         </div>
-      </section>
 
       <section hlmCard>
         <div hlmCardHeader class="border-b">
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('summary.title') }}</h2>
-          <p hlmCardDescription>{{ t('summary.description') }}</p>
         </div>
         <div hlmCardContent>
           @if (walletResource.isLoading()) {

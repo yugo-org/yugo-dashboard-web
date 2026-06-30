@@ -75,24 +75,21 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
   providers: [provideIcons({ lucideBadgeIndianRupee, lucideBookOpen, lucideBuilding2, lucideLandmark, lucideX })],
   template: `
     <div *transloco="let t; prefix: 'ledger.page'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t(isAdmin() ? 'adminDescription' : 'operatorDescription') }}</p>
+              <!-- <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t(isAdmin() ? 'adminDescription' : 'operatorDescription') }}</p> -->
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <span hlmBadge variant="outline">{{ t(isAdmin() ? 'scope.platform' : 'scope.operator') }}</span>
+            <!-- <span hlmBadge variant="outline">{{ t(isAdmin() ? 'scope.platform' : 'scope.operator') }}</span> -->
             @if (canViewLedger()) {
-              <span hlmBadge variant="outline">{{ summaryAccountType() }}</span>
+              <span hlmBadge variant="ghost">{{ summaryAccountType() }}</span>
             }
             <a routerLink="/dashboard" hlmBtn variant="outline">{{ t('back') }}</a>
           </div>
         </div>
-      </section>
 
       @if (canViewLedger()) {
         <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @6xl/main:grid-cols-4">
@@ -143,17 +140,14 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
         </div>
 
         <section hlmCard>
+          
           <div hlmCardHeader class="border-b">
             <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('filters.title') }}</h2>
-                <p hlmCardDescription>{{ t(isAdmin() ? 'filters.adminDescription' : 'filters.operatorDescription') }}</p>
+                <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
+                <!-- <p hlmCardDescription>{{ t('table.description') }}</p> -->
               </div>
-              @if (filtersActive()) {
-                <button type="button" hlmBtn size="sm" variant="ghost" (click)="clearFilters()">
-                  {{ t('filters.clear') }}
-                </button>
-              }
+              <span hlmBadge variant="outline">{{ totalEntries() }} {{ t('table.countLabel') }}</span>
             </div>
           </div>
           <div hlmCardContent class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -223,18 +217,6 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
               [ngModel]="filters().to"
               (ngModelChange)="updateFilter('to', $event)"
             />
-          </div>
-        </section>
-
-        <section hlmCard>
-          <div hlmCardHeader class="border-b">
-            <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-                <p hlmCardDescription>{{ t('table.description') }}</p>
-              </div>
-              <span hlmBadge variant="outline">{{ totalEntries() }} {{ t('table.countLabel') }}</span>
-            </div>
           </div>
           <div hlmCardContent>
             <adm-data-table

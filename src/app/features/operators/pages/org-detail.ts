@@ -75,7 +75,6 @@ import { OrganizationsService } from '../service/organizations.service';
       <section *transloco="let t; prefix: 'operators.orgDetail.details'" hlmCard>
         <div hlmCardHeader class="border-b">
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('title') }}</h2>
-          <p hlmCardDescription>{{ t('description') }}</p>
         </div>
         <div hlmCardContent>
           @if (orgResource.isLoading()) {

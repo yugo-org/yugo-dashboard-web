@@ -24,13 +24,10 @@ import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/component
   providers: [provideIcons({ lucideBookOpen, lucideCircleDollarSign, lucideScale, lucideWallet, lucideWalletCards })],
   template: `
     <div *transloco="let t; prefix: 'wallet.page'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
             </div>
           </div>
           <div class="flex items-center gap-3">
@@ -38,7 +35,6 @@ import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/component
             <a routerLink="/dashboard" hlmBtn variant="outline">{{ t('back') }}</a>
           </div>
         </div>
-      </section>
 
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card [title]="t('metrics.wallets.title')" [value]="totalWallets().toString()" [description]="t('metrics.wallets.description')" icon="lucideWalletCards" [tooltip]="t('metrics.wallets.tooltip')" trendValue="+0%" [trendUp]="true" [chartData]="[1, 1, 2, 2, 3, 3]" chartColor="hsl(var(--primary))" />

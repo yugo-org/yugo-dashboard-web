@@ -25,10 +25,8 @@ import { DestroyRef } from '@angular/core';
   ],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">Fare management</p>
             <div>                <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">
                 {{ routeWithStops()?.code ?? 'Route' }} — Fare calculator
               </h1>
@@ -47,7 +45,6 @@ import { DestroyRef } from '@angular/core';
             </a>
           </div>
         </div>
-      </section>
 
       @if (isLoading()) {
         <div class="flex items-center justify-center py-16">
@@ -156,7 +153,6 @@ import { DestroyRef } from '@angular/core';
             <div hlmCardHeader class="border-b">
               <div class="flex flex-col gap-2">
                 <h2 hlmCardTitle class="text-2xl font-semibold">Fare calculator</h2>
-                <p hlmCardDescription>Calls /api/v1/fares/calculate with boarding and alighting stops.</p>
               </div>
             </div>
 

@@ -29,13 +29,10 @@ interface AuditRow {
   providers: [provideIcons({ lucideCircleAlert, lucideCircleCheck, lucideCircleX, lucideFileSearch })],
   template: `
     <div *transloco="let t; prefix: 'audit.page'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
             </div>
           </div>
           <div class="flex items-center gap-3">
@@ -43,7 +40,6 @@ interface AuditRow {
             <a routerLink="/dashboard" hlmBtn variant="outline">{{ t('back') }}</a>
           </div>
         </div>
-      </section>
 
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card [title]="t('metrics.auditEvents.title')" value="{{ rows().length }}" [description]="t('metrics.auditEvents.description')" icon="lucideFileSearch" [tooltip]="t('metrics.auditEvents.tooltip')" trendValue="+5%" [trendUp]="true" [chartData]="[1, 2, 3, 4, 4, 5]" chartColor="hsl(var(--primary))" />
@@ -55,7 +51,6 @@ interface AuditRow {
       <section hlmCard>
         <div hlmCardHeader class="border-b">
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-          <p hlmCardDescription>{{ t('table.description') }}</p>
         </div>
         <div hlmCardContent>
           <adm-data-table [columns]="columns" [data]="rows()" [paginationState]="{ pageIndex: 0, pageSize: 5 }" [pageSizeOptions]="[5, 10, 25]" [enableColumnResizing]="true">

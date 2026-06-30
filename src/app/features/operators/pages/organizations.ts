@@ -37,13 +37,10 @@ import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
   ],
   template: `
     <div *transloco="let t; prefix: 'operators.organizations'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
             <div>
               <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">
@@ -54,7 +51,6 @@ import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
             </button>
           </div>
         </div>
-      </section>
 
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card
@@ -73,7 +69,6 @@ import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
       <section hlmCard>
         <div hlmCardHeader class="border-b">
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-          <p hlmCardDescription>{{ t('table.description') }}</p>
         </div>
         <div hlmCardContent>
           <adm-data-table
