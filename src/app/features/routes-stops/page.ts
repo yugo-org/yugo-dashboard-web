@@ -84,6 +84,11 @@ import { RoutesService } from './service/routes.service';
               <ng-icon name="lucideMapPinned" />
               {{ t('stopsLink') }}
             </a>
+
+            <a routerLink="/journey-planner" hlmBtn variant="default">
+              <ng-icon name="lucideRoute" />
+              {{ t('plannerLink') }}
+            </a>
             @if (canManageRoutes()) {
               <button type="button" hlmBtn (click)="createRoute()">
                 <ng-icon name="lucidePlus" />
@@ -227,7 +232,7 @@ import { RoutesService } from './service/routes.service';
                 <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousRoutePage()" (click)="goToPreviousRoutePage()">
                   <ng-icon name="lucideChevronLeft" />
                 </button>
-                <span class="text-muted-foreground mx-1 min-w-[5rem] text-center text-sm">
+                <span class="text-muted-foreground mx-1 min-w-20 text-center text-sm">
                   {{ t('routesPanel.page', { page: currentRoutePage(), total: routeTotalPages() }) }}
                 </span>
                 <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextRoutePage()" (click)="goToNextRoutePage()">

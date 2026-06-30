@@ -42,6 +42,7 @@
     "users": "Users",
     "operators": "Operators",
     "routes": "Routes & Stops",
+    "journeyPlanner": "Journey Planner",
     "fares": "Fare Management",
     "transactions": "Transactions",
     "wallets": "Wallets",
@@ -77,6 +78,7 @@
     "users": "Users",
     "operators": "Operators",
     "routesStops": "Routes & Stops",
+    "journeyPlanner": "Journey Planner",
     "fares": "Fare Management",
     "transactions": "Transactions",
     "wallets": "Wallets",
@@ -195,6 +197,7 @@
       "description": "Manage routes, stops, and stop sequencing from one workspace. The Routes tab carries route policy and route-stop assignment; the Stops tab carries the registry.",
       "badgeRoutes": "routes",
       "stopsLink": "Stops",
+      "plannerLink": "Plan Journey",
       "newRoute": "New route",
       "stats": {
         "routes": { "title": "Routes", "description": "Loaded from /api/v1/routes" },

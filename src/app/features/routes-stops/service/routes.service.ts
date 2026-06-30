@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { StopsService } from '@core/services/stops.service';
 import {
   AddRouteStopPayload,
   CreateRoutePayload,
@@ -20,6 +21,7 @@ import { environment } from '../../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class RoutesService {
   private readonly _http = inject(HttpClient);
+  private readonly _stopsService = inject(StopsService);
   private readonly _base = `${environment.apiBase}/api/v1`;
 
   getRoutes(params?: RouteFilterParams) {
@@ -73,13 +75,7 @@ export class RoutesService {
   }
 
   getStops(params?: StopFilterParams) {
-    const query: Record<string, string> = {};
-    if (params?.name) query['name'] = params.name;
-    if (params?.code) query['code'] = params.code;
-    if (params?.stopClass) query['stopClass'] = params.stopClass;
-    if (params?.page !== undefined) query['page'] = String(params.page);
-    if (params?.size !== undefined) query['size'] = String(params.size);
-    return this._http.get<PageResponse<Stop>>(`${this._base}/stops`, { params: query });
+    return this._stopsService.getStops(params);
   }
 
   createStop(payload: CreateStopPayload) {

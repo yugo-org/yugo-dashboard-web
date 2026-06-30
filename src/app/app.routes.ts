@@ -51,6 +51,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/routes-stops/routes'),
       },
       {
+        path: 'journey-planner',
+        title: 'journeyPlanner',
+        data: { breadcrumb: 'navigation.journeyPlanner' },
+        loadChildren: () => import('./features/journey-planner/routes'),
+      },
+      {
         path: 'fares',
         title: 'fares',
         data: { breadcrumb: 'navigation.fares' },

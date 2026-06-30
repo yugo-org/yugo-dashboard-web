@@ -8,7 +8,7 @@ import { HlmToasterImports } from '@spartan-ng/helm/sonner';
   selector: 'adm-root',
   imports: [RouterOutlet, HlmToasterImports],
   template: `
-    <hlm-toaster [position]="position()" />
+    <hlm-toaster [position]="position()" richColors />
     <router-outlet />
   `,
 })

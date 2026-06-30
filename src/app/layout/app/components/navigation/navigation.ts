@@ -16,6 +16,7 @@ import {
   lucideLandmark,
   lucideLayoutDashboard,
   lucideMap,
+  lucideRoute,
   lucideSettings,
   lucideUsers,
   lucideWallet,
@@ -59,6 +60,7 @@ import { NavUser } from '../user/user';
       lucideFileText,
       lucideLandmark,
       lucideMap,
+      lucideRoute,
       lucideUsers,
       lucideWallet,
       lucideSettings,
@@ -114,6 +116,7 @@ export class Navigation {
           ? [{ title: 'Operators', key: 'navigation.operators', url: '/operators', icon: 'lucideBriefcase' }]
           : []),
         { title: 'Routes & Stops', key: 'navigation.routesStops', url: '/routes', icon: 'lucideMap' },
+        { title: 'Journey Planner', key: 'navigation.journeyPlanner', url: '/journey-planner', icon: 'lucideRoute' },
         { title: 'Fare Management', key: 'navigation.fares', url: '/fares', icon: 'lucideCoins' },
         ...(this.isSuperAdmin()
           ? [{ title: 'Transactions', key: 'navigation.transactions', url: '/transactions', icon: 'lucideFileText' }]

@@ -1,0 +1,76 @@
+{
+  "page": {
+    "eyebrow": "रूटिङ",
+    "title": "यात्रा योजना",
+    "selection": {
+      "title": "योजना",
+      "description": "स्टप, प्राथमिकता छानेर रूटिङ चलाउनुहोस्।",
+      "origin": "बाट",
+      "destination": "सम्म",
+      "originShort": "बाट",
+      "destinationShort": "सम्म",
+      "originEmpty": "सुरु ठाउँ खोज्नुहोस्",
+      "destinationEmpty": "गन्तव्य ठाउँ खोज्नुहोस्",
+      "noLandmark": "ल्यान्डमार्क छैन",
+      "swap": "सुरु र गन्तव्य साट्नुहोस्",
+      "swapShort": "साट्नुहोस्",
+      "currentLocation": "हालको स्थान"
+    },
+    "filters": {
+      "name": "स्टप नाम",
+      "namePlaceholder": "स्टप खोज्नुहोस्...",
+      "placePlaceholder": "नेपालका ठाउँहरू खोज्नुहोस्...",
+      "code": "स्टप कोड",
+      "codePlaceholder": "कोड",
+      "clear": "फिल्टर हटाउनुहोस्"
+    },
+    "places": {
+      "title": "{{target}} का ठाउँहरू",
+      "count": "{{count}} नतिजा",
+      "hint": "नेपालका ठाउँ खोज्न कम्तीमा ३ अक्षर टाइप गर्नुहोस्।",
+      "empty": "कुनै ठाउँ भेटिएन।"
+    },
+    "stops": {
+      "title": "स्टपहरू",
+      "count": "{{total}} मध्ये {{count}}",
+      "empty": "हालको फिल्टरसँग मेल खाने स्टप छैन।"
+    },
+    "preference": {
+      "label": "प्राथमिकता",
+      "options": {
+        "FASTEST": "सबैभन्दा छिटो",
+        "CHEAPEST": "सबैभन्दा सस्तो",
+        "FEWEST_TRANSFERS": "कम बस परिवर्तन",
+        "BALANCED": "सन्तुलित"
+      },
+      "help": {
+        "FASTEST": "कुल यात्रा समय न्यूनतम बनाउँछ।",
+        "CHEAPEST": "कुल भाडा न्यूनतम बनाउँछ।",
+        "FEWEST_TRANSFERS": "बस परिवर्तन न्यूनतम बनाउँछ।",
+        "BALANCED": "समय, भाडा र परिवर्तनलाई मिलाएर सन्तुलित स्कोर बनाउँछ।"
+      }
+    },
+    "actions": {
+      "find": "खोज्नुहोस्"
+    },
+    "map": {
+      "title": "स्टप नक्सा",
+      "description": "{{target}} सेट गर्न नक्सा वा मार्कर क्लिक गर्नुहोस्।",
+      "badge": "{{count}} स्टपहरू"
+    },
+    "results": {
+      "title": "यात्रा विकल्पहरू",
+      "optionsTitle": "मार्ग विकल्पहरू",
+      "detailTitle": "विकल्प {{number}} विवरण",
+      "backToResults": "नतिजामा फर्कनुहोस्",
+      "count": "{{count}} क्रमबद्ध विकल्प भेटियो।",
+      "option": "विकल्प {{number}}",
+      "minutes": "मिनेट",
+      "transfers": "परिवर्तन",
+      "legs": "भागहरू",
+      "totalFare": "कुल भाडा",
+      "share": "यात्रा साझा गर्नुहोस्",
+      "empty": "चयन गरिएका स्टपहरूबीच कुनै यात्रा भेटिएन।"
+    }
+  }
+}

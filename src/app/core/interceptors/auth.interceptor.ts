@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth-service';
+import { environment } from '../../../environments/environment';
 
 function isAuthEndpoint(url: string): boolean {
   return (
@@ -14,9 +15,17 @@ function isAuthEndpoint(url: string): boolean {
   );
 }
 
+function isOwnApi(url: string): boolean {
+  return url.startsWith(environment.apiBase) || url.startsWith('/api/');
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+
+  if (!isOwnApi(req.url)) {
+    return next(req);
+  }
 
   const token = authService.accessToken();
   const authReq = req.clone({

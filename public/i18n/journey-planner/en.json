@@ -1,0 +1,76 @@
+{
+  "page": {
+    "eyebrow": "Routing",
+    "title": "Journey Planner",
+    "selection": {
+      "title": "Plan",
+      "description": "Choose stops, preference, then run routing.",
+      "origin": "From",
+      "destination": "To",
+      "originShort": "From",
+      "destinationShort": "To",
+      "originEmpty": "Search origin place",
+      "destinationEmpty": "Search destination place",
+      "noLandmark": "No landmark",
+      "swap": "Swap origin and destination",
+      "swapShort": "Swap",
+      "currentLocation": "Current location"
+    },
+    "filters": {
+      "name": "Stop name",
+      "namePlaceholder": "Search stops...",
+      "placePlaceholder": "Search Nepali places...",
+      "code": "Stop code",
+      "codePlaceholder": "Code",
+      "clear": "Clear filters"
+    },
+    "places": {
+      "title": "Places for {{target}}",
+      "count": "{{count}} results",
+      "hint": "Type at least 3 characters to search places in Nepal.",
+      "empty": "No places found."
+    },
+    "stops": {
+      "title": "Stops",
+      "count": "{{count}} of {{total}}",
+      "empty": "No stops match the current filters."
+    },
+    "preference": {
+      "label": "Preference",
+      "options": {
+        "FASTEST": "Fastest",
+        "CHEAPEST": "Cheapest",
+        "FEWEST_TRANSFERS": "Fewest transfers",
+        "BALANCED": "Balanced"
+      },
+      "help": {
+        "FASTEST": "Minimise total travel time.",
+        "CHEAPEST": "Minimise total fare.",
+        "FEWEST_TRANSFERS": "Minimise bus changes.",
+        "BALANCED": "Normalise time, fare, and transfers into a composite score."
+      }
+    },
+    "actions": {
+      "find": "Find"
+    },
+    "map": {
+      "title": "Stop map",
+      "description": "Click the map or marker to set {{target}}.",
+      "badge": "{{count}} stops"
+    },
+    "results": {
+      "title": "Journey options",
+      "optionsTitle": "Route options",
+      "detailTitle": "Option {{number}} details",
+      "backToResults": "Back to results",
+      "count": "{{count}} ranked options found.",
+      "option": "Option {{number}}",
+      "minutes": "min",
+      "transfers": "transfers",
+      "legs": "legs",
+      "totalFare": "Total fare",
+      "share": "Share journey",
+      "empty": "No journeys found between the selected stops."
+    }
+  }
+}
