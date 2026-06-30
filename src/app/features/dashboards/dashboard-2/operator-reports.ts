@@ -1,6 +1,6 @@
 import { Component, TemplateRef, computed, inject, viewChild } from '@angular/core';
 import { translateSignal, TranslocoModule } from '@jsverse/transloco';
-import { YugoScopeService } from '@core/services/yugo-scope-service';
+import { YugoScopeService } from '@core/services/yugo-scope.service';
 import { DataTable } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';

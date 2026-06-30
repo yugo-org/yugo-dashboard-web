@@ -75,5 +75,9 @@
     },
     "emptyValue": "Not provided",
     "empty": "No wallet data returned."
+  },
+  "tabs": {
+    "wallets": "Wallets",
+    "ledger": "Ledger"
   }
 }

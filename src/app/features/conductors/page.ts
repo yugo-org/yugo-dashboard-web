@@ -1,6 +1,6 @@
 import { Component, TemplateRef, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { YugoScopeService } from '@core/services/yugo-scope-service';
+import { YugoScopeService } from '@core/services/yugo-scope.service';
 import { translateSignal, TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBusFront, lucideClipboardCheck, lucideUserRoundCheck, lucideUsers } from '@ng-icons/lucide';

@@ -54,18 +54,18 @@
     "FAILED": "असफल"
   },
   "detail": {
-  "title": "Transaction Detail",
-  "back": "Back",
-  "loading": "Loading transaction…",
-  "notFound": "Transaction not found.",
-  "createdAt": "Created",
-  "walletId": "Wallet ID",
-  "type": "Type",
-  "status": "Status",
-  "amount": "Amount",
-  "referenceId": "Reference ID",
-  "externalId": "External ID",
-  "paymentUrl": "Payment URL",
-  "updatedAt": "Last Updated"
-}
+    "title": "लेनदेन विवरण",
+    "back": "फिर्ता",
+    "loading": "लेनदेन लोड हुँदैछ…",
+    "notFound": "लेनदेन फेला परेन।",
+    "createdAt": "सिर्जना गरिएको",
+    "walletId": "वालेट आईडी",
+    "type": "प्रकार",
+    "status": "स्थिति",
+    "amount": "रकम",
+    "referenceId": "सन्दर्भ आईडी",
+    "externalId": "बाह्य आईडी",
+    "paymentUrl": "भुक्तानी URL",
+    "updatedAt": "अन्तिम अद्यावधिक"
+  }
 }

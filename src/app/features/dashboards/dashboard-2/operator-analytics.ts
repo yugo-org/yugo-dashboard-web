@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { YugoScopeService } from '@core/services/yugo-scope-service';
+import { YugoScopeService } from '@core/services/yugo-scope.service';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 

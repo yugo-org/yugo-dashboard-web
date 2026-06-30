@@ -48,8 +48,15 @@ export class WalletsService {
     return this._http.get<Wallet>(`${this._base}/${userId}`);
   }
 
-  getLedgerEntries() {
-    return this._http.get<LedgerEntry[]>(`${this._base}/ledgers`);
+
+  getLedgerEntries(params?: { page?: number; size?: number; sort?: string }) {
+    return this._http.get<PageResponse<LedgerEntry>>(`${this._base}/ledgers`, {
+      params: {
+        page: String(params?.page ?? 0),
+        size: String(params?.size ?? 20),
+        sort: params?.sort ?? 'createdAt,desc',
+      },
+    });
   }
 
   getPlatformLedgerEntries(params: PlatformLedgerFilterParams) {

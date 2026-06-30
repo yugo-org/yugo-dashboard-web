@@ -1,7 +1,7 @@
 import { Component, TemplateRef, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { YUGO_ROUTES, YUGO_STOPS, YUGO_USERS } from '@core/mock/yugo-ops-data';
-import { YugoScopeService } from '@core/services/yugo-scope-service';
+import { YugoScopeService } from '@core/services/yugo-scope.service';
 import { translateSignal, TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleAlert, lucideCircleCheck, lucideCircleX, lucideFileSearch } from '@ng-icons/lucide';

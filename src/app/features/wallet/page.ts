@@ -47,81 +47,105 @@ import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/component
         <adm-metric-card [title]="t('metrics.ledgerEntries.title')" [value]="ledgerEntries().length.toString()" [description]="t('metrics.ledgerEntries.description')" icon="lucideBookOpen" [tooltip]="t('metrics.ledgerEntries.tooltip')" trendValue="+0%" [trendUp]="true" [chartData]="[2, 2, 3, 3, 4, 4]" chartColor="hsl(var(--primary))" />
       </div>
 
-      <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('walletTable.title') }}</h2>
-          <p hlmCardDescription>{{ t('walletTable.description') }}</p>
-        </div>
-        <div hlmCardContent>
-          <adm-data-table
-            mode="server"
-            [columns]="walletColumns"
-            [data]="wallets()"
-            [totalElements]="totalWallets()"
-            [isLoading]="walletsResource.isLoading() && !wallets().length"
-            [paginationState]="walletPagination()"
-            [sortingState]="walletSorting()"
-            [pageSizeOptions]="[10, 20, 50]"
-            [enableColumnResizing]="true"
-            (stateChange)="handleWalletStateChange($event)"
-          >
-            <ng-template #balanceCell let-context>
-              <span class="font-medium">{{ formatCurrency(context.getValue(), context.row.original.currency) }}</span>
-            </ng-template>
-            <ng-template #nameCell let-context>
-              <div class="flex flex-col gap-1">
-                <span class="font-medium">{{ context.row.original.userFullName || t('walletTable.emptyName') }}</span>
-                <span class="text-muted-foreground text-xs">{{ context.row.original.userId }}</span>
-              </div>
-            </ng-template>
-            <ng-template #actionsCell let-context>
-              <a [routerLink]="['/wallets', context.row.original.userId]" hlmBtn size="sm" variant="outline">{{ t('walletTable.viewBtn') }}</a>
-            </ng-template>
-          </adm-data-table>
-        </div>
-      </section>
+      <div class="flex items-center gap-2">
+  <button hlmBtn [variant]="activeTab() === 'wallets' ? 'default' : 'outline'" size="sm" (click)="activeTab.set('wallets')">
+    {{ t('tabs.wallets') }}
+  </button>
+  <button hlmBtn [variant]="activeTab() === 'ledger' ? 'default' : 'outline'" size="sm" (click)="activeTab.set('ledger')">
+    {{ t('tabs.ledger') }}
+  </button>
+</div>
 
-      <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('ledgerTable.title') }}</h2>
-          <p hlmCardDescription>{{ t('ledgerTable.description') }}</p>
-        </div>
-        <div hlmCardContent>
-          <adm-data-table [columns]="ledgerColumns" [data]="ledgerEntries()" [isLoading]="ledgerResource.isLoading() && !ledgerEntries().length" [paginationState]="{ pageIndex: 0, pageSize: 10 }" [pageSizeOptions]="[10, 25, 50]" [enableColumnResizing]="true">
-            <ng-template #ledgerAmountCell let-context>
-              <span class="font-medium">{{ formatCurrency(context.getValue()) }}</span>
-            </ng-template>
-            <ng-template #balanceSnapshotCell let-context>
-              {{ formatCurrency(context.getValue()) }}
-            </ng-template>
-            <ng-template #ledgerCreatedAtCell let-context>
-              {{ context.getValue() | date: 'medium' }}
-            </ng-template>
-          </adm-data-table>
-        </div>
-      </section>
+@if (activeTab() === 'wallets') {
+  <section hlmCard>
+    <div hlmCardHeader class="border-b">
+      <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('walletTable.title') }}</h2>
+      <p hlmCardDescription>{{ t('walletTable.description') }}</p>
     </div>
+    <div hlmCardContent>
+      <adm-data-table
+        mode="server"
+        [columns]="walletColumns"
+        [data]="wallets()"
+        [totalElements]="totalWallets()"
+        [isLoading]="walletsResource.isLoading() && !wallets().length"
+        [paginationState]="walletPagination()"
+        [sortingState]="walletSorting()"
+        [pageSizeOptions]="[10, 20, 50]"
+        [enableColumnResizing]="true"
+        (stateChange)="handleWalletStateChange($event)"
+      >
+        <ng-template #balanceCell let-context>
+          <span class="font-medium">{{ formatCurrency(context.getValue(), context.row.original.currency) }}</span>
+        </ng-template>
+        <ng-template #nameCell let-context>
+          <div class="flex flex-col gap-1">
+            <span class="font-medium">{{ context.row.original.userFullName || t('walletTable.emptyName') }}</span>
+            <span class="text-muted-foreground text-xs">{{ context.row.original.userId }}</span>
+          </div>
+        </ng-template>
+        <ng-template #actionsCell let-context>
+          <a [routerLink]="['/wallets', context.row.original.userId]" hlmBtn size="sm" variant="outline">{{ t('walletTable.viewBtn') }}</a>
+        </ng-template>
+      </adm-data-table>
+    </div>
+  </section>
+}
+
+@if (activeTab() === 'ledger') {
+  <section hlmCard>
+    <div hlmCardHeader class="border-b">
+      <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('ledgerTable.title') }}</h2>
+      <p hlmCardDescription>{{ t('ledgerTable.description') }}</p>
+    </div>
+    <div hlmCardContent>
+        <adm-data-table
+  mode="server"
+  [columns]="ledgerColumns"
+  [data]="ledgerEntries()"
+  [totalElements]="totalLedgerEntries()"
+  [isLoading]="ledgerResource.isLoading() && !ledgerEntries().length"
+  [paginationState]="ledgerPagination()"
+  [pageSizeOptions]="[10, 20, 50]"
+  [enableColumnResizing]="true"
+  (stateChange)="handleLedgerStateChange($event)"
+>
+        <ng-template #ledgerAmountCell let-context>
+          <span class="font-medium">{{ formatCurrency(context.getValue()) }}</span>
+        </ng-template>
+        <ng-template #balanceSnapshotCell let-context>
+          {{ formatCurrency(context.getValue()) }}
+        </ng-template>
+        <ng-template #ledgerCreatedAtCell let-context>
+          {{ context.getValue() | date: 'medium' }}
+        </ng-template>
+      </adm-data-table>
+    </div>
+  </section>
+}
   `,
 })
 export default class WalletPage {
   private readonly _walletsService = inject(WalletsService);
+
   private readonly _emptyWalletPage: PageResponse<Wallet> = {
-    content: [],
-    totalElements: 0,
-    totalPages: 0,
-    number: 0,
-    size: 20,
-    first: true,
-    last: true,
+    content: [], totalElements: 0, totalPages: 0, number: 0, size: 20, first: true, last: true,
   };
+  private readonly _emptyLedgerPage: PageResponse<LedgerEntry> = {
+    content: [], totalElements: 0, totalPages: 0, number: 0, size: 20, first: true, last: true,
+  };
+
+  protected readonly activeTab = signal<'wallets' | 'ledger'>('wallets');
   protected readonly walletPagination = signal<PaginationState>({ pageIndex: 0, pageSize: 20 });
   protected readonly walletSorting = signal<SortingState>([]);
+  protected readonly ledgerPagination = signal<PaginationState>({ pageIndex: 0, pageSize: 20 });
+  
 
   protected readonly walletsResource = rxResource({
-    params: () => ({
-      pagination: this.walletPagination(),
-      sorting: this.walletSorting(),
-    }),
+    params: () =>
+      this.activeTab() === 'wallets'
+        ? { pagination: this.walletPagination(), sorting: this.walletSorting() }
+        : undefined,
     stream: ({ params }) =>
       this._walletsService.getWallets({
         page: params.pagination.pageIndex,
@@ -133,11 +157,19 @@ export default class WalletPage {
       ),
   });
 
+
   protected readonly ledgerResource = rxResource({
-    stream: () =>
-      this._walletsService.getLedgerEntries().pipe(
+    params: () =>
+      this.activeTab() === 'ledger'
+        ? { pagination: this.ledgerPagination() }
+        : undefined,
+    stream: ({ params }) =>
+      this._walletsService.getLedgerEntries({
+        page: params.pagination.pageIndex,
+        size: params.pagination.pageSize,
+      }).pipe(
         timeout(8000),
-        catchError(() => of([] as LedgerEntry[]))
+        catchError(() => of(this._emptyLedgerPage))
       ),
   });
 
@@ -155,8 +187,10 @@ export default class WalletPage {
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, LedgerEntry, string>>>('ledgerCreatedAtCell');
 
   protected readonly wallets = computed(() => this.walletsResource.value()?.content ?? []);
+  protected readonly ledgerEntries = computed(() => this.ledgerResource.value()?.content ?? []);
+  protected readonly totalLedgerEntries = computed(() => this.ledgerResource.value()?.totalElements ?? 0);
   protected readonly totalWallets = computed(() => this.walletsResource.value()?.totalElements ?? 0);
-  protected readonly ledgerEntries = computed(() => this.ledgerResource.value() ?? []);
+  
   protected readonly totalBalance = computed(() => this.wallets().reduce((sum, wallet) => sum + wallet.balance, 0));
   protected readonly currencyCount = computed(() => new Set(this.wallets().map((wallet) => wallet.currency)).size);
 
@@ -184,6 +218,9 @@ export default class WalletPage {
   protected handleWalletStateChange(event: DataTableStateChangeEvent): void {
     this.walletPagination.set(event.pagination);
     this.walletSorting.set(event.sorting);
+  }
+  protected handleLedgerStateChange(event: DataTableStateChangeEvent): void {
+    this.ledgerPagination.set(event.pagination);
   }
 
   private serializeSort(sorting: SortingState): string {
