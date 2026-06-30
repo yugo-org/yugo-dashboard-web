@@ -68,19 +68,20 @@ import { RoutesService } from './service/routes.service';
   ],
   template: `
     <div *transloco="let t; prefix: 'routes.page'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
-        <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
-          <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
-            <div>
-              <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
-            </div>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <span hlmBadge variant="outline">{{ totalRoutes() }} {{ t('badgeRoutes') }}</span>
-            <a routerLink="/routes/stops" hlmBtn variant="outline">
+      <section hlmCard>
+        <div hlmCardHeader class="border-b">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('routesPanel.title') }}</h2>
+              <p hlmCardDescription>{{ t('routesPanel.description') }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              @if (routesResource.isLoading()) {
+                <hlm-spinner />
+              }
+              <span class="text-muted-foreground text-sm">{{ totalRoutes() }} {{ t('badgeRoutes') }}</span>
+              <a routerLink="/routes/stops" hlmBtn variant="outline">
               <ng-icon name="lucideMapPinned" />
               {{ t('stopsLink') }}
             </a>
@@ -95,22 +96,6 @@ import { RoutesService } from './service/routes.service';
                 {{ t('newRoute') }}
               </button>
             }
-          </div>
-        </div>
-      </section>
-
-      <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('routesPanel.title') }}</h2>
-              <p hlmCardDescription>{{ t('routesPanel.description') }}</p>
-            </div>
-            <div class="flex items-center gap-3">
-              @if (routesResource.isLoading()) {
-                <hlm-spinner />
-              }
-              <span class="text-muted-foreground text-sm">{{ totalRoutes() }} {{ t('badgeRoutes') }}</span>
             </div>
           </div>
         </div>

@@ -5,10 +5,10 @@ import { AuthService } from '@core/auth/auth-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideBadgeIndianRupee,
+  lucideBarChart3,
   lucideBriefcase,
   lucideBus,
-  lucideBarChart3,
-  lucideBadgeIndianRupee,
   lucideChevronRight,
   lucideClipboardList,
   lucideCoins,
@@ -26,8 +26,8 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
 import { DirectionalityService } from '@core/config/directionality-service';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { User } from '@shared/models/user';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { NavGroup } from '../../model/navigation';
 import { NavSecondary } from '../secondary/nav-secondary';
 import { NavUser } from '../user/user';
@@ -127,6 +127,7 @@ export class Navigation {
         ...(this.canViewLedger()
           ? [{ title: 'Platform Ledger', key: 'navigation.ledger', url: '/ledger', icon: 'lucideLandmark' }]
           : []),
+        { title: 'Trips', key: 'navigation.trips', url: '/trips', icon: 'lucideRoute' },
       ],
     },
     {
@@ -150,5 +151,4 @@ export class Navigation {
       items: [{ title: 'Settings', key: 'navigation.settings', url: '/settings', icon: 'lucideSettings' }],
     },
   ]);
-
 }

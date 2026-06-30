@@ -3,8 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { PageResponse } from '@shared/models/route-stop';
 import { environment } from '../../../../environments/environment';
-import { ApiUser, UsersFilterParams, VerificationRequest, VerificationReviewPayload} from '../types';
-
+import { ApiUser, UsersFilterParams, VerificationRequest, VerificationReviewPayload } from '../types';
 
 @Injectable({ providedIn: 'root' })
 export class ApiUsersService {
@@ -25,6 +24,10 @@ export class ApiUsersService {
     return this._http.get<PageResponse<ApiUser>>(`${this._base}/users`, { params: query });
   }
 
+  getUser(userId: string) {
+    return this._http.get<ApiUser>(`${this._base}/users/${userId}`);
+  }
+
   deleteUser(userId: string) {
     return this._http.delete<void>(`${this._base}/users/${userId}`);
   }
@@ -40,7 +43,7 @@ export class ApiUsersService {
   updateUserProfile(userId: string, payload: { fullName: string; email?: string | null; avatarUrl?: string | null }) {
     return this._http.patch<void>(`${this._base}/users/${userId}`, payload);
   }
-  
+
   getVerificationRequests() {
     return this._http.get<VerificationRequest[]>(`${this._base}/verification/requests`);
   }

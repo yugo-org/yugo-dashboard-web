@@ -75,6 +75,10 @@
     "description": "Review wallet users, conductors, account categories, and balances across the current Yugo dataset.",
     "countLabel": "users",
     "back": "Back to Dashboard",
+    "tabs": {
+      "directory": "Directory",
+      "verification": "Verification"
+    },
     "metrics": {
       "totalUsers": {
         "title": "Total users",
@@ -152,5 +156,36 @@
       "success": "Password updated successfully.",
       "failure": "Failed to update password."
     }
+  },
+  "detailPage": {
+    "eyebrow": "User profile",
+    "title": "User detail",
+    "back": "Users",
+    "loading": "Loading user profile...",
+    "notFound": "User profile was not found.",
+    "active": "ACTIVE",
+    "inactive": "INACTIVE",
+    "account": "Account",
+    "verification": "Verification",
+    "role": "Role",
+    "userType": "User type",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "phoneVerified": "Phone verified",
+    "emailVerified": "Email verified",
+    "failedAttempts": "Failed attempts",
+    "lockUntil": "Lock until",
+    "activeTrip": "Active trip",
+    "tripHistory": "Trip history",
+    "noActiveTrip": "No active trip.",
+    "noTrips": "No trips returned by the API.",
+    "trip": "Trip",
+    "device": "Device",
+    "status": "Status",
+    "fare": "Fare",
+    "started": "Started",
+    "completed": "Completed",
+    "yes": "Yes",
+    "no": "No"
   }
 }

@@ -10,6 +10,10 @@ export interface ApiUser {
   phoneVerified: boolean;
   emailVerified: boolean;
   active: boolean;
+  createdAt?: string | null;
+  failedVerificationAttempts?: number | null;
+  verificationLockUntil?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface UsersFilterParams {

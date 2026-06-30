@@ -83,6 +83,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/ledger/routes'),
       },
       {
+        path: 'trips',
+        title: 'trips',
+        data: { breadcrumb: 'navigation.trips' },
+        loadChildren: () => import('./features/trips/routes'),
+      },
+      {
         path: 'fleet',
         title: 'fleet',
         data: { breadcrumb: 'navigation.fleet' },

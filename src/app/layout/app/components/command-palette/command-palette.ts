@@ -175,14 +175,17 @@ export class CommandPalette {
     { title: 'Routes & Stops', icon: 'lucideLayoutDashboard', url: '/routes' },
     { title: 'Journey Planner', icon: 'lucideRoute', url: '/journey-planner' },
     { title: 'Fare Management', icon: 'lucideLayoutDashboard', url: '/fares' },
-    ...(this._authService.isSuperAdmin() ? [{ title: 'Transactions', icon: 'lucideLayoutDashboard', url: '/transactions' }] : []),
-    ...(this._authService.isSuperAdmin() ? [{ title: 'Wallets', icon: 'lucideLayoutDashboard', url: '/wallets' }] : []),
-    ...(this.canViewLedger()
-      ? [{ title: 'Platform Ledger', icon: 'lucideLayoutDashboard', url: '/ledger' }]
+    ...(this._authService.isSuperAdmin()
+      ? [{ title: 'Transactions', icon: 'lucideLayoutDashboard', url: '/transactions' }]
       : []),
+    ...(this._authService.isSuperAdmin() ? [{ title: 'Wallets', icon: 'lucideLayoutDashboard', url: '/wallets' }] : []),
+    ...(this.canViewLedger() ? [{ title: 'Platform Ledger', icon: 'lucideLayoutDashboard', url: '/ledger' }] : []),
+    { title: 'Trips', icon: 'lucideRoute', url: '/trips' },
     { title: 'Fleet Operations', icon: 'lucideLayoutDashboard', url: '/fleet' },
     { title: 'Conductors', icon: 'lucideUsers', url: '/conductors' },
-    ...(this._authService.isSuperAdmin() ? [{ title: 'Evaluation', icon: 'lucideLayoutDashboard', url: '/evaluation' }] : []),
+    ...(this._authService.isSuperAdmin()
+      ? [{ title: 'Evaluation', icon: 'lucideLayoutDashboard', url: '/evaluation' }]
+      : []),
     { title: 'Audit Logs', icon: 'lucideSettings', url: '/audit' },
     { title: 'Settings', icon: 'lucideSettings', url: '/settings' },
   ]);

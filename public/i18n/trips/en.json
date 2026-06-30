@@ -1,0 +1,29 @@
+{
+  "page": {
+    "eyebrow": "Trip operations",
+    "title": "Trips",
+    "tabs": {
+      "passenger": "Passenger trips",
+      "vehicle": "Vehicle trips"
+    },
+    "activeOnly": "Active only",
+    "refresh": "Refresh",
+    "records": "records",
+    "empty": "No trips returned by the API.",
+    "columns": {
+      "trip": "Trip",
+      "device": "Device",
+      "vehicle": "Vehicle",
+      "route": "Route",
+      "status": "Status",
+      "fare": "Fare",
+      "started": "Started",
+      "completed": "Completed"
+    },
+    "filters": {
+      "vehicleId": "Vehicle ID",
+      "operatorId": "Operator ID",
+      "status": "Status"
+    }
+  }
+}

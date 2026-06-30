@@ -75,6 +75,10 @@
     "description": "Review wallet users, conductors, account categories, and balances across the current Yugo dataset.",
     "countLabel": "users",
     "back": "Back to Dashboard",
+    "tabs": {
+      "directory": "निर्देशिका",
+      "verification": "प्रमाणीकरण"
+    },
     "metrics": {
       "totalUsers": {
         "title": "Total users",
@@ -152,5 +156,36 @@
       "success": "पासवर्ड सफलतापूर्वक अद्यावधिक भयो।",
       "failure": "पासवर्ड अद्यावधिक गर्न सकिएन।"
     }
+  },
+  "detailPage": {
+    "eyebrow": "प्रयोगकर्ता प्रोफाइल",
+    "title": "प्रयोगकर्ता विवरण",
+    "back": "प्रयोगकर्ताहरू",
+    "loading": "प्रयोगकर्ता प्रोफाइल लोड हुँदै...",
+    "notFound": "प्रयोगकर्ता प्रोफाइल फेला परेन।",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "account": "खाता",
+    "verification": "प्रमाणीकरण",
+    "role": "भूमिका",
+    "userType": "प्रयोगकर्ता प्रकार",
+    "createdAt": "सिर्जना मिति",
+    "updatedAt": "अद्यावधिक मिति",
+    "phoneVerified": "फोन प्रमाणित",
+    "emailVerified": "इमेल प्रमाणित",
+    "failedAttempts": "असफल प्रयास",
+    "lockUntil": "लक रहने समय",
+    "activeTrip": "सक्रिय यात्रा",
+    "tripHistory": "यात्रा इतिहास",
+    "noActiveTrip": "सक्रिय यात्रा छैन।",
+    "noTrips": "API बाट कुनै यात्रा आएन।",
+    "trip": "यात्रा",
+    "device": "डिभाइस",
+    "status": "स्थिति",
+    "fare": "भाडा",
+    "started": "सुरु",
+    "completed": "समाप्त",
+    "yes": "हो",
+    "no": "होइन"
   }
 }

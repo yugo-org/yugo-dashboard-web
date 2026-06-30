@@ -1,0 +1,29 @@
+{
+  "page": {
+    "eyebrow": "यात्रा सञ्चालन",
+    "title": "यात्राहरू",
+    "tabs": {
+      "passenger": "यात्री यात्रा",
+      "vehicle": "सवारी यात्रा"
+    },
+    "activeOnly": "सक्रिय मात्र",
+    "refresh": "रिफ्रेस",
+    "records": "रेकर्डहरू",
+    "empty": "API बाट कुनै यात्रा आएन।",
+    "columns": {
+      "trip": "यात्रा",
+      "device": "डिभाइस",
+      "vehicle": "सवारी",
+      "route": "मार्ग",
+      "status": "स्थिति",
+      "fare": "भाडा",
+      "started": "सुरु",
+      "completed": "समाप्त"
+    },
+    "filters": {
+      "vehicleId": "सवारी ID",
+      "operatorId": "अपरेटर ID",
+      "status": "स्थिति"
+    }
+  }
+}

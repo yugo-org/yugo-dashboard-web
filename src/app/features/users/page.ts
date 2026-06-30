@@ -1,8 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,20 +19,20 @@ import {
   lucideUserRoundPen,
   lucideX,
 } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
-import { toast } from '@spartan-ng/brain/sonner';
-import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
-import { ApiUser, UsersFilterParams } from './types';
 import { AdminPasswordForm } from './components/form/admin-password-form';
 import { AdminProfileForm } from './components/form/admin-profile-form';
 import { ApiUsersService } from './service/api-user.service';
+import { ApiUser, UsersFilterParams } from './types';
 
 const USER_ROLES = ['', 'ADMIN', 'PASSENGER', 'OPERATOR'] as const;
 const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as const;
@@ -42,6 +41,7 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
   selector: 'yugo-users-page',
   imports: [
     RouterLink,
+    RouterLinkActive,
     NgIcon,
     HlmBadgeImports,
     HlmButtonImports,
@@ -70,42 +70,34 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
     }),
   ],
   template: `
-    <div *transloco="let t; prefix: 'users.overviewPage'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
-        <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
-          <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
-            <div>
-              <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span hlmBadge variant="outline">{{ totalElements() }} {{ t('countLabel') }}</span>
-            <a routerLink="verification" hlmBtn variant="default">Verification Requests</a>
-            <a routerLink="/dashboard" hlmBtn variant="outline">{{ t('back') }}</a>
-          </div>
+    <div *transloco="let t; prefix: 'users.overviewPage'" class="@container/main flex flex-1 flex-col gap-4">
+      <header class="flex flex-col gap-3 border-b pb-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{{ t('eyebrow') }}</p>
+          <h1 class="text-xl font-semibold tracking-tight">{{ t('title') }}</h1>
         </div>
-      </section>
+        <nav class="bg-background flex w-fit rounded-md border p-1 text-sm">
+          <a
+            routerLink="/users"
+            routerLinkActive="bg-primary text-primary-foreground"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="rounded px-3 py-1.5 font-medium"
+          >
+            {{ t('tabs.directory') }}
+          </a>
+          <a
+            routerLink="/users/verification"
+            routerLinkActive="bg-primary text-primary-foreground"
+            class="rounded px-3 py-1.5 font-medium"
+          >
+            {{ t('tabs.verification') }}
+          </a>
+        </nav>
+      </header>
 
-      <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-              <p hlmCardDescription>{{ t('table.description') }}</p>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-muted-foreground text-sm">{{ totalElements() }} users</span>
-              @if (usersResource.isLoading()) {
-                <hlm-spinner />
-              }
-            </div>
-          </div>
-        </div>
-
+      <section hlmCard class="overflow-hidden">
         <div hlmCardContent class="p-0">
-          <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+          <div class="flex flex-wrap items-center gap-2 border-b px-4 py-3">
             <ng-icon name="lucideSearch" class="text-muted-foreground size-4 shrink-0" />
             <input
               hlmInput
@@ -157,10 +149,14 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
                 Clear
               </button>
             }
+            <span class="text-muted-foreground ml-auto text-sm">{{ totalElements() }} {{ t('countLabel') }}</span>
+            @if (usersResource.isLoading()) {
+              <hlm-spinner class="size-4" />
+            }
           </div>
 
           @if (usersResource.isLoading() && !users().length) {
-            <div class="flex items-center gap-3 px-6 py-8 text-sm text-muted-foreground">
+            <div class="text-muted-foreground flex items-center gap-3 px-6 py-8 text-sm">
               <hlm-spinner />
               Loading users...
             </div>
@@ -180,11 +176,11 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
                 </thead>
                 <tbody hlmTBody>
                   @for (user of users(); track user.id) {
-                    <tr hlmTr>
+                    <tr hlmTr class="hover:bg-muted/50 cursor-pointer" (click)="openUser(user.id)">
                       <td hlmTd>
                         <div class="flex flex-col gap-1">
                           <span class="font-medium">{{ user.fullName }}</span>
-                          <span class="text-muted-foreground text-xs">{{ user.id }}</span>
+                          <span class="text-muted-foreground text-xs">{{ user.email || user.id }}</span>
                         </div>
                       </td>
                       <td hlmTd class="font-mono text-sm">{{ user.phone }}</td>
@@ -209,18 +205,9 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
                           [class.text-emerald-700]="user.kycStatus === 'APPROVED'"
                           [class.text-amber-700]="user.kycStatus === 'PENDING'"
                           [class.text-red-700]="user.kycStatus === 'REJECTED'"
-                          [class.text-slate-700]="user.kycStatus === 'NOT_SUBMITTED'"
                         >
                           {{ user.kycStatus }}
                         </span>
-                        <div class="mt-1 flex flex-wrap gap-1">
-                          <span hlmBadge variant="outline" [class.text-emerald-700]="user.phoneVerified" [class.text-slate-500]="!user.phoneVerified">
-                            {{ user.phoneVerified ? 'Phone verified' : 'Phone unverified' }}
-                          </span>
-                          <span hlmBadge variant="outline" [class.text-emerald-700]="user.emailVerified" [class.text-slate-500]="!user.emailVerified">
-                            {{ user.emailVerified ? 'Email verified' : 'Email unverified' }}
-                          </span>
-                        </div>
                       </td>
                       <td hlmTd>
                         <span
@@ -259,7 +246,12 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
                               </hlm-dropdown-menu-group>
                               <hlm-dropdown-menu-separator />
                               <hlm-dropdown-menu-group>
-                                <button type="button" hlmDropdownMenuItem class="text-destructive focus:text-destructive" (click)="deleteUser(user)">
+                                <button
+                                  type="button"
+                                  hlmDropdownMenuItem
+                                  class="text-destructive focus:text-destructive"
+                                  (click)="deleteUser(user)"
+                                >
                                   <ng-icon name="lucideTrash2" class="mr-2 size-4" />
                                   {{ translateOverviewKey('table.actions.delete', 'Delete') }}
                                 </button>
@@ -271,9 +263,7 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
                     </tr>
                   } @empty {
                     <tr hlmTr>
-                      <td hlmTd class="py-8 text-center text-muted-foreground" colspan="7">
-                        No users returned by the API.
-                      </td>
+                      <td hlmTd class="text-muted-foreground py-8 text-center" colspan="7">No users returned by the API.</td>
                     </tr>
                   }
                 </tbody>
@@ -283,19 +273,47 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
             <div class="flex items-center justify-between border-t px-6 py-4">
               <p class="text-muted-foreground text-sm">{{ users().length }} of {{ totalElements() }} users</p>
               <div class="flex items-center gap-1">
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousPage()" (click)="goToFirstPage()">
+                <button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  hlmBtn
+                  [disabled]="!canGoToPreviousPage()"
+                  (click)="goToFirstPage()"
+                >
                   <ng-icon name="lucideChevronFirst" />
                 </button>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousPage()" (click)="goToPreviousPage()">
+                <button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  hlmBtn
+                  [disabled]="!canGoToPreviousPage()"
+                  (click)="goToPreviousPage()"
+                >
                   <ng-icon name="lucideChevronLeft" />
                 </button>
                 <span class="text-muted-foreground mx-1 min-w-20 text-center text-sm">
                   Page {{ currentPage() }} of {{ totalPages() }}
                 </span>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextPage()" (click)="goToNextPage()">
+                <button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  hlmBtn
+                  [disabled]="!canGoToNextPage()"
+                  (click)="goToNextPage()"
+                >
                   <ng-icon name="lucideChevronRight" />
                 </button>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextPage()" (click)="goToLastPage()">
+                <button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  hlmBtn
+                  [disabled]="!canGoToNextPage()"
+                  (click)="goToLastPage()"
+                >
                   <ng-icon name="lucideChevronLast" />
                 </button>
               </div>
@@ -314,6 +332,7 @@ export default class UsersPage {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _dialog = inject(HlmDialogService);
   private readonly _transloco = inject(TranslocoService);
+  private readonly _router = inject(Router);
 
   protected readonly filterName = signal('');
   protected readonly filterPhone = signal('');
@@ -346,7 +365,14 @@ export default class UsersPage {
   protected readonly canGoToPreviousPage = computed(() => this.pageIndex() > 0);
   protected readonly canGoToNextPage = computed(() => this.pageIndex() + 1 < this.totalPages());
   protected readonly hasActiveFilters = computed(
-    () => !!(this.filterName() || this.filterPhone() || this.filterRole() || this.filterKycStatus() || this.filterActive() !== undefined),
+    () =>
+      !!(
+        this.filterName() ||
+        this.filterPhone() ||
+        this.filterRole() ||
+        this.filterKycStatus() ||
+        this.filterActive() !== undefined
+      )
   );
 
   protected translateOverviewKey(key: string, fallback: string): string {
@@ -360,6 +386,10 @@ export default class UsersPage {
     if (field === 'role') this.filterRole.set(value);
     if (field === 'kycStatus') this.filterKycStatus.set(value);
     this.pageIndex.set(0);
+  }
+
+  protected openUser(userId: string): void {
+    void this._router.navigate(['/users', userId]);
   }
 
   protected onActiveToggle(): void {
@@ -399,29 +429,49 @@ export default class UsersPage {
 
   protected toggleUserActive(user: ApiUser): void {
     const newActive = !user.active;
-    this._apiUsersService.toggleUserActive(user.id, newActive).pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
-      next: () => {
-        toast.success(this._transloco.translate(newActive ? 'users.overviewPage.table.actions.activateSuccess' : 'users.overviewPage.table.actions.deactivateSuccess'));
-        this.usersResource.reload();
-      },
-      error: () => {
-        toast.error(this._transloco.translate(newActive ? 'users.overviewPage.table.actions.activateFailed' : 'users.overviewPage.table.actions.deactivateFailed'));
-      },
-    });
+    this._apiUsersService
+      .toggleUserActive(user.id, newActive)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: () => {
+          toast.success(
+            this._transloco.translate(
+              newActive
+                ? 'users.overviewPage.table.actions.activateSuccess'
+                : 'users.overviewPage.table.actions.deactivateSuccess'
+            )
+          );
+          this.usersResource.reload();
+        },
+        error: () => {
+          toast.error(
+            this._transloco.translate(
+              newActive
+                ? 'users.overviewPage.table.actions.activateFailed'
+                : 'users.overviewPage.table.actions.deactivateFailed'
+            )
+          );
+        },
+      });
   }
 
   protected deleteUser(user: ApiUser): void {
-    const confirmed = window.confirm(this._transloco.translate('users.overviewPage.table.actions.deleteConfirm', { name: user.fullName }));
+    const confirmed = window.confirm(
+      this._transloco.translate('users.overviewPage.table.actions.deleteConfirm', { name: user.fullName })
+    );
     if (!confirmed) return;
-    this._apiUsersService.deleteUser(user.id).pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
-      next: () => {
-        toast.success(this._transloco.translate('users.overviewPage.table.actions.deleteSuccess'));
-        this.usersResource.reload();
-      },
-      error: () => {
-        toast.error(this._transloco.translate('users.overviewPage.table.actions.deleteFailed'));
-      },
-    });
+    this._apiUsersService
+      .deleteUser(user.id)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: () => {
+          toast.success(this._transloco.translate('users.overviewPage.table.actions.deleteSuccess'));
+          this.usersResource.reload();
+        },
+        error: () => {
+          toast.error(this._transloco.translate('users.overviewPage.table.actions.deleteFailed'));
+        },
+      });
   }
 
   protected promptPasswordReset(user: ApiUser): void {
