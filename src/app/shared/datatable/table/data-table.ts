@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
 import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -86,6 +87,7 @@ export interface DataTableRowSelectionChangeEvent<T> {
 @Component({
   selector: 'adm-data-table',
   imports: [
+    RouterLink,
     HlmTableImports,
     HlmSpinnerImports,
     HlmScrollAreaImports,
@@ -176,6 +178,12 @@ export class DataTable<T extends RowData> {
    * @default 'client'
    */
   public readonly mode = input<'client' | 'server'>('client');
+
+  /**
+   * Optional row link factory.
+   * When provided, table rows become clickable and navigate using Angular routerLink.
+   */
+  public readonly rowLink = input<((row: T) => string | readonly unknown[] | null) | null>(null);
 
   /**
    * Available options for the page size dropdown.
@@ -423,6 +431,11 @@ export class DataTable<T extends RowData> {
 
   protected onClearSorting(column: Column<DataTableFeatures, T>) {
     column.clearSorting();
+  }
+
+  protected rowLinkTarget(row: T): string | readonly unknown[] | null {
+    const linkFactory = this.rowLink();
+    return linkFactory ? linkFactory(row) : null;
   }
 
   private emitRowSelectionChange(rowSelection: RowSelectionState) {

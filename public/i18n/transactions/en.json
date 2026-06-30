@@ -30,14 +30,14 @@
     "table": {
       "title": "Transaction overview",
       "description": "All wallet transactions across users.",
-      "emptyPaymentUrl": "No payment URL",
+      "emptyReferenceId": "No reference",
       "columns": {
         "id": "Transaction ID",
         "type": "Type",
         "amount": "Amount",
         "status": "Status",
-        "createdAt": "Created",
-        "paymentUrl": "Payment URL"
+        "referenceId": "Reference",
+        "createdAt": "Created"
       }
     }
   },
@@ -52,5 +52,20 @@
     "COMPLETED": "Completed",
     "SUCCESS": "Success",
     "FAILED": "Failed"
-  }
+  },
+  "detail": {
+  "title": "Transaction Detail",
+  "back": "Back",
+  "loading": "Loading transaction…",
+  "notFound": "Transaction not found.",
+  "createdAt": "Created",
+  "walletId": "Wallet ID",
+  "type": "Type",
+  "status": "Status",
+  "amount": "Amount",
+  "referenceId": "Reference ID",
+  "externalId": "External ID",
+  "paymentUrl": "Payment URL",
+  "updatedAt": "Last Updated"
+}
 }

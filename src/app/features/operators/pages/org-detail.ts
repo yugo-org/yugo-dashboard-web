@@ -136,9 +136,10 @@ import { OrganizationsService } from '../service/organizations.service';
             [enableColumnResizing]="true"
           >
             <ng-template #memberIdCell let-context>
-              <div class="flex flex-col gap-1">
-                <span class="font-medium">{{ context.row.original.userId }}</span>
-                <span class="text-muted-foreground text-xs">{{ context.row.original.id }}</span>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-medium">{{ context.row.original.fullName }}</span>
+                <span class="text-muted-foreground text-xs">{{ context.row.original.email }}</span>
+                <span class="text-muted-foreground text-xs">{{ context.row.original.phone }}</span>
               </div>
             </ng-template>
 
@@ -199,8 +200,8 @@ export default class OrgDetail {
 
   protected readonly memberColumns: ColumnDef<DataTableFeatures, OrgMember>[] = [
     {
-      id: 'userId',
-      accessorKey: 'userId',
+      id: 'fullName',
+      accessorKey: 'fullName',
       header: translateSignal('orgDetail.members.columns.userId'),
       cell: () => this.memberIdCell(),
     },

@@ -22,11 +22,13 @@ export interface Organization {
 
 export interface OrgMember {
   id: string;
-  orgId: string;
   userId: string;
+  fullName: string;
+  phone: string;
+  email: string;
   orgRole: OrgMemberRole;
   active: boolean;
-  joinedAt: string;
+  joinedAt: string | null;
 }
 
 export interface CreateOrgPayload {

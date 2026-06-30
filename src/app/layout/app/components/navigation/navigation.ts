@@ -81,6 +81,10 @@ export class Navigation {
   protected readonly side = computed<'left' | 'right'>(() => (this._dir.isRtl() ? 'right' : 'left'));
   protected readonly sideBarCollapsed = computed(() => this._sidebarService.state() === 'collapsed');
   protected readonly isSuperAdmin = this._authService.isSuperAdmin;
+  protected readonly canViewLedger = computed(() => {
+    const role = this._authService.currentUser()?.role;
+    return role === 'ADMIN' || role === 'OPERATOR' || role === 'ORG_OWNER';
+  });
   protected readonly user = computed<User | null>(() => {
     const currentUser = this._authService.currentUser();
     if (!currentUser) {
@@ -117,7 +121,7 @@ export class Navigation {
         ...(this.isSuperAdmin()
           ? [{ title: 'Wallets', key: 'navigation.wallets', url: '/wallets', icon: 'lucideWallet' }]
           : []),
-        ...(this.isSuperAdmin() || this.user()?.role === 'operator'
+        ...(this.canViewLedger()
           ? [{ title: 'Platform Ledger', key: 'navigation.ledger', url: '/ledger', icon: 'lucideLandmark' }]
           : []),
       ],
@@ -125,7 +129,7 @@ export class Navigation {
     {
       label: 'navigation.operations',
       items: [
-        { title: 'Fleet Monitoring', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus' },
+        { title: 'Fleet Operations', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus' },
         { title: 'Conductors', key: 'navigation.conductors', url: '/conductors', icon: 'lucideUsers' },
       ],
     },

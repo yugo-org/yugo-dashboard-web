@@ -98,7 +98,7 @@
         "inactive": "Inactive"
       },
       "columns": {
-        "userId": "User ID",
+        "userId": "Member",
         "orgRole": "Role",
         "active": "Status",
         "joinedAt": "Joined",

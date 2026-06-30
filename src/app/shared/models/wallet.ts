@@ -1,27 +1,37 @@
-export type WalletTransactionType = 'TOPUP' | 'FARE_DEDUCTION' | 'REFUND' | string;
-export type WalletTransactionStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | string;
+export type WalletTransactionType = 'TOPUP' | 'FARE' | string;
+export type WalletTransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | string;
 export type LedgerEntryType = 'CREDIT' | 'DEBIT' | string;
 export type PlatformLedgerEntryType = string;
+export type PlatformLedgerAccountType = 'PASSENGER' | 'OPERATOR' | 'PLATFORM' | string;
+export type PlatformLedgerEventType = 'FARE' | 'SETTLEMENT' | 'REFUND' | 'COMMISSION' | string;
 
 export interface WalletTransaction {
   id: string;
   type: WalletTransactionType;
   amount: number;
   status: WalletTransactionStatus;
+  referenceId?: string | null;
   createdAt: string;
-  paymentUrl?: string | null;
 }
 
 export interface Wallet {
   id: string;
   userId: string;
+  userFullName?: string | null;
+  userPhone?: string | null;
+  userRole?: string | null;
   balance: number;
+  lockedBalance?: number | null;
   currency: string;
-  version: number;
-  createdAt: string;
+  version?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+export interface WalletTransactionDetail extends WalletTransaction {
+  externalId: string | null;
+  paymentUrl: string | null;
   updatedAt: string;
 }
-
 export interface LedgerEntry {
   id: string;
   walletId: string;
@@ -35,23 +45,46 @@ export interface LedgerEntry {
 export interface PlatformLedgerEntry {
   id: string;
   txRef: string;
-  accountType: string;
+  accountType: PlatformLedgerAccountType;
   accountId: string;
   entryType: PlatformLedgerEntryType;
   amount: number;
-  eventType: string;
+  eventType: PlatformLedgerEventType;
   tripId?: string | null;
   createdAt: string;
+}
+
+export interface PlatformLedgerFilterParams {
+  accountType?: PlatformLedgerAccountType;
+  accountId?: string;
+  eventType?: PlatformLedgerEventType;
+  entryType?: LedgerEntryType;
+  tripId?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+export interface PlatformLedgerSummary {
+  balance?: number | string | null;
+  totalRevenue?: number | string | null;
+  currency?: string | null;
+  accountType?: PlatformLedgerAccountType | null;
+  [key: string]: string | number | null | undefined;
 }
 
 export interface OperatorBalanceSummary {
   balance?: number | string | null;
   currency?: string | null;
+  accountType?: PlatformLedgerAccountType | null;
   [key: string]: string | number | null | undefined;
 }
 
 export interface PlatformRevenueSummary {
   totalRevenue?: number | string | null;
   currency?: string | null;
+  accountType?: PlatformLedgerAccountType | null;
   [key: string]: string | number | null | undefined;
 }

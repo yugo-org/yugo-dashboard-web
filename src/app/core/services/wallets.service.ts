@@ -3,11 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import {
   LedgerEntry,
   OperatorBalanceSummary,
+  PlatformLedgerFilterParams,
   PlatformLedgerEntry,
+  PlatformLedgerSummary,
   PlatformRevenueSummary,
   Wallet,
   WalletTransaction,
+  WalletTransactionDetail
 } from '@shared/models/wallet';
+import { PageResponse } from '@shared/models/route-stop';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -16,12 +20,28 @@ export class WalletsService {
   private readonly _base = `${environment.apiBase}/api/v1/wallets`;
   private readonly _ledgerBase = `${environment.apiBase}/api/v1/ledger`;
 
-  getTransactions() {
-    return this._http.get<WalletTransaction[]>(`${this._base}/transactions`);
+  getTransactions(params?: { page?: number; size?: number; sort?: string }) {
+    return this._http.get<PageResponse<WalletTransaction>>(`${this._base}/transactions`, {
+      params: {
+        page: String(params?.page ?? 0),
+        size: String(params?.size ?? 20),
+        sort: params?.sort ?? 'createdAt,desc',
+      },
+    });
   }
 
-  getWallets() {
-    return this._http.get<Wallet[]>(this._base);
+  getTransaction(transactionId: string) {
+  return this._http.get<WalletTransactionDetail>(`${this._base}/transactions/${transactionId}`);
+}
+
+  getWallets(params?: { page?: number; size?: number; sort?: string }) {
+    return this._http.get<PageResponse<Wallet>>(this._base, {
+      params: {
+        page: String(params?.page ?? 0),
+        size: String(params?.size ?? 20),
+        sort: params?.sort ?? 'createdAt,desc',
+      },
+    });
   }
 
   getWalletByUserId(userId: string) {
@@ -32,29 +52,23 @@ export class WalletsService {
     return this._http.get<LedgerEntry[]>(`${this._base}/ledgers`);
   }
 
-  getOperatorTransactions(params: { orgId?: string; ownerUserId?: string }) {
-    return this._http.get<PlatformLedgerEntry[]>(`${this._ledgerBase}/operator/transactions`, {
+  getPlatformLedgerEntries(params: PlatformLedgerFilterParams) {
+    return this._http.get<PageResponse<PlatformLedgerEntry>>(`${this._ledgerBase}/entries`, {
       params: this.cleanParams(params),
     });
   }
 
-  getOperatorBalance(params: { orgId?: string; ownerUserId?: string }) {
-    return this._http.get<OperatorBalanceSummary>(`${this._ledgerBase}/operator/balance`, {
-      params: this.cleanParams(params),
+  getPlatformLedgerSummary(params?: { from?: string; to?: string }) {
+    return this._http.get<PlatformLedgerSummary | OperatorBalanceSummary | PlatformRevenueSummary>(`${this._ledgerBase}/summary`, {
+      params: this.cleanParams(params ?? {}),
     });
   }
 
-  getPlatformTransactions() {
-    return this._http.get<PlatformLedgerEntry[]>(`${this._ledgerBase}/platform/transactions`);
-  }
-
-  getPlatformSummary() {
-    return this._http.get<PlatformRevenueSummary>(`${this._ledgerBase}/platform/summary`);
-  }
-
-  private cleanParams(params: Record<string, string | undefined>): Record<string, string> {
+  private cleanParams<T extends object>(params: T): Record<string, string> {
     return Object.fromEntries(
-      Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)
+      Object.entries(params as Record<string, string | number | undefined | null>)
+        .filter(([, value]) => value !== undefined && value !== null && String(value).length > 0)
+        .map(([key, value]) => [key, String(value)])
     );
   }
 }

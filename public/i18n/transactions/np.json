@@ -30,14 +30,14 @@
     "table": {
       "title": "कारोबार सारांश",
       "description": "सबै प्रयोगकर्ताका वालेट कारोबारहरू।",
-      "emptyPaymentUrl": "भुक्तानी URL छैन",
+      "emptyReferenceId": "सन्दर्भ छैन",
       "columns": {
         "id": "कारोबार ID",
         "type": "प्रकार",
         "amount": "रकम",
         "status": "स्थिति",
-        "createdAt": "सिर्जना मिति",
-        "paymentUrl": "भुक्तानी URL"
+        "referenceId": "सन्दर्भ",
+        "createdAt": "सिर्जना मिति"
       }
     }
   },
@@ -52,5 +52,20 @@
     "COMPLETED": "सम्पन्न",
     "SUCCESS": "सफल",
     "FAILED": "असफल"
-  }
+  },
+  "detail": {
+  "title": "Transaction Detail",
+  "back": "Back",
+  "loading": "Loading transaction…",
+  "notFound": "Transaction not found.",
+  "createdAt": "Created",
+  "walletId": "Wallet ID",
+  "type": "Type",
+  "status": "Status",
+  "amount": "Amount",
+  "referenceId": "Reference ID",
+  "externalId": "External ID",
+  "paymentUrl": "Payment URL",
+  "updatedAt": "Last Updated"
+}
 }

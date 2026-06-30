@@ -162,6 +162,10 @@ export class CommandPalette {
   protected readonly currentLang = this._languageService.currentLang;
   protected readonly availableLanguages = this._languageService.availableLanguages;
   protected readonly isSidebarOpen = computed(() => this._sidebarService.open());
+  protected readonly canViewLedger = computed(() => {
+    const role = this._authService.currentUser()?.role;
+    return role === 'ADMIN' || role === 'OPERATOR' || role === 'ORG_OWNER';
+  });
   protected readonly navCommands = computed<NavCommand[]>(() => [
     { title: 'Dashboard', icon: 'lucideLayoutDashboard', url: '/dashboard' },
     ...(this._authService.isSuperAdmin() ? [{ title: 'Users', icon: 'lucideUsers', url: '/users' }] : []),
@@ -170,10 +174,10 @@ export class CommandPalette {
     { title: 'Fare Management', icon: 'lucideLayoutDashboard', url: '/fares' },
     ...(this._authService.isSuperAdmin() ? [{ title: 'Transactions', icon: 'lucideLayoutDashboard', url: '/transactions' }] : []),
     ...(this._authService.isSuperAdmin() ? [{ title: 'Wallets', icon: 'lucideLayoutDashboard', url: '/wallets' }] : []),
-    ...(this._authService.isSuperAdmin() || this._authService.currentUser()?.role === 'ORG_OWNER'
+    ...(this.canViewLedger()
       ? [{ title: 'Platform Ledger', icon: 'lucideLayoutDashboard', url: '/ledger' }]
       : []),
-    { title: 'Fleet Monitoring', icon: 'lucideLayoutDashboard', url: '/fleet' },
+    { title: 'Fleet Operations', icon: 'lucideLayoutDashboard', url: '/fleet' },
     { title: 'Conductors', icon: 'lucideUsers', url: '/conductors' },
     ...(this._authService.isSuperAdmin() ? [{ title: 'Evaluation', icon: 'lucideLayoutDashboard', url: '/evaluation' }] : []),
     { title: 'Audit Logs', icon: 'lucideSettings', url: '/audit' },

@@ -1,42 +1,138 @@
 {
   "page": {
-    "eyebrow": "Live fleet monitoring",
-    "title": "Fleet Monitoring",
-    "description": "Review telemetry freshness, route assignment, speed, heading, and battery health across the sample fleet.",
+    "eyebrow": "Fleet operations",
+    "title": "Fleet Operations",
+    "adminDescription": "Manage registered vehicles across organizations, review availability, and drill into maintenance and ownership data.",
+    "operatorDescription": "Manage your organization fleet, review availability, and open full vehicle records.",
     "countLabel": "vehicles",
     "back": "Back to Dashboard",
+    "createBtn": "Register Vehicle",
     "metrics": {
-      "trackedBuses": {
-        "title": "Tracked buses",
-        "description": "Sending telemetry",
-        "tooltip": "Vehicles in the sample fleet"
+      "totalVehicles": {
+        "title": "Total vehicles",
+        "description": "Vehicles returned by the current API filter",
+        "tooltip": "Paginated vehicle count from /api/v1/vehicles"
       },
-      "averageSpeed": {
-        "title": "Average speed",
-        "description": "Current moving average",
-        "tooltip": "Average speed across vehicles"
+      "available": {
+        "title": "Available",
+        "description": "Ready for assignment or service",
+        "tooltip": "Vehicles currently marked AVAILABLE"
       },
-      "averageBattery": {
-        "title": "Average battery",
-        "description": "Battery level across the fleet",
-        "tooltip": "Average battery reserve"
+      "maintenance": {
+        "title": "Attention needed",
+        "description": "Maintenance or out-of-service vehicles",
+        "tooltip": "Vehicles marked IN_MAINTENANCE or OUT_OF_SERVICE"
       },
-      "activeRoutes": {
-        "title": "Active routes",
-        "description": "Routes currently linked",
-        "tooltip": "Distinct route assignments"
+      "capacity": {
+        "title": "Visible capacity",
+        "description": "Total seats across the current page",
+        "tooltip": "Sum of vehicle capacity values in the loaded table page"
       }
     },
+    "filters": {
+      "title": "Filters",
+      "adminDescription": "Filter vehicles by status, type, and organization before paging through the fleet.",
+      "operatorDescription": "Filter your fleet by status and vehicle type.",
+      "status": "Status",
+      "vehicleType": "Vehicle type",
+      "orgId": "Organization ID",
+      "clear": "Clear filters"
+    },
     "table": {
-      "title": "Fleet telemetry",
-      "description": "Shared data-table layout aligned with the users page pattern.",
+      "title": "Vehicle inventory",
+      "description": "Registered vehicles from /api/v1/vehicles with detail and delete actions.",
+      "viewBtn": "View",
+      "unassignedOrg": "No organization",
+      "deleteConfirm": "Delete vehicle {{ registrationNumber }}?",
       "columns": {
-        "vehicle": "Vehicle",
-        "speed": "Speed",
-        "heading": "Heading",
-        "battery": "Battery",
-        "updated": "Updated"
+        "registrationNumber": "Registration Number",
+        "vehicleType": "Vehicle Type",
+        "status": "Status",
+        "capacity": "Capacity",
+        "orgId": "Organization ID",
+        "ownerUserId": "Owner User ID"
       }
     }
+  },
+  "detail": {
+    "eyebrow": "Vehicle detail",
+    "titleFallback": "Vehicle detail",
+    "description": "Full vehicle record including maintenance dates, assignment, and ownership information.",
+    "back": "Back to Fleet",
+    "loading": "Loading vehicle details...",
+    "notFound": "Vehicle details could not be loaded.",
+    "empty": "Not provided",
+    "emptyDate": "Not scheduled",
+    "unassigned": "Unassigned",
+    "cards": {
+      "status": {
+        "label": "Status",
+        "help": "Current operating state"
+      },
+      "capacity": {
+        "label": "Capacity",
+        "help": "Declared passenger capacity"
+      },
+      "maintenance": {
+        "label": "Next maintenance",
+        "help": "Upcoming maintenance date"
+      },
+      "assignment": {
+        "label": "Current assignment",
+        "help": "Active assignment identifier"
+      }
+    },
+    "specs": {
+      "title": "Vehicle specification",
+      "description": "Identity and technical details returned by the vehicle detail endpoint."
+    },
+    "ownership": {
+      "title": "Ownership and lifecycle",
+      "description": "Maintenance, organization ownership, and audit timestamps."
+    },
+    "fields": {
+      "registrationNumber": "Registration Number",
+      "vehicleType": "Vehicle Type",
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "fuelType": "Fuel Type",
+      "orgId": "Organization ID",
+      "ownerUserId": "Owner User ID",
+      "lastMaintenanceDate": "Last Maintenance Date",
+      "createdAt": "Created At",
+      "updatedAt": "Updated At"
+    }
+  },
+  "vehicleForm": {
+    "title": "Register Vehicle",
+    "adminDescription": "Create a vehicle record and assign it to an organization when needed.",
+    "operatorDescription": "Create a vehicle record for your organization fleet.",
+    "label": {
+      "registrationNumber": "Registration Number",
+      "vehicleType": "Vehicle Type",
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "capacity": "Capacity",
+      "fuelType": "Fuel Type",
+      "orgId": "Organization ID"
+    },
+    "placeholder": {
+      "registrationNumber": "BA 1 KA 1234",
+      "vehicleType": "Select vehicle type",
+      "make": "Tata",
+      "model": "Starbus",
+      "year": "2022",
+      "capacity": "45",
+      "fuelType": "Select fuel type",
+      "orgId": "Organization UUID"
+    }
+  },
+  "toast": {
+    "vehicleCreated": "Vehicle registered successfully.",
+    "vehicleCreateFailed": "Vehicle registration failed.",
+    "vehicleDeleted": "Vehicle deleted successfully.",
+    "vehicleDeleteFailed": "Vehicle deletion failed."
   }
 }

@@ -98,7 +98,7 @@
         "inactive": "निष्क्रिय"
       },
       "columns": {
-        "userId": "प्रयोगकर्ता ID",
+        "userId": "सदस्य",
         "orgRole": "भूमिका",
         "active": "स्थिति",
         "joinedAt": "जोडिएको मिति",

@@ -31,12 +31,12 @@
       "title": "Wallet overview",
       "description": "All user wallets returned by the admin endpoint.",
       "viewBtn": "View",
+      "emptyName": "Unnamed user",
       "columns": {
-        "userId": "User ID",
+        "userFullName": "User",
         "balance": "Balance",
         "currency": "Currency",
-        "version": "Version",
-        "updatedAt": "Updated"
+        "walletId": "Wallet ID"
       }
     },
     "ledgerTable": {
@@ -62,13 +62,18 @@
       "description": "Wallet details returned by the user wallet endpoint."
     },
     "fields": {
+      "userFullName": "User",
       "userId": "User ID",
+      "userPhone": "User Phone",
+      "userRole": "User Role",
       "balance": "Balance",
+      "lockedBalance": "Locked Balance",
       "currency": "Currency",
       "version": "Version",
       "createdAt": "Created",
       "updatedAt": "Updated"
     },
+    "emptyValue": "Not provided",
     "empty": "No wallet data returned."
   }
 }

@@ -2,58 +2,64 @@
   "page": {
     "eyebrow": "Platform ledger",
     "title": "Platform Ledger",
-    "adminDescription": "Platform revenue and commission ledger for administrators.",
-    "ownerDescription": "Operator earnings ledger for organization owners.",
+    "adminDescription": "Review all ledger activity, revenue totals, and account-level movements across the platform.",
+    "operatorDescription": "Review your operator ledger balance and filter transaction activity for your account.",
     "back": "Back to Dashboard",
     "unauthorized": "You do not have access to the ledger view.",
     "scope": {
-      "platform": "Platform",
-      "operator": "Operator"
+      "platform": "Platform scope",
+      "operator": "Operator scope"
     },
-    "platform": {
-      "metrics": {
-        "revenue": {
-          "title": "Revenue",
-          "description": "Total platform commission collected",
-          "tooltip": "Platform revenue summary"
-        },
-        "entries": {
-          "title": "Entries",
-          "description": "Platform commission ledger records",
-          "tooltip": "Total platform ledger entries"
-        },
-        "currency": {
-          "title": "Currency",
-          "description": "Summary currency",
-          "tooltip": "Platform summary currency"
-        }
+    "metrics": {
+      "primary": {
+        "adminTitle": "Total revenue",
+        "adminDescription": "Platform revenue returned by the ledger summary API",
+        "adminTooltip": "Revenue total for the selected admin date range",
+        "operatorTitle": "Current balance",
+        "operatorDescription": "Operator balance returned by the ledger summary API",
+        "operatorTooltip": "Current balance for the operator ledger account"
       },
-      "table": {
-        "title": "Platform transactions",
-        "description": "Platform commission ledger entries."
+      "entries": {
+        "title": "Entries",
+        "description": "Total ledger entries matching the current filters",
+        "tooltip": "Paginated entry count from the ledger entries API"
+      },
+      "accountType": {
+        "title": "Account type",
+        "description": "Resolved ledger account scope for this session",
+        "tooltip": "Account type returned by the ledger summary API"
+      },
+      "currency": {
+        "title": "Currency",
+        "description": "Currency attached to the current summary response",
+        "tooltip": "Currency returned by the ledger summary API"
       }
     },
-    "operator": {
-      "metrics": {
-        "balance": {
-          "title": "Operator balance",
-          "description": "Total fare credits earned",
-          "tooltip": "Operator ledger balance"
-        },
-        "entries": {
-          "title": "Entries",
-          "description": "Operator fare credit entries",
-          "tooltip": "Total operator ledger entries"
-        },
-        "currency": {
-          "title": "Currency",
-          "description": "Balance currency",
-          "tooltip": "Operator balance currency"
-        }
-      },
-      "table": {
-        "title": "Operator transactions",
-        "description": "Fare credit ledger entries for the organization owner."
+    "filters": {
+      "title": "Filters",
+      "adminDescription": "Filter by account, event, entry direction, trip, and date window before paging through entries.",
+      "operatorDescription": "Filter your operator ledger by event, entry direction, trip, and date window.",
+      "accountType": "Account type",
+      "accountId": "Account ID",
+      "eventType": "Event type",
+      "entryType": "Entry type",
+      "tripId": "Trip ID",
+      "clear": "Clear filters"
+    },
+    "table": {
+      "title": "Ledger entries",
+      "description": "Paginated ledger entries from /api/v1/ledger/entries.",
+      "countLabel": "entries",
+      "emptyTripId": "No trip linked",
+      "columns": {
+        "txRef": "Tx Ref",
+        "eventType": "Event",
+        "entryType": "Entry",
+        "accountType": "Account Type",
+        "accountId": "Account ID",
+        "tripId": "Trip ID",
+        "amount": "Amount",
+        "createdAt": "Created"
       }
     }
   }
