@@ -107,12 +107,7 @@ export const routes: Routes = [
         data: { breadcrumb: 'navigation.calendar', preload: true },
         loadChildren: () => import('./features/calendar/routes'),
       },
-      {
-        path: 'tasks',
-        title: 'tasks',
-        data: { breadcrumb: 'navigation.tasks' },
-        loadChildren: () => import('./features/tasks/routes'),
-      },
+
       {
         path: 'settings',
         title: 'settings',

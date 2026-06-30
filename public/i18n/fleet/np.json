@@ -11,7 +11,7 @@
       "totalVehicles": {
         "title": "कुल सवारी साधन",
         "description": "हालको API फिल्टरले फर्काएका सवारी साधनहरू",
-        "tooltip": "/api/v1/vehicles बाट आएको पृष्ठीकृत सवारी साधन संख्या"
+        "tooltip": "सवारी साधन संख्या"
       },
       "available": {
         "title": "उपलब्ध",
@@ -40,7 +40,7 @@
     },
     "table": {
       "title": "सवारी साधन सूची",
-      "description": "विवरण र मेटाउने कार्यसहित /api/v1/vehicles बाट आएका दर्ता सवारी साधनहरू।",
+      "description": "विवरण र मेटाउने कार्यसहित दर्ता सवारी साधनहरू।",
       "viewBtn": "हेर्नुहोस्",
       "unassignedOrg": "संस्था छैन",
       "deleteConfirm": "{{ registrationNumber }} सवारी साधन मेटाउने?",

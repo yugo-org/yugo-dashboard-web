@@ -118,15 +118,8 @@ interface FleetFilterModel {
 
       <section hlmCard>
         <div hlmCardHeader class="border-b">
-          <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('filters.title') }}</h2>
-              <p hlmCardDescription>{{ t(isAdmin() ? 'filters.adminDescription' : 'filters.operatorDescription') }}</p>
-            </div>
-            @if (filtersActive()) {
-              <button type="button" hlmBtn variant="ghost" size="sm" (click)="clearFilters()">{{ t('filters.clear') }}</button>
-            }
-          </div>
+          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
+          <p hlmCardDescription>{{ t('table.description') }}</p>
         </div>
 
         <form class="grid gap-3 p-6 md:grid-cols-2 xl:grid-cols-3" [formRoot]="filterForm">
@@ -154,13 +147,7 @@ interface FleetFilterModel {
             <input hlmInput [formField]="filterForm.orgId" [placeholder]="t('filters.orgId')" />
           }
         </form>
-      </section>
 
-      <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-          <p hlmCardDescription>{{ t('table.description') }}</p>
-        </div>
         <div hlmCardContent>
           <adm-data-table
             mode="server"

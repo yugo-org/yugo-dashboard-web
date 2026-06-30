@@ -11,7 +11,7 @@
       "totalVehicles": {
         "title": "Total vehicles",
         "description": "Vehicles returned by the current API filter",
-        "tooltip": "Paginated vehicle count from /api/v1/vehicles"
+        "tooltip": "Total Vehicle count"
       },
       "available": {
         "title": "Available",
@@ -40,7 +40,7 @@
     },
     "table": {
       "title": "Vehicle inventory",
-      "description": "Registered vehicles from /api/v1/vehicles with detail and delete actions.",
+      "description": "Registered vehicles with detail and delete actions.",
       "viewBtn": "View",
       "unassignedOrg": "No organization",
       "deleteConfirm": "Delete vehicle {{ registrationNumber }}?",

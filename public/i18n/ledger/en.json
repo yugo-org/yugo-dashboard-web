@@ -48,7 +48,7 @@
     },
     "table": {
       "title": "Ledger entries",
-      "description": "Paginated ledger entries from /api/v1/ledger/entries.",
+      "description": "Paginated ledger entries",
       "countLabel": "entries",
       "emptyTripId": "No trip linked",
       "columns": {

@@ -48,7 +48,7 @@
     },
     "table": {
       "title": "लेजर प्रविष्टिहरू",
-      "description": "/api/v1/ledger/entries बाट आएका पृष्ठीकृत लेजर प्रविष्टिहरू।",
+      "description": "लेजर प्रविष्टिहरू।",
       "countLabel": "प्रविष्टिहरू",
       "emptyTripId": "ट्रिप लिंक गरिएको छैन",
       "columns": {
