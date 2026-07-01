@@ -121,6 +121,24 @@
       "description": "Trips, revenue, and topups over the last 14 days.",
       "granularity": "Daily"
     },
+    "filters": {
+      "metric": "Metric",
+      "granularity": "Granularity",
+      "from": "From",
+      "to": "To",
+      "reset": "Reset",
+      "metrics": {
+        "ALL": "All metrics",
+        "TRIPS": "Trips",
+        "REVENUE": "Revenue",
+        "TOPUPS": "Topups"
+      },
+      "granularities": {
+        "DAY": "Daily",
+        "WEEK": "Weekly",
+        "MONTH": "Monthly"
+      }
+    },
     "recent": {
       "title": "Recent activity",
       "description": "Recent trips, active trip, and wallet transactions from the dashboard endpoint.",

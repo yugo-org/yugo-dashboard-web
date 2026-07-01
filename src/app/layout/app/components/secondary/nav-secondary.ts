@@ -38,7 +38,7 @@ export class NavSecondary {
     },
     {
       title: 'Send Feedback',
-      url: '/feedback',
+      url: '/contact',
       icon: 'lucideSend',
     },
   ]);

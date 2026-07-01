@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AuthRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth-service';
@@ -67,6 +67,8 @@ interface RecentActivityRow {
   status: string;
   date: string;
 }
+
+type TrendMetricFilter = AnalyticsMetric | 'ALL';
 
 @Component({
   selector: 'yugo-dashboard-shell',
@@ -177,12 +179,64 @@ interface RecentActivityRow {
         <section class="grid grid-cols-1 gap-4 @5xl/main:grid-cols-3">
           <article hlmCard class="@5xl/main:col-span-2">
             <div hlmCardHeader class="border-b">
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-4">
                 <div>
                   <h2 hlmCardTitle class="text-xl font-semibold">{{ t('trends.title') }}</h2>
                   <p hlmCardDescription>{{ t('trends.description') }}</p>
                 </div>
-                <span hlmBadge variant="outline">{{ t('trends.granularity') }}</span>
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                    {{ t('filters.metric') }}
+                    <select
+                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                      [value]="trendMetric()"
+                      (change)="setTrendMetric($any($event.target).value)"
+                    >
+                      @for (metric of trendMetricOptions; track metric) {
+                        <option [value]="metric">{{ t('filters.metrics.' + metric) }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                    {{ t('filters.granularity') }}
+                    <select
+                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                      [value]="trendGranularity()"
+                      (change)="setTrendGranularity($any($event.target).value)"
+                    >
+                      @for (granularity of trendGranularityOptions; track granularity) {
+                        <option [value]="granularity">{{ t('filters.granularities.' + granularity) }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                    {{ t('filters.from') }}
+                    <input
+                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                      type="date"
+                      [value]="trendFrom()"
+                      (input)="setTrendFrom($any($event.target).value)"
+                    />
+                  </label>
+
+                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                    {{ t('filters.to') }}
+                    <input
+                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                      type="date"
+                      [value]="trendTo()"
+                      (input)="setTrendTo($any($event.target).value)"
+                    />
+                  </label>
+
+                  <div class="flex items-end">
+                    <button type="button" hlmBtn variant="outline" class="h-10 w-full" (click)="resetTrendFilters()">
+                      {{ t('filters.reset') }}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             <div hlmCardContent class="pt-4">
@@ -305,6 +359,18 @@ export class YugoDashboardShell {
   private readonly _analyticsService = inject(AnalyticsService);
 
   protected readonly currentUser = this._authService.currentUser;
+  protected readonly trendMetricOptions: TrendMetricFilter[] = ['ALL', 'TRIPS', 'REVENUE', 'TOPUPS'];
+  protected readonly trendGranularityOptions = ['DAY', 'WEEK', 'MONTH'] as const;
+  protected readonly trendMetric = signal<TrendMetricFilter>('ALL');
+  protected readonly trendGranularity = signal<'DAY' | 'WEEK' | 'MONTH'>('DAY');
+  protected readonly trendFrom = signal(this.defaultTrendRange().from);
+  protected readonly trendTo = signal(this.defaultTrendRange().to);
+  protected readonly trendFilterParams = computed(() => ({
+    metric: this.trendMetric(),
+    granularity: this.trendGranularity(),
+    from: this.trendFrom(),
+    to: this.trendTo(),
+  }));
   protected readonly role = computed<AuthRole | 'UNKNOWN'>(() => this.currentUser()?.role ?? 'UNKNOWN');
   protected readonly dashboardRole = computed(() => {
     const dashboardRole = this.dashboardResource.value()?.role;
@@ -321,26 +387,30 @@ export class YugoDashboardShell {
   });
 
   protected readonly tripsTrendResource = rxResource({
-    params: () => ({ enabled: this.canUseAdvancedAnalytics() }),
-    stream: ({ params }) => (params.enabled ? this._analyticsService.getTrends(this.trendParams('TRIPS')) : of(this.emptyTrend('TRIPS'))).pipe(
-      catchError(() => of(this.emptyTrend('TRIPS')))
-    ),
+    params: () => ({ enabled: this.canUseAdvancedAnalytics(), filters: this.trendFilterParams() }),
+    stream: ({ params }) =>
+      (params.enabled && this.shouldLoadMetric('TRIPS', params.filters.metric)
+        ? this._analyticsService.getTrends(this.trendParams('TRIPS', params.filters))
+        : of(this.emptyTrend('TRIPS'))
+      ).pipe(catchError(() => of(this.emptyTrend('TRIPS')))),
   });
 
   protected readonly revenueTrendResource = rxResource({
-    params: () => ({ enabled: this.canUseAdvancedAnalytics() }),
+    params: () => ({ enabled: this.canUseAdvancedAnalytics(), filters: this.trendFilterParams() }),
     stream: ({ params }) =>
-      (params.enabled ? this._analyticsService.getTrends(this.trendParams('REVENUE')) : of(this.emptyTrend('REVENUE'))).pipe(
-        catchError(() => of(this.emptyTrend('REVENUE')))
-      ),
+      (params.enabled && this.shouldLoadMetric('REVENUE', params.filters.metric)
+        ? this._analyticsService.getTrends(this.trendParams('REVENUE', params.filters))
+        : of(this.emptyTrend('REVENUE'))
+      ).pipe(catchError(() => of(this.emptyTrend('REVENUE')))),
   });
 
   protected readonly topupsTrendResource = rxResource({
-    params: () => ({ enabled: this.canUseAdvancedAnalytics() }),
+    params: () => ({ enabled: this.canUseAdvancedAnalytics(), filters: this.trendFilterParams() }),
     stream: ({ params }) =>
-      (params.enabled ? this._analyticsService.getTrends(this.trendParams('TOPUPS')) : of(this.emptyTrend('TOPUPS'))).pipe(
-        catchError(() => of(this.emptyTrend('TOPUPS')))
-      ),
+      (params.enabled && this.shouldLoadMetric('TOPUPS', params.filters.metric)
+        ? this._analyticsService.getTrends(this.trendParams('TOPUPS', params.filters))
+        : of(this.emptyTrend('TOPUPS'))
+      ).pipe(catchError(() => of(this.emptyTrend('TOPUPS')))),
   });
 
   protected readonly routesResource = rxResource({
@@ -410,14 +480,27 @@ export class YugoDashboardShell {
     const trips = this.tripsTrendResource.value() ?? this.emptyTrend('TRIPS');
     const revenue = this.revenueTrendResource.value() ?? this.emptyTrend('REVENUE');
     const topups = this.topupsTrendResource.value() ?? this.emptyTrend('TOPUPS');
-    const labels = this.mergeTrendLabels([trips, revenue, topups]);
+    const selectedMetric = this.trendMetric();
+    const activeTrends = [
+      ...(this.shouldShowMetric('TRIPS', selectedMetric) ? [trips] : []),
+      ...(this.shouldShowMetric('REVENUE', selectedMetric) ? [revenue] : []),
+      ...(this.shouldShowMetric('TOPUPS', selectedMetric) ? [topups] : []),
+    ];
+    const labels = this.mergeTrendLabels(activeTrends);
+    const series = [
+      ...(this.shouldShowMetric('TRIPS', selectedMetric)
+        ? [{ name: 'Trips', data: this.valuesForLabels(trips, labels, 'count') }]
+        : []),
+      ...(this.shouldShowMetric('REVENUE', selectedMetric)
+        ? [{ name: 'Revenue', data: this.valuesForLabels(revenue, labels, 'value') }]
+        : []),
+      ...(this.shouldShowMetric('TOPUPS', selectedMetric)
+        ? [{ name: 'Topups', data: this.valuesForLabels(topups, labels, 'value') }]
+        : []),
+    ];
 
     return {
-      series: [
-        { name: 'Trips', data: this.valuesForLabels(trips, labels, 'count') },
-        { name: 'Revenue', data: this.valuesForLabels(revenue, labels, 'value') },
-        { name: 'Topups', data: this.valuesForLabels(topups, labels, 'value') },
-      ],
+      series: series.length ? series : [{ name: 'No data', data: [0] }],
       chart: {
         type: 'area',
         height: 330,
@@ -500,6 +583,34 @@ export class YugoDashboardShell {
     this.topupsTrendResource.reload();
     this.routesResource.reload();
     this.fleetResource.reload();
+  }
+
+  protected setTrendMetric(metric: string): void {
+    if (this.isTrendMetricFilter(metric)) {
+      this.trendMetric.set(metric);
+    }
+  }
+
+  protected setTrendGranularity(granularity: string): void {
+    if (granularity === 'DAY' || granularity === 'WEEK' || granularity === 'MONTH') {
+      this.trendGranularity.set(granularity);
+    }
+  }
+
+  protected setTrendFrom(value: string): void {
+    this.trendFrom.set(value);
+  }
+
+  protected setTrendTo(value: string): void {
+    this.trendTo.set(value);
+  }
+
+  protected resetTrendFilters(): void {
+    const range = this.defaultTrendRange();
+    this.trendMetric.set('ALL');
+    this.trendGranularity.set('DAY');
+    this.trendFrom.set(range.from);
+    this.trendTo.set(range.to);
   }
 
   protected roleLabel(): string {
@@ -589,17 +700,39 @@ export class YugoDashboardShell {
     }));
   }
 
-  private trendParams(metric: AnalyticsMetric) {
+  private trendParams(
+    metric: AnalyticsMetric,
+    filters: { granularity: 'DAY' | 'WEEK' | 'MONTH'; from: string; to: string }
+  ) {
+    return {
+      metric,
+      granularity: filters.granularity,
+      from: filters.from,
+      to: filters.to,
+    };
+  }
+
+  private defaultTrendRange(): { from: string; to: string } {
     const to = new Date();
     const from = new Date();
     from.setDate(to.getDate() - 13);
 
     return {
-      metric,
-      granularity: 'DAY' as const,
       from: this.toDateParam(from),
       to: this.toDateParam(to),
     };
+  }
+
+  private shouldLoadMetric(metric: AnalyticsMetric, selectedMetric: TrendMetricFilter): boolean {
+    return selectedMetric === 'ALL' || selectedMetric === metric;
+  }
+
+  private shouldShowMetric(metric: AnalyticsMetric, selectedMetric: TrendMetricFilter): boolean {
+    return selectedMetric === 'ALL' || selectedMetric === metric;
+  }
+
+  private isTrendMetricFilter(value: string): value is TrendMetricFilter {
+    return value === 'ALL' || value === 'TRIPS' || value === 'REVENUE' || value === 'TOPUPS';
   }
 
   private toDateParam(date: Date): string {
