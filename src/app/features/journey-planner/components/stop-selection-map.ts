@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 
+import { Journey, JourneyLeg, JourneyLegType } from '@shared/models/journey';
 import { Stop } from '@shared/models/route-stop';
 
 type SelectionRole = 'origin' | 'destination';
@@ -25,6 +26,8 @@ const MAP_TAG_FILTERS = {
   destination:
     'brightness(0) saturate(100%) invert(16%) sepia(82%) saturate(3562%) hue-rotate(260deg) brightness(94%) contrast(92%)',
 } as const;
+
+const ROUTE_COLORS = ['#111827', '#2563eb', '#059669', '#d97706', '#dc2626'];
 
 @Component({
   selector: 'yugo-stop-selection-map',
@@ -47,6 +50,8 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
   public readonly activeSelection = input<SelectionRole>('origin');
   public readonly originStopId = input<string | null>(null);
   public readonly destinationStopId = input<string | null>(null);
+  public readonly journey = input<Journey | null>(null);
+  public readonly routePaths = input<Record<string, string | null>>({});
   public readonly stopSelected = output<{ role: SelectionRole; stop: Stop }>();
   public readonly mapPointSelected = output<{ role: SelectionRole; lat: number; lon: number }>();
 
@@ -55,6 +60,7 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
 
   private _map: L.Map | null = null;
   private _markersLayer: L.LayerGroup | null = null;
+  private _routeLayer: L.LayerGroup | null = null;
   private _lastBounds: L.LatLngBounds | null = null;
 
   constructor() {
@@ -63,6 +69,8 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
       this.activeSelection();
       this.originStopId();
       this.destinationStopId();
+      this.journey();
+      this.routePaths();
 
       if (this._map) {
         this._zone.runOutsideAngular(() => this._render());
@@ -105,23 +113,26 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
     });
 
     this._markersLayer = L.layerGroup().addTo(this._map);
+    this._routeLayer = L.layerGroup().addTo(this._map);
     this._render();
     this._scheduleViewportRefresh();
   }
 
   private _render(): void {
-    if (!this._map || !this._markersLayer) return;
+    if (!this._map || !this._markersLayer || !this._routeLayer) return;
 
     this._markersLayer.clearLayers();
+    this._routeLayer.clearLayers();
     const stops = this.stops().filter((stop) => Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude));
+    const routeBounds = this._renderJourney();
+    const stopPoints = stops.map((stop) => [stop.latitude, stop.longitude] as L.LatLngExpression);
+    const bounds = routeBounds ?? (stopPoints.length ? L.latLngBounds(stopPoints) : null);
 
-    if (!stops.length) {
+    if (!bounds?.isValid()) {
       this._lastBounds = null;
       this._applyViewport();
       return;
     }
-
-    const bounds = L.latLngBounds(stops.map((stop) => [stop.latitude, stop.longitude] as L.LatLngExpression));
 
     for (const stop of stops) {
       const role = this._roleForStop(stop);
@@ -138,6 +149,149 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
     this._lastBounds = bounds;
     this._applyViewport();
     this._scheduleViewportRefresh();
+  }
+
+  private _renderJourney(): L.LatLngBounds | null {
+    if (!this._routeLayer) return null;
+
+    const journey = this.journey();
+    const legPaths = journey?.legs
+      .map((leg, index) => ({ leg, index, points: this._legPath(leg) }))
+      .filter((entry) => entry.points.length >= 2);
+
+    if (!legPaths?.length) return null;
+
+    const allPoints = legPaths.flatMap((entry) => entry.points);
+    const bounds = L.latLngBounds(allPoints);
+
+    for (const { leg, index, points } of legPaths) {
+      const type = this._legType(leg);
+      const color =
+        type === 'WALK' ? '#64748b' : type === 'TRANSFER' ? '#f59e0b' : ROUTE_COLORS[index % ROUTE_COLORS.length];
+      const dashArray = type === 'WALK' || type === 'TRANSFER' ? '6 8' : undefined;
+
+      L.polyline(points, {
+        color,
+        dashArray,
+        opacity: 0.92,
+        weight: type === 'RIDE' ? 6 : 4,
+        lineCap: 'round',
+        lineJoin: 'round',
+      })
+        .bindTooltip(this._routeTooltip(leg), { sticky: true })
+        .addTo(this._routeLayer);
+
+      const start = points[0];
+      const end = points[points.length - 1];
+      L.circleMarker(start, {
+        radius: 5,
+        color,
+        fillColor: '#ffffff',
+        fillOpacity: 1,
+        weight: 3,
+      }).addTo(this._routeLayer);
+      L.circleMarker(end, {
+        radius: 5,
+        color,
+        fillColor: color,
+        fillOpacity: 1,
+        weight: 2,
+      }).addTo(this._routeLayer);
+    }
+
+    return bounds;
+  }
+
+  private _legPath(leg: JourneyLeg): L.LatLngExpression[] {
+    const routePath = leg.routeId ? this._parseRoutePath(this.routePaths()[leg.routeId] ?? null) : [];
+    if (routePath.length >= 2) {
+      return this._clipRoutePath(routePath, leg);
+    }
+
+    if (leg.path?.length) {
+      return leg.path
+        .filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon))
+        .map(([lat, lon]) => [lat, lon] as L.LatLngExpression);
+    }
+
+    const points: L.LatLngExpression[] = [];
+    if (this._isCoordinate(leg.start?.lat, leg.start?.lon)) {
+      points.push([leg.start!.lat, leg.start!.lon]);
+    }
+    if (this._isCoordinate(leg.end?.lat, leg.end?.lon)) {
+      points.push([leg.end!.lat, leg.end!.lon]);
+    }
+    return points;
+  }
+
+  private _parseRoutePath(raw: string | null): L.LatLngExpression[] {
+    if (!raw) return [];
+
+    try {
+      const parsed = JSON.parse(raw) as { type?: string; coordinates?: [number, number][] };
+      if (parsed.type !== 'LineString' || !Array.isArray(parsed.coordinates)) return [];
+
+      return parsed.coordinates
+        .filter(([lon, lat]) => Number.isFinite(lat) && Number.isFinite(lon))
+        .map(([lon, lat]) => [lat, lon] as L.LatLngExpression);
+    } catch {
+      return [];
+    }
+  }
+
+  private _clipRoutePath(routePath: L.LatLngExpression[], leg: JourneyLeg): L.LatLngExpression[] {
+    const start = this._legEndpoint(leg, 'start');
+    const end = this._legEndpoint(leg, 'end');
+    if (!start || !end) return routePath;
+
+    const startIndex = this._nearestPathIndex(routePath, start);
+    const endIndex = this._nearestPathIndex(routePath, end);
+    if (startIndex == null || endIndex == null || startIndex === endIndex) return routePath;
+
+    const [from, to] = startIndex < endIndex ? [startIndex, endIndex] : [endIndex, startIndex];
+    const clipped = routePath.slice(from, to + 1);
+    return startIndex < endIndex ? clipped : clipped.reverse();
+  }
+
+  private _legEndpoint(leg: JourneyLeg, side: 'start' | 'end'): [number, number] | null {
+    const point = side === 'start' ? leg.start : leg.end;
+    if (this._isCoordinate(point?.lat, point?.lon)) return [point.lat, point.lon];
+
+    const fallback = side === 'start' ? leg.path?.[0] : leg.path?.[leg.path.length - 1];
+    if (fallback && Number.isFinite(fallback[0]) && Number.isFinite(fallback[1])) return fallback;
+
+    return null;
+  }
+
+  private _nearestPathIndex(path: L.LatLngExpression[], target: [number, number]): number | null {
+    let nearestIndex: number | null = null;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    path.forEach((point, index) => {
+      const [lat, lon] = point as [number, number];
+      const distance = (lat - target[0]) ** 2 + (lon - target[1]) ** 2;
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    return nearestIndex;
+  }
+
+  private _routeTooltip(leg: JourneyLeg): string {
+    const title = leg.routeName ?? leg.routeCode ?? this._legType(leg);
+    const from = leg.boardStopName ?? leg.start?.name ?? 'Start';
+    const to = leg.alightStopName ?? leg.end?.name ?? 'End';
+    return `${this._escapeHtml(title)}: ${this._escapeHtml(from)} → ${this._escapeHtml(to)}`;
+  }
+
+  private _legType(leg: JourneyLeg): JourneyLegType {
+    return leg.type ?? leg.legType ?? 'RIDE';
+  }
+
+  private _isCoordinate(lat: unknown, lon: unknown): lat is number {
+    return typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon);
   }
 
   private _roleForStop(stop: Stop): SelectionRole | 'default' {

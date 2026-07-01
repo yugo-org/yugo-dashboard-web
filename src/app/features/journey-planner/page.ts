@@ -16,6 +16,7 @@ import {
   lucideFootprints,
   lucideLocateFixed,
   lucideMapPin,
+  lucidePanelLeftOpen,
   lucideRoute,
   lucideSearch,
   lucideShare2,
@@ -28,7 +29,9 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
+import { RoutesService } from '../routes-stops/service/routes.service';
 import { StopSelectionMap } from './components/stop-selection-map';
 
 type SelectionRole = 'origin' | 'destination';
@@ -56,6 +59,7 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
       lucideFootprints,
       lucideMapPin,
       lucideLocateFixed,
+      lucidePanelLeftOpen,
       lucideRoute,
       lucideSearch,
       lucideShare2,
@@ -64,218 +68,243 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
   ],
   template: `
     <div *transloco="let t; prefix: 'journeyPlanner.page'" class="@container/main flex flex-1 flex-col">
-      <section class="grid grid-cols-1 gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
+      <section
+        class="grid grid-cols-1 gap-4 transition-[grid-template-columns] xl:grid-cols-[340px_minmax(0,1fr)]"
+        [class.xl:grid-cols-[96px_minmax(0,1fr)]]="sidebarCollapsed()"
+      >
         <aside class="bg-background flex max-h-none flex-col rounded-lg border xl:max-h-[calc(100vh-120px)]">
-          <div class="border-b p-4">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <p class="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{{ t('eyebrow') }}</p>
-                <h1 class="text-xl font-semibold tracking-tight">{{ t('title') }}</h1>
+          @if (sidebarCollapsed()) {
+            <div class="flex h-full min-h-[420px] flex-col items-center gap-3 p-3">
+              <button
+                type="button"
+                hlmBtn
+                size="icon-sm"
+                variant="outline"
+                [title]="t('selection.expand')"
+                (click)="sidebarCollapsed.set(false)"
+              >
+                <ng-icon name="lucidePanelLeftOpen" />
+              </button>
+              <div class="w-full rounded-md border p-2 text-center">
+                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
+                  {{ t('selection.origin') }}
+                </p>
+                <p class="mt-1 truncate text-xs font-semibold">{{ originStop()?.name || '-' }}</p>
+              </div>
+              <div class="w-full rounded-md border p-2 text-center">
+                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
+                  {{ t('selection.destination') }}
+                </p>
+                <p class="mt-1 truncate text-xs font-semibold">{{ destinationStop()?.name || '-' }}</p>
+              </div>
+              <div class="w-full rounded-md border p-2 text-center">
+                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
+                  {{ t('preference.label') }}
+                </p>
+                <p class="mt-1 truncate text-xs font-semibold">{{ t('preference.options.' + preference()) }}</p>
               </div>
               <button
                 type="button"
                 hlmBtn
-                size="sm"
-                variant="outline"
-                class="h-8 px-2"
-                [disabled]="!originStop() && !destinationStop()"
-                (click)="swapStops()"
+                size="icon-sm"
+                class="mt-auto"
+                [disabled]="!canSubmit() || isLoading()"
+                (click)="planJourney()"
               >
-                <ng-icon name="lucideArrowLeftRight" class="size-3.5" />
-                {{ t('selection.swapShort') }}
-              </button>
-            </div>
-          </div>
-
-          <div class="flex min-h-0 flex-1 flex-col gap-4 p-4">
-            <div class="space-y-2">
-              <div
-                class="hover:border-primary/40 flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition"
-                [class.border-primary]="activeSelection() === 'origin'"
-                [class.bg-primary/5]="activeSelection() === 'origin'"
-                (click)="activeSelection.set('origin')"
-              >
-                <span class="text-muted-foreground w-10 shrink-0 text-[11px] font-bold tracking-[0.08em] uppercase">
-                  {{ t('selection.origin') }}
-                </span>
-                <input
-                  class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
-                  [ngModel]="originPlaceQuery()"
-                  (focus)="activeSelection.set('origin')"
-                  (ngModelChange)="onPlaceQueryChange('origin', $event)"
-                  (keydown.enter)="searchPlaces('origin'); $event.preventDefault()"
-                  [placeholder]="originStop() ? '' : t('selection.originEmpty')"
-                />
-                <button
-                  type="button"
-                  class="text-muted-foreground hover:text-foreground"
-                  (click)="searchPlaces('origin'); $event.stopPropagation()"
-                >
-                  <ng-icon name="lucideSearch" class="size-4" />
-                </button>
-                @if (originStop()) {
-                  <ng-icon
-                    name="lucideX"
-                    class="text-muted-foreground size-3.5"
-                    (click)="clearSelection('origin'); $event.stopPropagation()"
-                  />
-                }
-              </div>
-              <button
-                type="button"
-                class="text-muted-foreground hover:text-foreground ml-auto flex items-center gap-1.5 text-xs font-medium"
-                [disabled]="resolvingCoordinates() === 'origin'"
-                (click)="useCurrentLocation('origin')"
-              >
-                @if (resolvingCoordinates() === 'origin') {
-                  <hlm-spinner class="size-3.5" />
-                } @else {
-                  <ng-icon name="lucideLocateFixed" class="size-3.5" />
-                }
-                {{ t('selection.currentLocation') }}
-              </button>
-
-              <div
-                class="hover:border-primary/40 flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition"
-                [class.border-primary]="activeSelection() === 'destination'"
-                [class.bg-primary/5]="activeSelection() === 'destination'"
-                (click)="activeSelection.set('destination')"
-              >
-                <span class="text-muted-foreground w-10 shrink-0 text-[11px] font-bold tracking-[0.08em] uppercase">
-                  {{ t('selection.destination') }}
-                </span>
-                <input
-                  class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
-                  [ngModel]="destinationPlaceQuery()"
-                  (focus)="activeSelection.set('destination')"
-                  (ngModelChange)="onPlaceQueryChange('destination', $event)"
-                  (keydown.enter)="searchPlaces('destination'); $event.preventDefault()"
-                  [placeholder]="destinationStop() ? '' : t('selection.destinationEmpty')"
-                />
-                <button
-                  type="button"
-                  class="text-muted-foreground hover:text-foreground"
-                  (click)="searchPlaces('destination'); $event.stopPropagation()"
-                >
-                  <ng-icon name="lucideSearch" class="size-4" />
-                </button>
-                @if (destinationStop()) {
-                  <ng-icon
-                    name="lucideX"
-                    class="text-muted-foreground size-3.5"
-                    (click)="clearSelection('destination'); $event.stopPropagation()"
-                  />
-                }
-              </div>
-              <button
-                type="button"
-                class="text-muted-foreground hover:text-foreground ml-auto flex items-center gap-1.5 text-xs font-medium"
-                [disabled]="resolvingCoordinates() === 'destination'"
-                (click)="useCurrentLocation('destination')"
-              >
-                @if (resolvingCoordinates() === 'destination') {
-                  <hlm-spinner class="size-3.5" />
-                } @else {
-                  <ng-icon name="lucideLocateFixed" class="size-3.5" />
-                }
-                {{ t('selection.currentLocation') }}
-              </button>
-            </div>
-
-            @if (journeys().length) {
-              <div class="min-h-0 flex-1 overflow-auto rounded-md border">
-                <div class="bg-background sticky top-0 z-10 flex items-center justify-between border-b px-3 py-2">
-                  <span class="text-xs font-semibold">{{ t('results.optionsTitle') }}</span>
-                  <span class="text-muted-foreground text-xs">{{ journeys().length }}</span>
-                </div>
-
-                <div class="divide-y">
-                  @for (journey of journeys(); track $index) {
-                    <button
-                      type="button"
-                      class="hover:bg-muted/60 flex w-full flex-col gap-2 px-3 py-3 text-left transition"
-                      [class.bg-primary/10]="selectedJourneyIndex() === $index"
-                      (click)="selectJourney($index)"
-                    >
-                      <div class="flex items-center justify-between gap-3">
-                        <span class="text-sm font-semibold">{{ t('results.option', { number: $index + 1 }) }}</span>
-                        <span class="rounded-full border px-2 py-0.5 text-[11px] font-semibold">
-                          NPR {{ journeyFare(journey).toFixed(2) }}
-                        </span>
-                      </div>
-                      <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-                        <span>{{ journeyDuration(journey) }} {{ t('results.minutes') }}</span>
-                        <span>·</span>
-                        <span>{{ transferCount(journey) }} {{ t('results.transfers') }}</span>
-                        <span>·</span>
-                        <span>{{ journey.legs.length }} {{ t('results.legs') }}</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 overflow-hidden text-xs">
-                        @for (leg of journey.legs.slice(0, 3); track $index) {
-                          <span class="bg-muted truncate rounded px-1.5 py-0.5">{{ legTitle(leg) }}</span>
-                        }
-                      </div>
-                    </button>
-                  }
-                </div>
-              </div>
-            } @else {
-              <div class="min-h-0 flex-1 overflow-auto rounded-md border">
-                <div class="bg-background sticky top-0 z-10 flex items-center justify-between border-b px-3 py-2">
-                  <span class="text-xs font-semibold">{{
-                    t('places.title', { target: t('selection.' + activeSelection()) })
-                  }}</span>
-                  @if (isPlaceSearchLoading()) {
-                    <hlm-spinner class="size-4" />
-                  } @else {
-                    <span class="text-muted-foreground text-xs">{{
-                      t('places.count', { count: placeResults().length })
-                    }}</span>
-                  }
-                </div>
-
-                <div class="divide-y">
-                  @for (place of placeResults(); track place.place_id) {
-                    <button
-                      type="button"
-                      class="hover:bg-muted/60 flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition"
-                      [disabled]="resolvingPlaceId() === place.place_id"
-                      (click)="selectPlace(place)"
-                    >
-                      <ng-icon name="lucideMapPin" class="text-muted-foreground size-4 shrink-0" />
-                      <span class="min-w-0 flex-1">
-                        <span class="block truncate font-medium">{{ placeTitle(place) }}</span>
-                        <span class="text-muted-foreground block truncate text-xs">{{ placeSubtitle(place) }}</span>
-                      </span>
-                      @if (resolvingPlaceId() === place.place_id) {
-                        <hlm-spinner class="size-4" />
-                      }
-                    </button>
-                  } @empty {
-                    <div class="text-muted-foreground px-3 py-8 text-center text-sm">
-                      {{ activePlaceQuery().trim().length < 3 ? t('places.hint') : t('places.empty') }}
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t pt-4">
-              <select hlmInput class="h-9 text-sm" [ngModel]="preference()" (ngModelChange)="preference.set($event)">
-                @for (pref of PREFERENCES; track pref) {
-                  <option [value]="pref">{{ t('preference.options.' + pref) }}</option>
-                }
-              </select>
-              <button type="button" hlmBtn class="h-9 px-4" [disabled]="!canSubmit() || isLoading()" (click)="planJourney()">
                 @if (isLoading()) {
-                  <hlm-spinner class="mr-2 size-4" />
+                  <hlm-spinner class="size-4" />
                 } @else {
-                  <ng-icon name="lucideRoute" class="mr-2 size-4" />
+                  <ng-icon name="lucideRoute" />
                 }
-                {{ t('actions.find') }}
               </button>
             </div>
-          </div>
+          } @else {
+            <div class="border-b p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{{ t('eyebrow') }}</p>
+                  <h1 class="text-xl font-semibold tracking-tight">{{ t('title') }}</h1>
+                </div>
+                <button
+                  type="button"
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  class="h-8 px-2"
+                  [disabled]="!originStop() && !destinationStop()"
+                  (click)="swapStops()"
+                >
+                  <ng-icon name="lucideArrowLeftRight" class="size-3.5" />
+                  {{ t('selection.swapShort') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="flex min-h-0 flex-1 flex-col gap-4 p-4">
+              <div class="space-y-2">
+                <div
+                  class="hover:border-primary/40 flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition"
+                  [class.border-primary]="activeSelection() === 'origin'"
+                  [class.bg-primary/5]="activeSelection() === 'origin'"
+                  (click)="activeSelection.set('origin')"
+                >
+                  <span class="text-muted-foreground w-10 shrink-0 text-[11px] font-bold tracking-[0.08em] uppercase">
+                    {{ t('selection.origin') }}
+                  </span>
+                  <input
+                    class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
+                    [ngModel]="originPlaceQuery()"
+                    (focus)="activeSelection.set('origin')"
+                    (ngModelChange)="onPlaceQueryChange('origin', $event)"
+                    (keydown.enter)="searchPlaces('origin'); $event.preventDefault()"
+                    [placeholder]="originStop() ? '' : t('selection.originEmpty')"
+                  />
+                  <button
+                    type="button"
+                    class="text-muted-foreground hover:text-foreground"
+                    (click)="searchPlaces('origin'); $event.stopPropagation()"
+                  >
+                    <ng-icon name="lucideSearch" class="size-4" />
+                  </button>
+                  @if (originStop()) {
+                    <ng-icon
+                      name="lucideX"
+                      class="text-muted-foreground size-3.5"
+                      (click)="clearSelection('origin'); $event.stopPropagation()"
+                    />
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="text-muted-foreground hover:text-foreground ml-auto flex items-center gap-1.5 text-xs font-medium"
+                  [disabled]="resolvingCoordinates() === 'origin'"
+                  (click)="useCurrentLocation('origin')"
+                >
+                  @if (resolvingCoordinates() === 'origin') {
+                    <hlm-spinner class="size-3.5" />
+                  } @else {
+                    <ng-icon name="lucideLocateFixed" class="size-3.5" />
+                  }
+                  {{ t('selection.currentLocation') }}
+                </button>
+
+                <div
+                  class="hover:border-primary/40 flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition"
+                  [class.border-primary]="activeSelection() === 'destination'"
+                  [class.bg-primary/5]="activeSelection() === 'destination'"
+                  (click)="activeSelection.set('destination')"
+                >
+                  <span class="text-muted-foreground w-10 shrink-0 text-[11px] font-bold tracking-[0.08em] uppercase">
+                    {{ t('selection.destination') }}
+                  </span>
+                  <input
+                    class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
+                    [ngModel]="destinationPlaceQuery()"
+                    (focus)="activeSelection.set('destination')"
+                    (ngModelChange)="onPlaceQueryChange('destination', $event)"
+                    (keydown.enter)="searchPlaces('destination'); $event.preventDefault()"
+                    [placeholder]="destinationStop() ? '' : t('selection.destinationEmpty')"
+                  />
+                  <button
+                    type="button"
+                    class="text-muted-foreground hover:text-foreground"
+                    (click)="searchPlaces('destination'); $event.stopPropagation()"
+                  >
+                    <ng-icon name="lucideSearch" class="size-4" />
+                  </button>
+                  @if (destinationStop()) {
+                    <ng-icon
+                      name="lucideX"
+                      class="text-muted-foreground size-3.5"
+                      (click)="clearSelection('destination'); $event.stopPropagation()"
+                    />
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="text-muted-foreground hover:text-foreground ml-auto flex items-center gap-1.5 text-xs font-medium"
+                  [disabled]="resolvingCoordinates() === 'destination'"
+                  (click)="useCurrentLocation('destination')"
+                >
+                  @if (resolvingCoordinates() === 'destination') {
+                    <hlm-spinner class="size-3.5" />
+                  } @else {
+                    <ng-icon name="lucideLocateFixed" class="size-3.5" />
+                  }
+                  {{ t('selection.currentLocation') }}
+                </button>
+              </div>
+
+              @if (journeys().length) {
+                <div
+                  class="text-muted-foreground flex min-h-0 flex-1 items-center justify-center rounded-md border px-4 py-8 text-center text-sm"
+                >
+                  {{ t('results.mapPanelHint') }}
+                </div>
+              } @else {
+                <div class="min-h-0 flex-1 overflow-auto rounded-md border">
+                  <div class="bg-background sticky top-0 z-10 flex items-center justify-between border-b px-3 py-2">
+                    <span class="text-xs font-semibold">{{
+                      t('places.title', { target: t('selection.' + activeSelection()) })
+                    }}</span>
+                    @if (isPlaceSearchLoading()) {
+                      <hlm-spinner class="size-4" />
+                    } @else {
+                      <span class="text-muted-foreground text-xs">{{
+                        t('places.count', { count: placeResults().length })
+                      }}</span>
+                    }
+                  </div>
+
+                  <div class="divide-y">
+                    @for (place of placeResults(); track place.place_id) {
+                      <button
+                        type="button"
+                        class="hover:bg-muted/60 flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition"
+                        [disabled]="resolvingPlaceId() === place.place_id"
+                        (click)="selectPlace(place)"
+                      >
+                        <ng-icon name="lucideMapPin" class="text-muted-foreground size-4 shrink-0" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate font-medium">{{ placeTitle(place) }}</span>
+                          <span class="text-muted-foreground block truncate text-xs">{{ placeSubtitle(place) }}</span>
+                        </span>
+                        @if (resolvingPlaceId() === place.place_id) {
+                          <hlm-spinner class="size-4" />
+                        }
+                      </button>
+                    } @empty {
+                      <div class="text-muted-foreground px-3 py-8 text-center text-sm">
+                        {{ activePlaceQuery().trim().length < 3 ? t('places.hint') : t('places.empty') }}
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t pt-4">
+                <select hlmInput class="h-9 text-sm" [ngModel]="preference()" (ngModelChange)="preference.set($event)">
+                  @for (pref of PREFERENCES; track pref) {
+                    <option [value]="pref">{{ t('preference.options.' + pref) }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  hlmBtn
+                  class="h-9 px-4"
+                  [disabled]="!canSubmit() || isLoading()"
+                  (click)="planJourney()"
+                >
+                  @if (isLoading()) {
+                    <hlm-spinner class="mr-2 size-4" />
+                  } @else {
+                    <ng-icon name="lucideRoute" class="mr-2 size-4" />
+                  }
+                  {{ t('actions.find') }}
+                </button>
+              </div>
+            </div>
+          }
         </aside>
 
         <div class="flex min-w-0 flex-col gap-4">
@@ -295,6 +324,8 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
             </div>
             <yugo-stop-selection-map
               [stops]="mapStops()"
+              [journey]="selectedJourney()"
+              [routePaths]="routePaths()"
               [activeSelection]="activeSelection()"
               [originStopId]="originStop()?.stopId ?? null"
               [destinationStopId]="destinationStop()?.stopId ?? null"
@@ -302,77 +333,135 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
               (mapPointSelected)="selectMapPoint($event.role, $event.lat, $event.lon)"
             />
 
-            @if (selectedJourney(); as journey) {
+            @if (journeys().length) {
               <aside
                 class="bg-background/98 absolute top-4 right-4 z-[520] flex max-h-[calc(100%-2rem)] w-[min(460px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
               >
-                <div class="border-b p-4">
-                  <button
-                    type="button"
-                    class="text-muted-foreground hover:text-foreground mb-3 flex items-center gap-2 text-sm font-semibold"
-                    (click)="hideJourneyDetail()"
-                  >
-                    <ng-icon name="lucideArrowRight" class="size-4 rotate-180" />
-                    {{ t('results.backToResults') }}
-                  </button>
+                @if (showJourneyDetail() && selectedJourney(); as journey) {
+                  <div class="border-b p-4">
+                    <button
+                      type="button"
+                      class="text-muted-foreground hover:text-foreground mb-3 flex items-center gap-2 text-sm font-semibold"
+                      (click)="hideJourneyDetail()"
+                    >
+                      <ng-icon name="lucideArrowRight" class="size-4 rotate-180" />
+                      {{ t('results.backToResults') }}
+                    </button>
 
-                  <div class="flex items-start justify-between gap-4">
-                    <div>
-                      <div class="flex items-end gap-1">
-                        <span class="text-3xl font-semibold tracking-tight">{{ journeyDuration(journey) }}</span>
-                        <span class="text-muted-foreground pb-1 text-sm font-medium">{{ t('results.minutes') }}</span>
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <p class="text-muted-foreground text-xs font-semibold">
+                          {{ t('results.option', { number: journey.rank ?? selectedJourneyIndex()! + 1 }) }}
+                        </p>
+                        <div class="mt-1 flex items-end gap-1">
+                          <span class="text-3xl font-semibold tracking-tight">{{ journeyDuration(journey) }}</span>
+                          <span class="text-muted-foreground pb-1 text-sm font-medium">{{ t('results.minutes') }}</span>
+                        </div>
+                        <p class="text-muted-foreground mt-1 text-sm">
+                          {{ transferCount(journey) }} {{ t('results.transfers') }} · {{ rideCount(journey) }}
+                          {{ t('results.rides') }}
+                        </p>
                       </div>
-                      <p class="text-muted-foreground mt-1 text-sm">
-                        {{ transferCount(journey) }} {{ t('results.transfers') }} · {{ journey.legs.length }}
-                        {{ t('results.legs') }}
-                      </p>
-                    </div>
-                    <div class="text-right">
-                      <p class="text-2xl font-semibold">NPR {{ journeyFare(journey).toFixed(2) }}</p>
-                      <p class="text-muted-foreground text-[11px] font-bold tracking-[0.08em] uppercase">
-                        {{ t('results.totalFare') }}
-                      </p>
+                      <div class="text-right">
+                        <p class="text-2xl font-semibold">NPR {{ journeyFare(journey).toFixed(0) }}</p>
+                        <p class="text-muted-foreground text-[11px] font-bold tracking-[0.08em] uppercase">
+                          {{ t('results.totalFare') }}
+                        </p>
+                        <span hlmBadge variant="outline" class="mt-2">{{ journey.confidence || 'DEFAULT' }}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="min-h-0 overflow-auto p-4">
-                  <div class="relative flex flex-col gap-4">
-                    <div class="bg-border absolute top-4 bottom-4 left-[15px] w-px"></div>
-                    @for (leg of journey.legs; track $index) {
-                      <div class="relative grid grid-cols-[32px_minmax(0,1fr)_auto] gap-3">
-                        <div class="bg-background z-10 flex size-8 items-center justify-center rounded-full border">
-                          <ng-icon [name]="legIcon(leg)" class="text-primary size-4" />
-                        </div>
-                        <div class="min-w-0 pb-1">
-                          <div class="flex flex-wrap items-center gap-2">
-                            <span hlmBadge variant="outline">{{ legType(leg) }}</span>
-                            <span class="font-semibold">{{ legTitle(leg) }}</span>
+                  <div class="min-h-0 overflow-auto p-4">
+                    <div class="relative flex flex-col gap-4">
+                      <div class="bg-border absolute top-4 bottom-4 left-[15px] w-px"></div>
+                      @for (leg of journey.legs; track $index) {
+                        <div class="relative grid grid-cols-[32px_minmax(0,1fr)_auto] gap-3">
+                          <div class="bg-background z-10 flex size-8 items-center justify-center rounded-full border">
+                            <ng-icon [name]="legIcon(leg)" class="text-primary size-4" />
                           </div>
-                          <p class="mt-1 text-sm">
-                            <span class="text-muted-foreground">{{ legFrom(leg) }}</span>
-                            <ng-icon name="lucideArrowRight" class="text-muted-foreground mx-1 inline-block size-3.5" />
-                            <span class="text-muted-foreground">{{ legTo(leg) }}</span>
-                          </p>
-                          <div class="bg-muted/30 text-muted-foreground mt-2 rounded border px-3 py-2 text-xs">
-                            {{ legDuration(leg) }} {{ t('results.minutes') }} · NPR {{ legFare(leg).toFixed(2) }}
-                            @if (leg.etaSource) {
-                              · {{ leg.etaSource }}
+                          <div class="min-w-0 pb-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span hlmBadge variant="outline">{{ legType(leg) }}</span>
+                              <span class="font-semibold">{{ legTitle(leg) }}</span>
+                            </div>
+                            @if (legType(leg) === 'TRANSFER') {
+                              <p class="text-muted-foreground mt-1 text-sm">
+                                {{ t('results.wait') }} {{ waitMinutes(leg) }} {{ t('results.minutes') }}
+                              </p>
+                            } @else {
+                              <p class="mt-1 text-sm">
+                                <span class="text-muted-foreground">{{ legFrom(leg) }}</span>
+                                <ng-icon name="lucideArrowRight" class="text-muted-foreground mx-1 inline-block size-3.5" />
+                                <span class="text-muted-foreground">{{ legTo(leg) }}</span>
+                              </p>
+                              <div class="bg-muted/30 text-muted-foreground mt-2 rounded border px-3 py-2 text-xs">
+                                {{ legDuration(leg) }} {{ t('results.minutes') }} · NPR {{ legFare(leg).toFixed(0) }}
+                                @if (leg.etaTier || leg.etaSource) {
+                                  · {{ leg.etaTier || leg.etaSource }}
+                                }
+                              </div>
                             }
                           </div>
+                          <span class="pt-1 text-sm font-medium">{{ legDuration(leg) }}m</span>
                         </div>
-                        <span class="pt-1 text-sm font-medium">{{ legDuration(leg) }}m</span>
-                      </div>
-                    }
+                      }
+                    </div>
                   </div>
-                </div>
 
-                <div class="border-t p-4">
-                  <button type="button" hlmBtn class="w-full">
-                    <ng-icon name="lucideShare2" />
-                    {{ t('results.share') }}
-                  </button>
-                </div>
+                  <div class="border-t p-4">
+                    <button type="button" hlmBtn class="w-full">
+                      <ng-icon name="lucideShare2" />
+                      {{ t('results.share') }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="border-b p-4">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <p class="text-xl font-semibold">{{ t('results.optionsTitle') }}</p>
+                        <p class="text-muted-foreground mt-1 text-sm">
+                          {{ t('results.count', { count: journeys().length }) }}
+                        </p>
+                      </div>
+                      <span class="text-muted-foreground text-xl font-semibold">{{ journeys().length }}</span>
+                    </div>
+                  </div>
+
+                  <div class="min-h-0 overflow-auto">
+                    <div class="divide-y">
+                      @for (journey of journeys(); track $index) {
+                        <button
+                          type="button"
+                          class="hover:bg-muted/60 flex w-full flex-col gap-3 px-5 py-4 text-left transition"
+                          [class.bg-primary/10]="selectedJourneyIndex() === $index"
+                          (click)="selectJourney($index)"
+                        >
+                          <div class="flex items-center justify-between gap-3">
+                            <span class="text-lg font-semibold">{{
+                              t('results.option', { number: journey.rank ?? $index + 1 })
+                            }}</span>
+                            <span class="rounded-full border px-3 py-1 text-sm font-semibold">
+                              NPR {{ journeyFare(journey).toFixed(0) }}
+                            </span>
+                          </div>
+                          <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+                            <span>{{ journeyDuration(journey) }} {{ t('results.minutes') }}</span>
+                            <span>·</span>
+                            <span>{{ transferCount(journey) }} {{ t('results.transfers') }}</span>
+                            <span>·</span>
+                            <span>{{ rideCount(journey) }} {{ t('results.rides') }}</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 overflow-hidden text-xs">
+                            @for (leg of rideLegs(journey).slice(0, 4); track $index) {
+                              <span class="bg-muted truncate rounded px-2 py-1 font-medium">{{ legTitle(leg) }}</span>
+                            }
+                          </div>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
               </aside>
             }
           </section>
@@ -385,6 +474,7 @@ export default class JourneyPlannerPage {
   private readonly _journeyPlannerService = inject(JourneyPlannerService);
   private readonly _placeSearchService = inject(PlaceSearchService);
   private readonly _stopsService = inject(StopsService);
+  private readonly _routesService = inject(RoutesService);
   private readonly _destroyRef = inject(DestroyRef);
 
   protected readonly PREFERENCES = PREFERENCES;
@@ -403,6 +493,9 @@ export default class JourneyPlannerPage {
   protected readonly searched = signal(false);
   protected readonly journeys = signal<Journey[]>([]);
   protected readonly selectedJourneyIndex = signal<number | null>(null);
+  protected readonly showJourneyDetail = signal(false);
+  protected readonly routePaths = signal<Record<string, string | null>>({});
+  protected readonly sidebarCollapsed = signal(false);
 
   protected readonly mapStops = computed(() => {
     const stopsById = new Map<string, Stop>();
@@ -424,6 +517,7 @@ export default class JourneyPlannerPage {
   );
 
   protected selectStop(stop: Stop, role = this.activeSelection()): void {
+    this.sidebarCollapsed.set(false);
     if (role === 'origin') {
       if (stop.stopId === this.destinationStop()?.stopId) {
         toast.error('Origin and destination must differ.');
@@ -459,6 +553,7 @@ export default class JourneyPlannerPage {
   }
 
   protected onPlaceQueryChange(role: SelectionRole, value: string): void {
+    this.sidebarCollapsed.set(false);
     this.activeSelection.set(role);
     if (role === 'origin') {
       this.originPlaceQuery.set(value);
@@ -508,10 +603,11 @@ export default class JourneyPlannerPage {
 
   protected selectJourney(index: number): void {
     this.selectedJourneyIndex.set(index);
+    this.showJourneyDetail.set(true);
   }
 
   protected hideJourneyDetail(): void {
-    this.selectedJourneyIndex.set(null);
+    this.showJourneyDetail.set(false);
   }
 
   protected selectPlace(place: PlaceSearchResult): void {
@@ -595,7 +691,10 @@ export default class JourneyPlannerPage {
       .subscribe({
         next: (response) => {
           this.journeys.set(response.journeys ?? []);
-          this.selectedJourneyIndex.set(response.journeys?.length ? 0 : null);
+          this.selectedJourneyIndex.set(null);
+          this.showJourneyDetail.set(false);
+          this.sidebarCollapsed.set(!!response.journeys?.length);
+          this.loadRoutePaths(response.journeys ?? []);
           this.isLoading.set(false);
         },
         error: (error: unknown) => {
@@ -609,6 +708,9 @@ export default class JourneyPlannerPage {
           }
           this.journeys.set([]);
           this.selectedJourneyIndex.set(null);
+          this.showJourneyDetail.set(false);
+          this.sidebarCollapsed.set(false);
+          this.routePaths.set({});
           this.isLoading.set(false);
         },
       });
@@ -619,18 +721,33 @@ export default class JourneyPlannerPage {
       journey.totalDurationMinutes ??
       journey.totalTravelTimeMinutes ??
       journey.totalEtaMinutes ??
+      this.secondsToMinutes(journey.totalTimeSeconds) ??
       this.sumLegDurations(journey.legs)
     );
   }
 
   protected journeyFare(journey: Journey): number {
-    return journey.totalFare ?? journey.fare ?? journey.legs.reduce((total, leg) => total + this.legFare(leg), 0);
+    return (
+      journey.totalFareNpr ??
+      journey.totalFare ??
+      journey.fare ??
+      journey.legs.reduce((total, leg) => total + this.legFare(leg), 0)
+    );
   }
 
   protected transferCount(journey: Journey): number {
+    if (journey.numTransfers != null) return journey.numTransfers;
     if (journey.transfers != null) return journey.transfers;
     if (journey.transferCount != null) return journey.transferCount;
-    return Math.max(journey.legs.filter((leg) => this.legType(leg) === 'RIDE').length - 1, 0);
+    return journey.legs.filter((leg) => this.legType(leg) === 'TRANSFER').length;
+  }
+
+  protected rideCount(journey: Journey): number {
+    return this.rideLegs(journey).length;
+  }
+
+  protected rideLegs(journey: Journey): JourneyLeg[] {
+    return journey.legs.filter((leg) => this.legType(leg) === 'RIDE');
   }
 
   protected legType(leg: JourneyLeg): JourneyLegType {
@@ -650,29 +767,82 @@ export default class JourneyPlannerPage {
   }
 
   protected legFrom(leg: JourneyLeg): string {
-    return leg.boardStop ?? leg.fromStopName ?? leg.fromStop ?? 'Start';
+    return leg.boardStopName ?? leg.boardStop ?? leg.fromStopName ?? leg.fromStop ?? 'Start';
   }
 
   protected legTo(leg: JourneyLeg): string {
-    return leg.alightStop ?? leg.toStopName ?? leg.toStop ?? 'End';
+    return leg.alightStopName ?? leg.alightStop ?? leg.toStopName ?? leg.toStop ?? 'End';
   }
 
   protected legDuration(leg: JourneyLeg): number {
-    return leg.durationMinutes ?? leg.etaMinutes ?? 0;
+    if (this.legType(leg) === 'TRANSFER') return this.waitMinutes(leg);
+    return (
+      leg.durationMinutes ??
+      leg.etaMinutes ??
+      this.secondsToMinutes(leg.etaSeconds) ??
+      this.secondsToMinutes(leg.walkSeconds) ??
+      0
+    );
   }
 
   protected legFare(leg: JourneyLeg): number {
-    return leg.fare ?? 0;
+    return leg.fareNpr ?? leg.fare ?? 0;
+  }
+
+  protected waitMinutes(leg: JourneyLeg): number {
+    return this.secondsToMinutes((leg.waitSeconds ?? 0) + (leg.walkSeconds ?? 0)) ?? 0;
+  }
+
+  protected routeSummary(journey: Journey): string {
+    const origin = this.originStop()?.name ?? this.legFrom(journey.legs[0]);
+    const destination = this.destinationStop()?.name ?? this.legTo(journey.legs[journey.legs.length - 1]);
+    return `${origin} → ${destination}`;
   }
 
   private sumLegDurations(legs: JourneyLeg[]): number {
     return legs.reduce((total, leg) => total + this.legDuration(leg), 0);
   }
 
+  private secondsToMinutes(value?: number | null): number | null {
+    if (value == null) return null;
+    return Math.max(0, Math.ceil(value / 60));
+  }
+
   private clearJourneyResults(): void {
     this.journeys.set([]);
     this.selectedJourneyIndex.set(null);
+    this.showJourneyDetail.set(false);
+    this.sidebarCollapsed.set(false);
+    this.routePaths.set({});
     this.searched.set(false);
+  }
+
+  private loadRoutePaths(journeys: Journey[]): void {
+    const routeIds = [
+      ...new Set(
+        journeys.flatMap((journey) =>
+          journey.legs.map((leg) => leg.routeId).filter((routeId): routeId is string => !!routeId)
+        )
+      ),
+    ];
+
+    if (!routeIds.length) {
+      this.routePaths.set({});
+      return;
+    }
+
+    forkJoin(
+      routeIds.map((routeId) =>
+        this._routesService.getRoute(routeId).pipe(
+          map((route) => [routeId, route.path ?? null] as const),
+          catchError(() => of([routeId, null] as const))
+        )
+      )
+    )
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((entries) => {
+        this.routePaths.set(Object.fromEntries(entries));
+      });
   }
 
   private resolveNearestStop(

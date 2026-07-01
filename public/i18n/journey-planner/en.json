@@ -14,7 +14,8 @@
       "noLandmark": "No landmark",
       "swap": "Swap origin and destination",
       "swapShort": "Swap",
-      "currentLocation": "Current location"
+      "currentLocation": "Current location",
+      "expand": "Expand planner"
     },
     "filters": {
       "name": "Stop name",
@@ -64,10 +65,13 @@
       "detailTitle": "Option {{number}} details",
       "backToResults": "Back to results",
       "count": "{{count}} ranked options found.",
+      "mapPanelHint": "Route options are shown on the map panel.",
       "option": "Option {{number}}",
       "minutes": "min",
       "transfers": "transfers",
+      "rides": "rides",
       "legs": "legs",
+      "wait": "Wait",
       "totalFare": "Total fare",
       "share": "Share journey",
       "empty": "No journeys found between the selected stops."
