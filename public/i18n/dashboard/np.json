@@ -12,5 +12,139 @@
       "analytics": "Analytics",
       "reports": "Reports"
     }
+  },
+  "analytics": {
+    "title": "Dashboard",
+    "eyebrows": {
+      "admin": "Platform analytics",
+      "org": "Organization analytics",
+      "operator": "Operations workspace",
+      "passenger": "My Yugo"
+    },
+    "descriptions": {
+      "admin": "Platform-wide trips, revenue, passengers, route performance, and fleet status.",
+      "org": "Organization-scoped trips, revenue, route performance, and fleet availability.",
+      "operator": "Shift-level operational summary for the signed-in operator.",
+      "passenger": "Your personal Yugo trips, wallet, and active journey summary."
+    },
+    "actions": {
+      "refresh": "Refresh"
+    },
+    "errors": {
+      "dashboardTitle": "Dashboard data is unavailable",
+      "dashboardBody": "The analytics endpoint did not return a usable response. Other available sections will still render."
+    },
+    "metrics": {
+      "platformTrips": {
+        "title": "Total trips",
+        "description": "Platform passenger trips",
+        "tooltip": "Total trips returned by the analytics dashboard endpoint."
+      },
+      "platformRevenue": {
+        "title": "Revenue",
+        "description": "Platform fare revenue",
+        "tooltip": "Revenue returned by the analytics dashboard endpoint."
+      },
+      "passengers": {
+        "title": "Passengers",
+        "description": "Registered passenger base",
+        "tooltip": "Passenger or user count from the analytics dashboard endpoint."
+      },
+      "activeFleet": {
+        "title": "Active fleet",
+        "description": "Vehicles currently active",
+        "tooltip": "Active vehicle count from analytics."
+      },
+      "orgTrips": {
+        "title": "Organization trips",
+        "description": "Trips in your organization",
+        "tooltip": "Organization-scoped trip count."
+      },
+      "orgRevenue": {
+        "title": "Organization revenue",
+        "description": "Fare revenue in scope",
+        "tooltip": "Organization-scoped fare revenue."
+      },
+      "fleetActive": {
+        "title": "Active vehicles",
+        "description": "Vehicles running now",
+        "tooltip": "Vehicles currently active for this organization."
+      },
+      "routesServed": {
+        "title": "Routes served",
+        "description": "Routes in operation",
+        "tooltip": "Routes reported by analytics."
+      },
+      "orgVehicles": {
+        "title": "Vehicles",
+        "description": "Vehicles in your fleet",
+        "tooltip": "Total organization vehicles from analytics."
+      },
+      "shiftTrips": {
+        "title": "Shift trips",
+        "description": "Trips handled in this shift",
+        "tooltip": "Operator shift trip count."
+      },
+      "handledTrips": {
+        "title": "Trips handled",
+        "description": "Lifetime handled trips",
+        "tooltip": "Total trips handled by this operator."
+      },
+      "completedTrips": {
+        "title": "Completed trips",
+        "description": "Trips completed",
+        "tooltip": "Completed trips returned by analytics."
+      },
+      "activeTrips": {
+        "title": "Active trips",
+        "description": "Trips currently in progress",
+        "tooltip": "Active or started trips returned by analytics."
+      },
+      "shiftRevenue": {
+        "title": "Shift revenue",
+        "description": "Fare revenue for this shift",
+        "tooltip": "Operator shift revenue."
+      },
+      "personalTrips": {
+        "title": "My trips",
+        "description": "Trips taken by you",
+        "tooltip": "Your trip count from analytics."
+      },
+      "walletBalance": {
+        "title": "Wallet balance",
+        "description": "Available wallet balance",
+        "tooltip": "Wallet balance returned by analytics."
+      }
+    },
+    "trends": {
+      "title": "Trend analysis",
+      "description": "Trips, revenue, and topups over the last 14 days.",
+      "granularity": "Daily"
+    },
+    "recent": {
+      "title": "Recent activity",
+      "description": "Recent trips, active trip, and wallet transactions from the dashboard endpoint.",
+      "columns": {
+        "activity": "Activity",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date"
+      }
+    },
+    "fleet": {
+      "title": "Fleet status",
+      "description": "Active trip status and last known GPS position.",
+      "empty": "No fleet analytics available."
+    },
+    "routes": {
+      "title": "Route performance",
+      "description": "Routes ranked by trips and revenue.",
+      "empty": "No route analytics available.",
+      "columns": {
+        "route": "Route",
+        "trips": "Trips",
+        "revenue": "Revenue"
+      }
+    }
   }
 }

@@ -71,26 +71,26 @@ export default class Settings {
       id: 'account',
       icon: 'lucideUserCircle',
       title: 'Account',
-      description: 'Manage your public profile and private information',
+      description: 'Manage your Yugo identity, contact number, language, and organization context',
     },
     {
       id: 'security',
       icon: 'lucideLock',
       title: 'Security',
-      description: 'Manage your password and 2-step verification preferences',
+      description: 'Manage login protection, refresh sessions, and fare-token safety preferences',
     },
 
     {
       id: 'notifications',
       icon: 'lucideBell',
       title: 'Notifications',
-      description: "Manage when you'll be notified on which channels",
+      description: 'Choose alerts for trips, wallet activity, route operations, and service health',
     },
     {
       id: 'team',
       icon: 'lucideUsers',
       title: 'Team',
-      description: 'Manage your existing team and change roles/permissions',
+      description: 'Manage dashboard access for admins, organization managers, and operators',
     },
   ];
 

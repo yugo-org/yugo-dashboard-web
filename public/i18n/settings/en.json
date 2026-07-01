@@ -1,151 +1,151 @@
 {
-    "title": "Settings",
-    "description": "Manage your account and application settings",
-    "panels": {
-        "account": {
-            "title": "Account",
-            "description": "Manage your public profile and private information"
-        },
-        "security": {
-            "title": "Security",
-            "description": "Manage your password and 2-step verification preferences"
-        },
-        "planBilling": {
-            "title": "Plan & Billing",
-            "description": "Manage your subscription plan, payment method and billing information"
-        },
-        "notifications": {
-            "title": "Notifications",
-            "description": "Manage when you'll be notified on which channels"
-        },
-        "team": {
-            "title": "Team",
-            "description": "Manage your existing team and change roles/permissions"
-        }
-    },
+  "title": "Settings",
+  "description": "Configure your Yugo account, security, alerts, and dashboard access.",
+  "panels": {
     "account": {
-        "name": "Name",
-        "username": "Username",
-        "title": "Title",
-        "company": "Company",
-        "about": "About",
-        "aboutDescription": "Brief description for your profile. Basic HTML and Emoji are allowed.",
-        "personalInfo": {
-            "title": "Personal Information",
-            "description": "Communication details in case we want to connect with you. These will be kept private."
-        },
-        "email": "Email",
-        "phone": "Phone",
-        "country": "Country",
-        "language": "Language",
-        "selectLanguage": "Select a language",
-        "languages": {
-            "en": "English",
-            "np": "Nepali"
-        }
+      "title": "Account",
+      "description": "Manage your Yugo identity, contact number, language, and organization context."
     },
     "security": {
-        "currentPassword": "Current password",
-        "newPassword": "New password",
-        "passwordRequirements": "Minimum 8 characters. Must include numbers, letters and special characters.",
-        "securityPreferences": {
-            "title": "Security preferences",
-            "description": "Keep your account more secure with following preferences."
-        },
-        "twoStepAuth": {
-            "title": "Enable 2-step authentication",
-            "description": "Protects you against password theft by requesting an authentication code via SMS on every login."
-        },
-        "passwordChangeReminder": {
-            "title": "Ask to change password every 6 months",
-            "description": "A simple but effective way to be protected against data leaks and password theft."
-        }
+      "title": "Security",
+      "description": "Manage login protection, refresh sessions, and fare-token safety preferences."
     },
     "planBilling": {
-        "planAlert": "Changing the plan will take effect immediately. You will be charged for the rest of the current month.",
-        "plans": {
-            "basic": {
-                "label": "BASIC",
-                "details": "Starter plan for individuals."
-            },
-            "team": {
-                "label": "TEAM",
-                "details": "Collaborate up to 10 people."
-            },
-            "enterprise": {
-                "label": "ENTERPRISE",
-                "details": "For bigger businesses."
-            }
-        },
-        "perMonth": "/ month",
-        "paymentDetails": {
-            "title": "Payment Details",
-            "description": "Update your billing information. Make sure to set your location correctly as it could affect your tax rates."
-        },
-        "cardHolder": "Card holder",
-        "cardNumber": "Card number",
-        "expirationDate": "Expiration date",
-        "expirationPlaceholder": "MM / YY",
-        "cvc": "CVC / CVC2",
-        "country": "Country",
-        "zipCode": "ZIP / Postal code",
-        "countries": {
-            "usa": "United States",
-            "canada": "Canada",
-            "mexico": "Mexico",
-            "france": "France",
-            "germany": "Germany",
-            "italy": "Italy"
-        }
+      "title": "Wallet & Fare",
+      "description": "Review wallet, top-up, fare token, and Khalti payment preferences."
     },
     "notifications": {
-        "save": "Save",
-        "alerts": {
-            "title": "Alerts",
-            "description": "These settings allow you to manage your alerts and be notified about important events.",
-            "communication": {
-                "title": "Communication",
-                "description": "Get news, announcements, and product updates."
-            },
-            "security": {
-                "title": "Security",
-                "description": "Get important notifications about your account security."
-            },
-            "meetups": {
-                "title": "Meetups",
-                "description": "Get meetups, workshops, and other events near you."
-            }
-        },
-        "accountActivity": {
-            "title": "Account Activity",
-            "description": "These settings allow you to manage your account activity and be notified about important events.",
-            "comments": {
-                "title": "Comments",
-                "description": "Notify when someone comments on your post or profile."
-            },
-            "mention": {
-                "title": "Mention",
-                "description": "Notify when someone mentions you in a comment, post or story."
-            },
-            "follow": {
-                "title": "Follow",
-                "description": "Notify when someone follows you."
-            },
-            "inquiry": {
-                "title": "Inquiry",
-                "description": "Notify when someone sends you a message."
-            }
-        }
+      "title": "Notifications",
+      "description": "Choose alerts for trips, wallet activity, route operations, and service health."
     },
     "team": {
-        "emailPlaceholder": "Email address",
-        "selectRole": "Select role",
-        "addMember": "Add Member",
-        "role": "Role",
-        "roles": {
-            "read": "Read",
-            "write": "Write",
-            "admin": "Admin"
-        }
+      "title": "Access Team",
+      "description": "Manage dashboard access for admins, organization managers, and operators."
     }
+  },
+  "account": {
+    "name": "Full name",
+    "username": "Primary phone",
+    "title": "Yugo role",
+    "company": "Organization / network",
+    "about": "Operational context",
+    "aboutDescription": "Used only as local dashboard context until profile update APIs are connected.",
+    "personalInfo": {
+      "title": "Contact and localization",
+      "description": "Yugo uses this information for login, SMS verification, operational notices, and dashboard language."
+    },
+    "email": "Email",
+    "phone": "Mobile number",
+    "country": "Country",
+    "language": "Dashboard language",
+    "selectLanguage": "Select language",
+    "languages": {
+      "en": "English",
+      "np": "Nepali"
+    }
+  },
+  "security": {
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordRequirements": "Minimum 8 characters. Use a strong password because this account can access wallet, route, and trip data.",
+    "securityPreferences": {
+      "title": "Yugo security preferences",
+      "description": "Protect login sessions, wallet access, and offline fare-token usage."
+    },
+    "twoStepAuth": {
+      "title": "Require SMS OTP for sensitive actions",
+      "description": "Use phone verification before password resets, wallet-sensitive actions, and privileged dashboard access."
+    },
+    "passwordChangeReminder": {
+      "title": "Prompt regular credential rotation",
+      "description": "Recommended for admins, organization managers, conductors, and operators with access to trip or fare data."
+    }
+  },
+  "planBilling": {
+    "planAlert": "Yugo does not use SaaS subscription plans here. These settings represent wallet, top-up, and fare-token preferences for the transport platform.",
+    "plans": {
+      "basic": {
+        "label": "Passenger",
+        "details": "Wallet top-up, trip history, QR/NFC fare token, and journey planning."
+      },
+      "team": {
+        "label": "Operator",
+        "details": "Vehicle trips, passenger boarding activity, fare collection, and conductor operations."
+      },
+      "enterprise": {
+        "label": "Platform",
+        "details": "Platform-wide wallet ledger, route operations, fleet analytics, and organization controls."
+      }
+    },
+    "perMonth": " scope",
+    "paymentDetails": {
+      "title": "Payment channel context",
+      "description": "Khalti handles production top-ups. Card details are not stored in this dashboard."
+    },
+    "cardHolder": "Khalti account holder",
+    "cardNumber": "Wallet reference",
+    "expirationDate": "Token validity",
+    "expirationPlaceholder": "24 hours",
+    "cvc": "Security check",
+    "country": "Country",
+    "zipCode": "Service area",
+    "countries": {
+      "usa": "United States",
+      "canada": "Canada",
+      "mexico": "Mexico",
+      "france": "France",
+      "germany": "Germany",
+      "italy": "Italy"
+    }
+  },
+  "notifications": {
+    "save": "Save",
+    "alerts": {
+      "title": "Operational alerts",
+      "description": "Control high-signal alerts from Yugo's trip, wallet, route, and tracking services.",
+      "communication": {
+        "title": "Trip lifecycle alerts",
+        "description": "Notify when trips start, complete, fail, expire, or require manual review."
+      },
+      "security": {
+        "title": "Wallet and account security",
+        "description": "Notify for login changes, password resets, wallet debit failures, and suspicious token usage."
+      },
+      "meetups": {
+        "title": "Route and fleet service health",
+        "description": "Notify when GPS tracking is stale, vehicle trips are skipped, or route operations need attention."
+      }
+    },
+    "accountActivity": {
+      "title": "Role-specific activity",
+      "description": "Choose the operational events that matter for your current dashboard role.",
+      "comments": {
+        "title": "Fare and ledger events",
+        "description": "Notify for top-ups, fare deductions, refunds, and ledger reconciliation issues."
+      },
+      "mention": {
+        "title": "Route and stop changes",
+        "description": "Notify when route geometry, stop ordering, fare mode, or stop metadata changes."
+      },
+      "follow": {
+        "title": "Journey planning confidence",
+        "description": "Notify when routing falls back from live ETA to historical, static, or default estimates."
+      },
+      "inquiry": {
+        "title": "Support and access requests",
+        "description": "Notify when users, operators, or organization members require account or access review."
+      }
+    }
+  },
+  "team": {
+    "emailPlaceholder": "member@yugo.local",
+    "selectRole": "Select access",
+    "addMember": "Add Access",
+    "role": "Role",
+    "roles": {
+      "operator": "Operator",
+      "orgManager": "Org Manager",
+      "admin": "Admin"
+    }
+  }
 }

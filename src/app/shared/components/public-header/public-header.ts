@@ -1,6 +1,7 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
 
 type PublicNavItem = {
   label: string;
@@ -15,7 +16,7 @@ type PublicNavItem = {
   template: `
     <header class="public-display fixed inset-x-0 top-0 z-50 h-16 border-b border-white/60 bg-[#eef3fb]/90 shadow-[0_10px_30px_rgba(73,105,223,0.06)] backdrop-blur-xl">
       <div class="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a routerLink="/login" class="flex items-center" aria-label="Yugo Dashboard" (click)="closeMobileMenu()">
+        <a [routerLink]="homeRoute()" class="flex items-center" aria-label="Yugo Dashboard" (click)="closeMobileMenu()">
           <img src="/logo-full.svg" alt="Yugo" class="h-9 w-auto" />
         </a>
 
@@ -31,8 +32,21 @@ type PublicNavItem = {
           }
         </nav>
 
-        <a routerLink="/login" class="public-signin-link hidden rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)] md:inline-flex">
-          <span>Sign in</span>
+        <a
+          [routerLink]="ctaRoute()"
+          class="public-signin-link hidden rounded-full bg-white px-5 py-2 text-sm font-semibold text-yugo-primary shadow-[0_12px_28px_rgba(91,33,182,0.10)] md:inline-flex"
+        >
+          @if (isAuthenticated()) {
+            <span class="flex items-center gap-3">
+              <span class="public-user-avatar">{{ userInitials() }}</span>
+              <span class="flex flex-col leading-tight">
+                <span class="text-yugo-ink">{{ userName() }}</span>
+                <span class="text-[11px] font-medium text-yugo-ink-muted">Go to dashboard</span>
+              </span>
+            </span>
+          } @else {
+            <span>Sign in</span>
+          }
         </a>
 
         <button
@@ -79,11 +93,15 @@ type PublicNavItem = {
 
         <div class="border-t border-yugo-border/70 p-3 pt-2">
           <a
-            routerLink="/login"
+            [routerLink]="ctaRoute()"
             class="public-signin-link flex h-10 items-center justify-center rounded-xl bg-yugo-primary text-sm font-semibold text-white shadow-[0_12px_24px_rgba(91,33,182,0.18)]"
             (click)="closeMobileMenu()"
           >
-            <span>Sign in</span>
+            @if (isAuthenticated()) {
+              <span>Go to dashboard</span>
+            } @else {
+              <span>Sign in</span>
+            }
           </a>
         </div>
       </aside>
@@ -137,6 +155,20 @@ type PublicNavItem = {
     .public-signin-link span {
       position: relative;
       z-index: 1;
+    }
+
+    .public-user-avatar {
+      display: inline-flex;
+      height: 2rem;
+      width: 2rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #e85831;
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .public-signin-link::before {
@@ -235,8 +267,26 @@ type PublicNavItem = {
   `]
 })
 export class PublicHeaderComponent {
+  private readonly _authService = inject(AuthService);
+
   @Input() active = 'overview';
   mobileMenuOpen = signal(false);
+  protected readonly currentUser = this._authService.currentUser;
+  protected readonly isAuthenticated = this._authService.isAuthenticated;
+  protected readonly homeRoute = computed(() => (this.isAuthenticated() ? '/dashboard' : '/login'));
+  protected readonly ctaRoute = this.homeRoute;
+  protected readonly userName = computed(() => this.currentUser()?.fullName || 'Yugo Admin');
+  protected readonly userInitials = computed(() => {
+    const name = this.userName().trim();
+    const initials = name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('');
+
+    return initials || 'YU';
+  });
 
   navItems: PublicNavItem[] = [
     { label: 'Overview', route: '/login', key: 'overview' },

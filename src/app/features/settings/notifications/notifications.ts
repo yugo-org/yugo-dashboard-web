@@ -19,10 +19,10 @@ export class SettingsNotifications {
   protected readonly notificationsModel = signal({
     communication: true,
     security: true,
-    meetups: false,
-    comments: false,
+    meetups: true,
+    comments: true,
     mention: true,
-    follow: true,
+    follow: false,
     inquiry: true,
   });
 

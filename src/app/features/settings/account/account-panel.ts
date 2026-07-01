@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { AuthService } from '@core/auth/auth-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGlobe } from '@ng-icons/lucide';
@@ -44,22 +45,25 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
   ],
 })
 export class SettingsAccount {
+  private readonly _authService = inject(AuthService);
+
   // ==========================================
   // State
   // ==========================================
 
   protected readonly languages = ['en', 'np'];
+  protected readonly user = computed(() => this._authService.currentUser());
 
   protected readonly accountModel = signal({
-    name: 'Oussema Sahbeni',
-    username: '@spike',
-    title: 'Software engineer',
-    company: 'Oddo BHF',
+    name: this.user()?.fullName ?? 'Yugo User',
+    username: this.user()?.phone ?? '+977-9800000000',
+    title: this.user()?.role?.replaceAll('_', ' ') ?? 'Passenger',
+    company: this.user()?.orgId ? 'Assigned Yugo transport organization' : 'Yugo Passenger Network',
     about:
-      'Hey! This is oussema; a software engineer based in Tunisia. I love building web applications and exploring new technologies. In my free time, I enjoy gaming and gym 💪.',
-    email: 'oussemasahbeni300@gmail.com',
-    phone: '+21654750526',
-    country: countries.find((c) => c.iso === 'tn') || null,
+      'Yugo connects passengers, conductors, operators, wallets, routes, and live vehicle data for public transport in Kathmandu Valley.',
+    email: '',
+    phone: this.user()?.phone ?? '+9779800000000',
+    country: countries.find((c) => c.iso === 'np') || null,
     language: 'en',
   });
 

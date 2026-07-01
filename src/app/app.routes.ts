@@ -131,12 +131,6 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         loadChildren: () => import('./features/audit/routes'),
       },
-      {
-        path: 'calendar',
-        title: 'calendar',
-        data: { breadcrumb: 'navigation.calendar', preload: true },
-        loadChildren: () => import('./features/calendar/routes'),
-      },
 
       {
         path: 'settings',

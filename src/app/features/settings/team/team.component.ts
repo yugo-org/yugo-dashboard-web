@@ -17,7 +17,7 @@ interface TeamMember {
   avatar: string;
   name: string;
   email: string;
-  role: 'read' | 'write' | 'admin';
+  role: 'operator' | 'orgManager' | 'admin';
 }
 
 @Component({
@@ -47,60 +47,32 @@ export class SettingsTeam {
   protected readonly members = signal<TeamMember[]>([
     {
       id: 1,
-      avatar: 'https://avatars.githubusercontent.com/u/12345678',
-      name: 'Dejesus Michael',
-      email: 'dejesusmichael@mail.org',
+      avatar: 'https://i.pravatar.cc/150?u=platform-admin',
+      name: 'Platform Admin',
+      email: 'admin@yugo.local',
       role: 'admin',
     },
     {
       id: 2,
-      avatar: 'https://avatars.githubusercontent.com/u/23456789',
-      name: 'Mclaughlin Steele',
-      email: 'mclaughlinsteele@mail.me',
-      role: 'admin',
+      avatar: 'https://i.pravatar.cc/150?u=org-manager',
+      name: 'Organization Manager',
+      email: 'manager@yugo.local',
+      role: 'orgManager',
     },
     {
       id: 3,
-      avatar: 'https://avatars.githubusercontent.com/u/34567890',
-      name: 'Laverne Dodson',
-      email: 'lavernedodson@mail.ca',
-      role: 'write',
-    },
-    {
-      id: 4,
-      avatar: 'https://avatars.githubusercontent.com/u/45678901',
-      name: 'Trudy Berg',
-      email: 'trudyberg@mail.us',
-      role: 'read',
-    },
-    {
-      id: 5,
-      avatar: 'https://avatars.githubusercontent.com/u/56789012',
-      name: 'Lamb Underwood',
-      email: 'lambunderwood@mail.me',
-      role: 'read',
-    },
-    {
-      id: 6,
-      avatar: 'https://avatars.githubusercontent.com/u/67890123',
-      name: 'Mcleod Wagner',
-      email: 'mcleodwagner@mail.biz',
-      role: 'read',
-    },
-    {
-      id: 7,
-      avatar: 'https://avatars.githubusercontent.com/u/78901234',
-      name: 'Shannon Kennedy',
-      email: 'shannonkennedy@mail.ca',
-      role: 'read',
+      avatar: 'https://i.pravatar.cc/150?u=operator',
+      name: 'Route Operator',
+      email: 'operator@yugo.local',
+      role: 'operator',
     },
   ]);
 
-  protected readonly roles = ['read', 'write', 'admin'];
+  protected readonly roles = ['operator', 'orgManager', 'admin'];
 
   protected readonly addMemberModel = signal({
     email: '',
-    role: 'read' as 'read' | 'write' | 'admin',
+    role: 'operator' as 'operator' | 'orgManager' | 'admin',
   });
 
   protected readonly addMemberForm = form(
@@ -138,6 +110,6 @@ export class SettingsTeam {
       role: this.addMemberModel().role,
     };
     this.members.update((members) => [...members, newMember]);
-    this.addMemberModel.set({ email: '', role: 'read' });
+    this.addMemberModel.set({ email: '', role: 'operator' });
   }
 }
