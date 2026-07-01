@@ -1,6 +1,9 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronFirst,
@@ -17,8 +20,7 @@ import {
   lucideSearch,
   lucideX,
 } from '@ng-icons/lucide';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { AuthService } from '@core/auth/auth-service';
+import { CompactPagination } from '@shared/components/compact-pagination/compact-pagination';
 import { Route, RouteFilterParams } from '@shared/models/route-stop';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -30,7 +32,6 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { PaginationState } from '@tanstack/angular-table';
-import { FormsModule } from '@angular/forms';
 import { RouteForm } from './components/form/route-form';
 import { RoutesService } from './service/routes.service';
 
@@ -48,6 +49,7 @@ import { RoutesService } from './service/routes.service';
     FormsModule,
     HlmInput,
     TranslocoModule,
+    CompactPagination,
   ],
   providers: [
     provideIcons({
@@ -68,7 +70,6 @@ import { RoutesService } from './service/routes.service';
   ],
   template: `
     <div *transloco="let t; prefix: 'routes.page'" class="@container/main flex flex-1 flex-col gap-6">
-
       <section hlmCard>
         <div hlmCardHeader class="border-b">
           <div class="flex items-center justify-between gap-3">
@@ -82,20 +83,20 @@ import { RoutesService } from './service/routes.service';
               }
               <span class="text-muted-foreground text-sm">{{ totalRoutes() }} {{ t('badgeRoutes') }}</span>
               <a routerLink="/routes/stops" hlmBtn variant="outline">
-              <ng-icon name="lucideMapPinned" />
-              {{ t('stopsLink') }}
-            </a>
+                <ng-icon name="lucideMapPinned" />
+                {{ t('stopsLink') }}
+              </a>
 
-            <a routerLink="/journey-planner" hlmBtn variant="default">
-              <ng-icon name="lucideRoute" />
-              {{ t('plannerLink') }}
-            </a>
-            @if (canManageRoutes()) {
-              <button type="button" hlmBtn (click)="createRoute()">
-                <ng-icon name="lucidePlus" />
-                {{ t('newRoute') }}
-              </button>
-            }
+              <a routerLink="/journey-planner" hlmBtn variant="default">
+                <ng-icon name="lucideRoute" />
+                {{ t('plannerLink') }}
+              </a>
+              @if (canManageRoutes()) {
+                <button type="button" hlmBtn (click)="createRoute()">
+                  <ng-icon name="lucidePlus" />
+                  {{ t('newRoute') }}
+                </button>
+              }
             </div>
           </div>
         </div>
@@ -133,7 +134,7 @@ import { RoutesService } from './service/routes.service';
           </div>
 
           @if (routesResource.isLoading() && !routes().length) {
-            <div class="flex items-center gap-3 px-6 py-8 text-sm text-muted-foreground">
+            <div class="text-muted-foreground flex items-center gap-3 px-6 py-8 text-sm">
               <hlm-spinner />
               {{ t('routesPanel.loading') }}
             </div>
@@ -156,7 +157,9 @@ import { RoutesService } from './service/routes.service';
                       <td hlmTd>
                         <div class="flex flex-col gap-1">
                           <span class="font-medium">{{ route.name }}</span>
-                          <span class="text-muted-foreground text-xs">{{ route.stopCount }} stop{{ route.stopCount === 1 ? '' : 's' }}</span>
+                          <span class="text-muted-foreground text-xs"
+                            >{{ route.stopCount }} stop{{ route.stopCount === 1 ? '' : 's' }}</span
+                          >
                         </div>
                       </td>
                       <td hlmTd>{{ route.stopCount }}</td>
@@ -171,7 +174,14 @@ import { RoutesService } from './service/routes.service';
                         </span>
                       </td>
                       <td hlmTd (click)="$event.stopPropagation()">
-                        <button type="button" hlmBtn variant="ghost" size="icon" align="end" [hlmDropdownMenuTrigger]="routeMenu">
+                        <button
+                          type="button"
+                          hlmBtn
+                          variant="ghost"
+                          size="icon"
+                          align="end"
+                          [hlmDropdownMenuTrigger]="routeMenu"
+                        >
                           <ng-icon name="lucideEllipsisVertical" class="size-4" />
                         </button>
                         <ng-template #routeMenu>
@@ -199,7 +209,7 @@ import { RoutesService } from './service/routes.service';
                     </tr>
                   } @empty {
                     <tr hlmTr>
-                      <td hlmTd class="py-8 text-center text-muted-foreground" colspan="5">
+                      <td hlmTd class="text-muted-foreground py-8 text-center" colspan="5">
                         {{ t('routesPanel.noData') }}
                       </td>
                     </tr>
@@ -209,24 +219,19 @@ import { RoutesService } from './service/routes.service';
             </div>
 
             <div class="flex items-center justify-between border-t px-6 py-4">
-              <p class="text-muted-foreground text-sm">{{ routes().length }} of {{ totalRoutes() }} {{ t('badgeRoutes') }}</p>
-              <div class="flex items-center gap-1">
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousRoutePage()" (click)="goToFirstRoutePage()">
-                  <ng-icon name="lucideChevronFirst" />
-                </button>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToPreviousRoutePage()" (click)="goToPreviousRoutePage()">
-                  <ng-icon name="lucideChevronLeft" />
-                </button>
-                <span class="text-muted-foreground mx-1 min-w-20 text-center text-sm">
-                  {{ t('routesPanel.page', { page: currentRoutePage(), total: routeTotalPages() }) }}
-                </span>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextRoutePage()" (click)="goToNextRoutePage()">
-                  <ng-icon name="lucideChevronRight" />
-                </button>
-                <button type="button" size="icon-sm" variant="outline" hlmBtn [disabled]="!canGoToNextRoutePage()" (click)="goToLastRoutePage()">
-                  <ng-icon name="lucideChevronLast" />
-                </button>
-              </div>
+              <p class="text-muted-foreground text-sm">
+                {{ routeRangeStart() }}-{{ routeRangeEnd() }} of {{ totalRoutes() }} {{ t('badgeRoutes') }}
+              </p>
+              <adm-compact-pagination
+                [currentPage]="currentRoutePage()"
+                [totalPages]="routeTotalPages()"
+                [canGoPrevious]="canGoToPreviousRoutePage()"
+                [canGoNext]="canGoToNextRoutePage()"
+                (first)="goToFirstRoutePage()"
+                (previous)="goToPreviousRoutePage()"
+                (next)="goToNextRoutePage()"
+                (last)="goToLastRoutePage()"
+              />
             </div>
           }
         </div>
@@ -283,6 +288,16 @@ export default class RoutesPage {
   protected readonly totalRoutes = computed(() => this.routesResource.value()?.totalElements ?? 0);
   protected readonly currentRoutePage = computed(() => this.routePagination().pageIndex + 1);
   protected readonly routeTotalPages = computed(() => this.routesResource.value()?.totalPages ?? 1);
+  protected readonly routeRangeStart = computed(() => {
+    if (!this.totalRoutes() || !this.routes().length) return 0;
+    const pageNumber = this.routesResource.value()?.number ?? this.routePagination().pageIndex;
+    const pageSize = this.routesResource.value()?.size ?? this.routePagination().pageSize;
+    return pageNumber * pageSize + 1;
+  });
+  protected readonly routeRangeEnd = computed(() => {
+    if (!this.totalRoutes() || !this.routes().length) return 0;
+    return Math.min(this.routeRangeStart() + this.routes().length - 1, this.totalRoutes());
+  });
   protected readonly canGoToPreviousRoutePage = computed(() => this.routePagination().pageIndex > 0);
   protected readonly canGoToNextRoutePage = computed(() => this.routePagination().pageIndex + 1 < this.routeTotalPages());
   protected readonly activeRoutes = computed(() => this.routes().filter((route) => route.active));
@@ -325,10 +340,13 @@ export default class RoutesPage {
   }
 
   protected createRoute(): void {
+    if (!this.canManageRoutes()) return;
     this._router.navigate(['/routes', 'new']);
   }
 
   protected editRoute(route: Route): void {
+    if (!this.canManageRoutes()) return;
+
     const dialogRef = this._dialogService.open(RouteForm, {
       context: { route },
       autoFocus: false,
@@ -343,6 +361,8 @@ export default class RoutesPage {
   }
 
   protected toggleRouteState(route: Route): void {
+    if (!this.canManageRoutes()) return;
+
     const isCurrentlyActive = route.active;
     const request$ = isCurrentlyActive
       ? this._routesService.deactivateRoute(this.routeIdFor(route))
@@ -350,11 +370,17 @@ export default class RoutesPage {
 
     request$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
       next: () => {
-        toast.success(this._transloco.translate(isCurrentlyActive ? 'routes.toast.routeDeactivated' : 'routes.toast.routeActivated'));
+        toast.success(
+          this._transloco.translate(isCurrentlyActive ? 'routes.toast.routeDeactivated' : 'routes.toast.routeActivated')
+        );
         this.routesResource.reload();
       },
       error: () => {
-        toast.error(this._transloco.translate(isCurrentlyActive ? 'routes.toast.routeDeactivateFailed' : 'routes.toast.routeActivateFailed'));
+        toast.error(
+          this._transloco.translate(
+            isCurrentlyActive ? 'routes.toast.routeDeactivateFailed' : 'routes.toast.routeActivateFailed'
+          )
+        );
       },
     });
   }

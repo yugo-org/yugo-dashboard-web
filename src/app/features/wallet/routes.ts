@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { selfOrAdminGuard } from '@core/guards/self-or-admin.guard';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 export default [
@@ -9,6 +10,7 @@ export default [
   },
   {
     path: ':userId',
+    canActivate: [selfOrAdminGuard],
     providers: [provideTranslocoScope('wallet')],
     loadComponent: () => import('./detail/page'),
   },

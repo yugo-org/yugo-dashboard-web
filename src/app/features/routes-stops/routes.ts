@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from '@core/guards/role.guard';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 export default [
@@ -14,6 +15,8 @@ export default [
   },
   {
     path: 'new',
+    canActivate: [roleGuard],
+    data: { roles: ['ADMIN'] },
     providers: [provideTranslocoScope('routes')],
     loadComponent: () => import('./create/page'),
   },

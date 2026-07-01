@@ -21,6 +21,7 @@
       "completed": "समाप्त"
     },
     "filters": {
+      "userId": "प्रयोगकर्ता ID",
       "vehicleId": "सवारी ID",
       "operatorId": "अपरेटर ID",
       "status": "स्थिति"

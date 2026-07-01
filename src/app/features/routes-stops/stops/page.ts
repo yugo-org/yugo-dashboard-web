@@ -1,6 +1,9 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronLeft,
@@ -11,8 +14,7 @@ import {
   lucideTrash2,
   lucideX,
 } from '@ng-icons/lucide';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { AuthService } from '@core/auth/auth-service';
+import { CompactPagination } from '@shared/components/compact-pagination/compact-pagination';
 import { Stop, StopFilterParams } from '@shared/models/route-stop';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -23,7 +25,6 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { PaginationState } from '@tanstack/angular-table';
-import { FormsModule } from '@angular/forms';
 import { StopForm } from '../components/form/stop-form';
 import { RoutesService } from '../service/routes.service';
 
@@ -40,6 +41,7 @@ import { RoutesService } from '../service/routes.service';
     FormsModule,
     HlmInput,
     TranslocoModule,
+    CompactPagination,
   ],
   providers: [
     provideIcons({
@@ -57,7 +59,7 @@ import { RoutesService } from '../service/routes.service';
       <section hlmCard>
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
           <div class="space-y-2">
-            <a routerLink="/routes" hlmBtn variant="ghost" size="sm" class="-ml-2 mb-1">
+            <a routerLink="/routes" hlmBtn variant="ghost" size="sm" class="mb-1 -ml-2">
               <ng-icon name="lucideChevronLeft" />
               {{ t('back') }}
             </a>
@@ -91,7 +93,9 @@ import { RoutesService } from '../service/routes.service';
               @if (stopsResource.isLoading()) {
                 <hlm-spinner />
               }
-              <span class="text-muted-foreground text-sm">{{ t('panel.page', { page: currentPage(), total: totalPages() }) }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                t('panel.page', { page: currentPage(), total: totalPages() })
+              }}</span>
             </div>
           </div>
         </div>
@@ -114,7 +118,7 @@ import { RoutesService } from '../service/routes.service';
               (ngModelChange)="onFilterChange('code', $event)"
             />
             <select
-              class="h-9 rounded-md border bg-background px-3 text-sm"
+              class="bg-background h-9 rounded-md border px-3 text-sm"
               [ngModel]="stopFilterClass()"
               (ngModelChange)="onFilterChange('stopClass', $event)"
             >
@@ -131,7 +135,7 @@ import { RoutesService } from '../service/routes.service';
           </div>
 
           @if (stopsResource.isLoading() && !stops().length) {
-            <div class="flex items-center gap-3 px-6 py-8 text-sm text-muted-foreground">
+            <div class="text-muted-foreground flex items-center gap-3 px-6 py-8 text-sm">
               <hlm-spinner />
               {{ t('panel.loading') }}
             </div>
@@ -184,7 +188,7 @@ import { RoutesService } from '../service/routes.service';
                     </tr>
                   } @empty {
                     <tr hlmTr>
-                      <td hlmTd class="py-8 text-center text-muted-foreground" colspan="6">
+                      <td hlmTd class="text-muted-foreground py-8 text-center" colspan="6">
                         {{ t('panel.noData') }}
                       </td>
                     </tr>
@@ -194,15 +198,19 @@ import { RoutesService } from '../service/routes.service';
             </div>
 
             <div class="flex items-center justify-between border-t px-6 py-4">
-              <p class="text-muted-foreground text-sm">{{ t('panel.showing', { count: stops().length, total: totalElements() }) }}</p>
-              <div class="flex items-center gap-2">
-                <button type="button" hlmBtn size="sm" variant="outline" [disabled]="!canGoToPreviousPage()" (click)="goToPreviousPage()">
-                  {{ t('panel.previous') }}
-                </button>
-                <button type="button" hlmBtn size="sm" variant="outline" [disabled]="!canGoToNextPage()" (click)="goToNextPage()">
-                  {{ t('panel.next') }}
-                </button>
-              </div>
+              <p class="text-muted-foreground text-sm">
+                {{ stopRangeStart() }}-{{ stopRangeEnd() }} of {{ totalElements() }}
+              </p>
+              <adm-compact-pagination
+                [currentPage]="currentPage()"
+                [totalPages]="totalPages()"
+                [canGoPrevious]="canGoToPreviousPage()"
+                [canGoNext]="canGoToNextPage()"
+                (first)="goToFirstPage()"
+                (previous)="goToPreviousPage()"
+                (next)="goToNextPage()"
+                (last)="goToLastPage()"
+              />
             </div>
           }
         </div>
@@ -256,8 +264,20 @@ export default class StopsPage {
   protected readonly stops = computed(() => this.stopsResource.value()?.content ?? []);
   protected readonly totalElements = computed(() => this.stopsResource.value()?.totalElements ?? 0);
   protected readonly totalStops = computed(() => this.stopsResource.value()?.totalElements ?? 0);
-  protected readonly currentPage = computed(() => (this.stopsResource.value()?.number ?? this.stopPagination().pageIndex) + 1);
+  protected readonly currentPage = computed(
+    () => (this.stopsResource.value()?.number ?? this.stopPagination().pageIndex) + 1
+  );
   protected readonly totalPages = computed(() => Math.max(this.stopsResource.value()?.totalPages ?? 0, 1));
+  protected readonly stopRangeStart = computed(() => {
+    if (!this.totalElements() || !this.stops().length) return 0;
+    const pageNumber = this.stopsResource.value()?.number ?? this.stopPagination().pageIndex;
+    const pageSize = this.stopsResource.value()?.size ?? this.stopPagination().pageSize;
+    return pageNumber * pageSize + 1;
+  });
+  protected readonly stopRangeEnd = computed(() => {
+    if (!this.totalElements() || !this.stops().length) return 0;
+    return Math.min(this.stopRangeStart() + this.stops().length - 1, this.totalElements());
+  });
   protected readonly canGoToPreviousPage = computed(() => this.stopPagination().pageIndex > 0);
   protected readonly canGoToNextPage = computed(() => this.stopPagination().pageIndex + 1 < this.totalPages());
 
@@ -277,6 +297,11 @@ export default class StopsPage {
     this.stopsResource.reload();
   }
 
+  protected goToFirstPage(): void {
+    this.stopPagination.update((state) => ({ ...state, pageIndex: 0 }));
+    this.stopsResource.reload();
+  }
+
   protected goToPreviousPage(): void {
     this.stopPagination.update((state) => ({ ...state, pageIndex: Math.max(state.pageIndex - 1, 0) }));
     this.stopsResource.reload();
@@ -288,7 +313,14 @@ export default class StopsPage {
     this.stopsResource.reload();
   }
 
+  protected goToLastPage(): void {
+    this.stopPagination.update((state) => ({ ...state, pageIndex: this.totalPages() - 1 }));
+    this.stopsResource.reload();
+  }
+
   protected createStop(): void {
+    if (!this.canManageStops()) return;
+
     const dialogRef = this._dialogService.open(StopForm, {
       autoFocus: false,
       contentClass: 'sm:min-w-xl',
@@ -302,6 +334,8 @@ export default class StopsPage {
   }
 
   protected editStop(stop: Stop): void {
+    if (!this.canManageStops()) return;
+
     const dialogRef = this._dialogService.open(StopForm, {
       context: { stop },
       autoFocus: false,
@@ -316,6 +350,8 @@ export default class StopsPage {
   }
 
   protected deleteStop(stop: Stop): void {
+    if (!this.canManageStops()) return;
+
     if (!window.confirm(`Delete stop ${stop.name}?`)) {
       return;
     }

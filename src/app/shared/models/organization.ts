@@ -1,5 +1,3 @@
-import { PageResponse } from './route-stop';
-
 export type OrgType = string;
 export const ORG_TYPES = ['BUS_COMPANY', 'PRIVATE', 'PUBLIC', 'COOPERATIVE'] as const;
 
@@ -57,4 +55,12 @@ export interface OrganizationFilterParams {
   size?: number;
 }
 
-export type OrganizationPageResponse = PageResponse<Organization>;
+export interface OrganizationPageResponse {
+  content: Organization[];
+  page: {
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  };
+}

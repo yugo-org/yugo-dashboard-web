@@ -15,10 +15,6 @@ export const authGuard: CanActivateFn = async (_route, _state) => {
   }
 
   if (authService.currentUser()) {
-    if (authService.isPassenger()) {
-      return router.parseUrl('/passenger-notice');
-    }
-
     return true;
   }
 

@@ -19,6 +19,7 @@ import {
   lucideUserRoundPen,
   lucideX,
 } from '@ng-icons/lucide';
+import { CompactPagination } from '@shared/components/compact-pagination/compact-pagination';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -52,6 +53,7 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
     FormsModule,
     HlmInput,
     TranslocoModule,
+    CompactPagination,
   ],
   providers: [
     provideIcons({
@@ -272,51 +274,16 @@ const KYC_STATUSES = ['', 'NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED'] as
 
             <div class="flex items-center justify-between border-t px-6 py-4">
               <p class="text-muted-foreground text-sm">{{ users().length }} of {{ totalElements() }} users</p>
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  size="icon-sm"
-                  variant="outline"
-                  hlmBtn
-                  [disabled]="!canGoToPreviousPage()"
-                  (click)="goToFirstPage()"
-                >
-                  <ng-icon name="lucideChevronFirst" />
-                </button>
-                <button
-                  type="button"
-                  size="icon-sm"
-                  variant="outline"
-                  hlmBtn
-                  [disabled]="!canGoToPreviousPage()"
-                  (click)="goToPreviousPage()"
-                >
-                  <ng-icon name="lucideChevronLeft" />
-                </button>
-                <span class="text-muted-foreground mx-1 min-w-20 text-center text-sm">
-                  Page {{ currentPage() }} of {{ totalPages() }}
-                </span>
-                <button
-                  type="button"
-                  size="icon-sm"
-                  variant="outline"
-                  hlmBtn
-                  [disabled]="!canGoToNextPage()"
-                  (click)="goToNextPage()"
-                >
-                  <ng-icon name="lucideChevronRight" />
-                </button>
-                <button
-                  type="button"
-                  size="icon-sm"
-                  variant="outline"
-                  hlmBtn
-                  [disabled]="!canGoToNextPage()"
-                  (click)="goToLastPage()"
-                >
-                  <ng-icon name="lucideChevronLast" />
-                </button>
-              </div>
+              <adm-compact-pagination
+                [currentPage]="currentPage()"
+                [totalPages]="totalPages()"
+                [canGoPrevious]="canGoToPreviousPage()"
+                [canGoNext]="canGoToNextPage()"
+                (first)="goToFirstPage()"
+                (previous)="goToPreviousPage()"
+                (next)="goToNextPage()"
+                (last)="goToLastPage()"
+              />
             </div>
           }
         </div>

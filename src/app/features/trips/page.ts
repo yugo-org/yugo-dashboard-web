@@ -2,10 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBus, lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideRoute } from '@ng-icons/lucide';
+import { CompactPagination } from '@shared/components/compact-pagination/compact-pagination';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -14,7 +16,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { TripsService } from './service/trips.service';
-import { VEHICLE_TRIP_STATUSES } from './types';
+import { TRIP_STATUSES, VEHICLE_TRIP_STATUSES } from './types';
 
 type TripsTab = 'passenger' | 'vehicle';
 
@@ -23,6 +25,7 @@ type TripsTab = 'passenger' | 'vehicle';
   imports: [
     DatePipe,
     FormsModule,
+    RouterLink,
     NgIcon,
     HlmBadgeImports,
     HlmButtonImports,
@@ -31,6 +34,7 @@ type TripsTab = 'passenger' | 'vehicle';
     HlmSpinnerImports,
     HlmTableImports,
     TranslocoModule,
+    CompactPagination,
   ],
   providers: [provideIcons({ lucideBus, lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideRoute })],
   template: `
@@ -75,14 +79,23 @@ type TripsTab = 'passenger' | 'vehicle';
               <ng-icon name="lucideRoute" />
               {{ t('activeOnly') }}
             </button>
+            <select
+              hlmInput
+              class="h-9 max-w-44 text-sm"
+              [ngModel]="passengerStatus()"
+              (ngModelChange)="setPassengerStatus($event)"
+            >
+              <option value="">{{ t('filters.status') }}</option>
+              @for (status of tripStatuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
             <button type="button" hlmBtn size="sm" variant="ghost" (click)="refreshPassenger()">
               <ng-icon name="lucideRefreshCw" />
               {{ t('refresh') }}
             </button>
-            <span class="text-muted-foreground ml-auto text-sm">
-              {{ activeOnly() ? activeTrips().length : totalPassengerTrips() }} {{ t('records') }}
-            </span>
-            @if (passengerResource.isLoading() || activeTripsResource.isLoading()) {
+            <span class="text-muted-foreground ml-auto text-sm"> {{ totalPassengerTrips() }} {{ t('records') }} </span>
+            @if (passengerResource.isLoading()) {
               <hlm-spinner class="size-4" />
             }
           </div>
@@ -100,8 +113,12 @@ type TripsTab = 'passenger' | 'vehicle';
                 </tr>
               </thead>
               <tbody hlmTBody>
-                @for (trip of displayedPassengerTrips(); track trip.tripId) {
-                  <tr hlmTr>
+                @for (trip of passengerTrips(); track trip.tripId) {
+                  <tr
+                    hlmTr
+                    class="hover:bg-muted/50 cursor-pointer transition-colors"
+                    [routerLink]="['/trips', trip.tripId]"
+                  >
                     <td hlmTd class="font-mono text-xs">{{ trip.tripId }}</td>
                     <td hlmTd class="font-mono text-xs">{{ trip.deviceId }}</td>
                     <td hlmTd>
@@ -120,36 +137,21 @@ type TripsTab = 'passenger' | 'vehicle';
             </table>
           </div>
 
-          @if (!activeOnly()) {
-            <div class="flex items-center justify-between border-t px-4 py-3">
-              <p class="text-muted-foreground text-sm">{{ passengerTrips().length }} of {{ totalPassengerTrips() }}</p>
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  hlmBtn
-                  size="icon-sm"
-                  variant="outline"
-                  [disabled]="passengerPage() === 0"
-                  (click)="passengerPage.update((page) => page - 1)"
-                >
-                  <ng-icon name="lucideChevronLeft" />
-                </button>
-                <span class="text-muted-foreground min-w-20 text-center text-sm"
-                  >{{ passengerPage() + 1 }} / {{ passengerTotalPages() }}</span
-                >
-                <button
-                  type="button"
-                  hlmBtn
-                  size="icon-sm"
-                  variant="outline"
-                  [disabled]="passengerPage() + 1 >= passengerTotalPages()"
-                  (click)="passengerPage.update((page) => page + 1)"
-                >
-                  <ng-icon name="lucideChevronRight" />
-                </button>
-              </div>
-            </div>
-          }
+          <div class="flex items-center justify-between border-t px-4 py-3">
+            <p class="text-muted-foreground text-sm">
+              {{ passengerRangeStart() }}-{{ passengerRangeEnd() }} of {{ totalPassengerTrips() }}
+            </p>
+            <adm-compact-pagination
+              [currentPage]="passengerPage() + 1"
+              [totalPages]="passengerTotalPages()"
+              [canGoPrevious]="passengerPage() > 0"
+              [canGoNext]="passengerPage() + 1 < passengerTotalPages()"
+              (first)="passengerPage.set(0)"
+              (previous)="passengerPage.update((page) => page - 1)"
+              (next)="passengerPage.update((page) => page + 1)"
+              (last)="passengerPage.set(passengerTotalPages() - 1)"
+            />
+          </div>
         </section>
       } @else {
         <section hlmCard class="overflow-hidden">
@@ -194,7 +196,11 @@ type TripsTab = 'passenger' | 'vehicle';
               </thead>
               <tbody hlmTBody>
                 @for (trip of vehicleTrips(); track trip.tripId) {
-                  <tr hlmTr>
+                  <tr
+                    hlmTr
+                    class="hover:bg-muted/50 cursor-pointer transition-colors"
+                    [routerLink]="['/trips', trip.tripId]"
+                  >
                     <td hlmTd class="font-mono text-xs">{{ trip.tripId }}</td>
                     <td hlmTd class="font-mono text-xs">{{ trip.vehicleId }}</td>
                     <td hlmTd class="font-mono text-xs">{{ trip.routeId || '-' }}</td>
@@ -214,32 +220,19 @@ type TripsTab = 'passenger' | 'vehicle';
           </div>
 
           <div class="flex items-center justify-between border-t px-4 py-3">
-            <p class="text-muted-foreground text-sm">{{ vehicleTrips().length }} of {{ totalVehicleTrips() }}</p>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                hlmBtn
-                size="icon-sm"
-                variant="outline"
-                [disabled]="vehiclePage() === 0"
-                (click)="vehiclePage.update((page) => page - 1)"
-              >
-                <ng-icon name="lucideChevronLeft" />
-              </button>
-              <span class="text-muted-foreground min-w-20 text-center text-sm"
-                >{{ vehiclePage() + 1 }} / {{ vehicleTotalPages() }}</span
-              >
-              <button
-                type="button"
-                hlmBtn
-                size="icon-sm"
-                variant="outline"
-                [disabled]="vehiclePage() + 1 >= vehicleTotalPages()"
-                (click)="vehiclePage.update((page) => page + 1)"
-              >
-                <ng-icon name="lucideChevronRight" />
-              </button>
-            </div>
+            <p class="text-muted-foreground text-sm">
+              {{ vehicleRangeStart() }}-{{ vehicleRangeEnd() }} of {{ totalVehicleTrips() }}
+            </p>
+            <adm-compact-pagination
+              [currentPage]="vehiclePage() + 1"
+              [totalPages]="vehicleTotalPages()"
+              [canGoPrevious]="vehiclePage() > 0"
+              [canGoNext]="vehiclePage() + 1 < vehicleTotalPages()"
+              (first)="vehiclePage.set(0)"
+              (previous)="vehiclePage.update((page) => page - 1)"
+              (next)="vehiclePage.update((page) => page + 1)"
+              (last)="vehiclePage.set(vehicleTotalPages() - 1)"
+            />
           </div>
         </section>
       }
@@ -249,23 +242,28 @@ type TripsTab = 'passenger' | 'vehicle';
 export default class TripsPage {
   private readonly _tripsService = inject(TripsService);
 
+  protected readonly tripStatuses = TRIP_STATUSES;
   protected readonly vehicleStatuses = VEHICLE_TRIP_STATUSES;
   protected readonly activeTab = signal<TripsTab>('passenger');
   protected readonly activeOnly = signal(false);
   protected readonly passengerPage = signal(0);
   protected readonly vehiclePage = signal(0);
   protected readonly pageSize = 20;
+  protected readonly passengerUserId = signal('');
+  protected readonly passengerStatus = signal('');
   protected readonly vehicleId = signal('');
   protected readonly operatorId = signal('');
   protected readonly vehicleStatus = signal('');
 
   protected readonly passengerResource = rxResource({
-    params: () => ({ page: this.passengerPage(), size: this.pageSize, sort: 'startedAt,desc' }),
+    params: () => ({
+      page: this.passengerPage(),
+      size: this.pageSize,
+      sort: 'startedAt,desc',
+      userId: this.passengerUserId(),
+      status: this.activeOnly() ? 'STARTED' : this.passengerStatus(),
+    }),
     stream: ({ params }) => this._tripsService.getTrips(params),
-  });
-
-  protected readonly activeTripsResource = rxResource({
-    stream: () => this._tripsService.getAllActiveTrips(),
   });
 
   protected readonly vehicleTripsResource = rxResource({
@@ -281,23 +279,50 @@ export default class TripsPage {
   });
 
   protected readonly passengerTrips = computed(() => this.passengerResource.value()?.content ?? []);
-  protected readonly activeTrips = computed(() => this.activeTripsResource.value() ?? []);
-  protected readonly displayedPassengerTrips = computed(() =>
-    this.activeOnly() ? this.activeTrips() : this.passengerTrips()
-  );
   protected readonly totalPassengerTrips = computed(() => this.passengerResource.value()?.totalElements ?? 0);
   protected readonly passengerTotalPages = computed(() => this.passengerResource.value()?.totalPages ?? 1);
+  protected readonly passengerRangeStart = computed(() => {
+    if (!this.totalPassengerTrips() || !this.passengerTrips().length) return 0;
+    const pageNumber = this.passengerResource.value()?.number ?? this.passengerPage();
+    const pageSize = this.passengerResource.value()?.size ?? this.pageSize;
+    return pageNumber * pageSize + 1;
+  });
+  protected readonly passengerRangeEnd = computed(() => {
+    if (!this.totalPassengerTrips() || !this.passengerTrips().length) return 0;
+    return Math.min(this.passengerRangeStart() + this.passengerTrips().length - 1, this.totalPassengerTrips());
+  });
   protected readonly vehicleTrips = computed(() => this.vehicleTripsResource.value()?.content ?? []);
   protected readonly totalVehicleTrips = computed(() => this.vehicleTripsResource.value()?.totalElements ?? 0);
   protected readonly vehicleTotalPages = computed(() => this.vehicleTripsResource.value()?.totalPages ?? 1);
+  protected readonly vehicleRangeStart = computed(() => {
+    if (!this.totalVehicleTrips() || !this.vehicleTrips().length) return 0;
+    const pageNumber = this.vehicleTripsResource.value()?.number ?? this.vehiclePage();
+    const pageSize = this.vehicleTripsResource.value()?.size ?? this.pageSize;
+    return pageNumber * pageSize + 1;
+  });
+  protected readonly vehicleRangeEnd = computed(() => {
+    if (!this.totalVehicleTrips() || !this.vehicleTrips().length) return 0;
+    return Math.min(this.vehicleRangeStart() + this.vehicleTrips().length - 1, this.totalVehicleTrips());
+  });
 
   protected toggleActiveOnly(): void {
     this.activeOnly.update((value) => !value);
+    this.passengerPage.set(0);
   }
 
   protected refreshPassenger(): void {
     this.passengerResource.reload();
-    this.activeTripsResource.reload();
+  }
+
+  protected setPassengerUserId(value: string): void {
+    this.passengerUserId.set(value);
+    this.passengerPage.set(0);
+  }
+
+  protected setPassengerStatus(value: string): void {
+    this.activeOnly.set(false);
+    this.passengerStatus.set(value);
+    this.passengerPage.set(0);
   }
 
   protected setVehicleId(value: string): void {

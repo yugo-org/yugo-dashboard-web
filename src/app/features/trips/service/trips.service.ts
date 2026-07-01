@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { PageResponse } from '@shared/models/route-stop';
 import { environment } from '../../../../environments/environment';
-import { PassengerTrip, TripPageParams, VehicleTrip, VehicleTripFilterParams } from '../types';
+import { PassengerTrip, TripDetail, TripPageParams, VehicleTrip, VehicleTripFilterParams } from '../types';
 
 @Injectable({ providedIn: 'root' })
 export class TripsService {
@@ -14,33 +14,30 @@ export class TripsService {
     return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips`, { params: this.pageParams(params) });
   }
 
+  getTripDetail(tripId: string) {
+    return this._http.get<TripDetail>(`${this._base}/trips/${tripId}`);
+  }
+
   getUserTrips(userId: string, params?: TripPageParams) {
-    return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips/user`, {
-      headers: { 'X-User-Id': userId },
-      params: this.pageParams(params),
-    });
+    return this.getTrips({ ...params, userId });
   }
 
   getActiveTrip(userId: string) {
-    return this._http.get<PassengerTrip | Record<string, never>>(`${this._base}/trips/active`, {
-      headers: { 'X-User-Id': userId },
+    return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips`, {
+      params: this.pageParams({ userId, status: 'STARTED', page: 0, size: 1, sort: 'startedAt,desc' }),
     });
   }
 
   getAllActiveTrips() {
-    return this._http.get<PassengerTrip[]>(`${this._base}/trips/active/all`);
+    return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips`, {
+      params: this.pageParams({ status: 'STARTED', page: 0, size: 20, sort: 'startedAt,desc' }),
+    });
   }
 
   getVehicleTrips(params?: VehicleTripFilterParams) {
-    const query = this.pageParams(params);
-    if (params?.vehicleId) query['vehicleId'] = params.vehicleId;
-    if (params?.operatorId) query['operatorId'] = params.operatorId;
-    if (params?.status) query['status'] = params.status;
-    return this._http.get<PageResponse<VehicleTrip>>(`${this._base}/vehicle-trips`, { params: query });
-  }
-
-  getActiveVehicleTrip(vehicleId: string) {
-    return this._http.get<VehicleTrip | Record<string, never>>(`${this._base}/vehicle-trips/${vehicleId}/active`);
+    return this._http.get<PageResponse<VehicleTrip>>(`${this._base}/vehicle-trips`, {
+      params: this.vehicleTripParams(params),
+    });
   }
 
   private pageParams(params?: TripPageParams): Record<string, string> {
@@ -48,6 +45,20 @@ export class TripsService {
     if (params?.page !== undefined) query['page'] = String(params.page);
     if (params?.size !== undefined) query['size'] = String(params.size);
     if (params?.sort) query['sort'] = params.sort;
+    if (params?.userId) query['userId'] = params.userId;
+    if (params?.vehicleId) query['vehicleId'] = params.vehicleId;
+    if (params?.status) query['status'] = params.status;
+    return query;
+  }
+
+  private vehicleTripParams(params?: VehicleTripFilterParams): Record<string, string> {
+    const query: Record<string, string> = {};
+    if (params?.page !== undefined) query['page'] = String(params.page);
+    if (params?.size !== undefined) query['size'] = String(params.size);
+    if (params?.sort) query['sort'] = params.sort;
+    if (params?.vehicleId) query['vehicleId'] = params.vehicleId;
+    if (params?.operatorId) query['operatorId'] = params.operatorId;
+    if (params?.status) query['status'] = params.status;
     return query;
   }
 }

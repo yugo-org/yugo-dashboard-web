@@ -1,3 +1,5 @@
+import { AuthRole } from '@core/auth/auth.models';
+
 export interface NavGroup {
   label?: string;
   items: NavigationItem[];
@@ -9,5 +11,6 @@ export interface NavigationItem {
   url?: string;
   icon?: string;
   expanded?: boolean;
+  roles?: AuthRole[];
   children?: NavigationItem[];
 }

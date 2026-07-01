@@ -267,7 +267,7 @@ export default class UserDetailPage {
   });
 
   protected readonly activeTrip = computed(() => {
-    const trip = this.activeTripResource.value();
+    const trip = this.activeTripResource.value()?.content?.[0] ?? null;
     return this.isPassengerTrip(trip) ? trip : null;
   });
 

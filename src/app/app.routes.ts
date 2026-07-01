@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { superAdminGuard } from './core/guards/super-admin.guard';
+import { roleGuard } from './core/guards/role.guard';
 import { MainLayout } from './layout/app/layout';
 import { EmptyLayout } from './layout/empty/empty';
 
@@ -33,15 +33,15 @@ export const routes: Routes = [
       {
         path: 'users',
         title: 'users',
-        data: { breadcrumb: 'navigation.users', preload: true },
-        canActivate: [superAdminGuard],
+        data: { breadcrumb: 'navigation.users', preload: true, roles: ['ADMIN'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/users/routes'),
       },
       {
         path: 'operators',
         title: 'operators',
-        data: { breadcrumb: 'navigation.operators' },
-        canActivate: [superAdminGuard],
+        data: { breadcrumb: 'navigation.operators', roles: ['ADMIN'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/operators/routes'),
       },
       {
@@ -59,58 +59,76 @@ export const routes: Routes = [
       {
         path: 'fares',
         title: 'fares',
-        data: { breadcrumb: 'navigation.fares' },
+        data: {
+          breadcrumb: 'navigation.fares',
+          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'],
+        },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/fares/routes'),
       },
       {
         path: 'transactions',
         title: 'transactions',
-        data: { breadcrumb: 'navigation.transactions' },
-        canActivate: [superAdminGuard],
+        data: { breadcrumb: 'navigation.transactions', roles: ['ADMIN', 'PASSENGER'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/transactions/routes'),
       },
       {
         path: 'wallets',
         title: 'wallets',
-        data: { breadcrumb: 'navigation.wallets' },
-        canActivate: [superAdminGuard],
+        data: { breadcrumb: 'navigation.wallets', roles: ['ADMIN', 'PASSENGER'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/wallet/routes'),
       },
       {
         path: 'ledger',
         title: 'ledger',
-        data: { breadcrumb: 'navigation.ledger' },
+        data: { breadcrumb: 'navigation.ledger', roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/ledger/routes'),
       },
       {
         path: 'trips',
         title: 'trips',
-        data: { breadcrumb: 'navigation.trips' },
+        data: {
+          breadcrumb: 'navigation.trips',
+          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'],
+        },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/trips/routes'),
       },
       {
         path: 'fleet',
         title: 'fleet',
-        data: { breadcrumb: 'navigation.fleet' },
+        data: {
+          breadcrumb: 'navigation.fleet',
+          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'],
+        },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/fleet/routes'),
       },
       {
         path: 'conductors',
         title: 'conductors',
-        data: { breadcrumb: 'navigation.conductors' },
+        data: {
+          breadcrumb: 'navigation.conductors',
+          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'],
+        },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/conductors/routes'),
       },
       {
         path: 'evaluation',
         title: 'evaluation',
-        data: { breadcrumb: 'navigation.evaluation' },
-        canActivate: [superAdminGuard],
+        data: { breadcrumb: 'navigation.evaluation', roles: ['ADMIN'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/evaluation/routes'),
       },
       {
         path: 'audit',
         title: 'audit',
-        data: { breadcrumb: 'navigation.audit' },
+        data: { breadcrumb: 'navigation.audit', roles: ['ADMIN'] },
+        canActivate: [roleGuard],
         loadChildren: () => import('./features/audit/routes'),
       },
       {

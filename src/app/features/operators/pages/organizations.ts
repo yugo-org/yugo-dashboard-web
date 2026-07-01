@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
+import { translateSignal, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
-import { DataTable } from '@shared/datatable/table/data-table';
+import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { Organization } from '@shared/models/organization';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -13,11 +13,9 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { OverviewMetricCard } from '../../dashboards/dashboard-1/overview/components/metric-card';
 import { OrgForm } from '../components/form/org-form';
 import { OrganizationsService } from '../service/organizations.service';
-import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 
 @Component({
   selector: 'adm-organizations',
@@ -32,30 +30,28 @@ import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
     TranslocoModule,
     OverviewMetricCard,
   ],
-  providers: [
-    provideIcons({ lucideBuilding2, lucidePlus }),
-  ],
+  providers: [provideIcons({ lucideBuilding2, lucidePlus })],
   template: `
     <div *transloco="let t; prefix: 'operators.organizations'" class="@container/main flex flex-1 flex-col gap-6">
-        <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
-          <div class="space-y-2">
-            <div>
-              <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span hlmBadge variant="outline">{{ orgsResource.value()?.totalElements ?? 0 }} {{ t('countLabel') }}</span>
-            <button type="button" hlmBtn (click)="createOrg()">
-              <ng-icon name="lucidePlus" />
-              {{ t('createBtn') }}
-            </button>
+      <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
+        <div class="space-y-2">
+          <div>
+            <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ t('title') }}</h1>
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span hlmBadge variant="outline">{{ totalOrganizations() }} {{ t('countLabel') }}</span>
+          <button type="button" hlmBtn (click)="createOrg()">
+            <ng-icon name="lucidePlus" />
+            {{ t('createBtn') }}
+          </button>
+        </div>
+      </div>
 
       <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         <adm-metric-card
           [title]="t('metrics.totalOrgs.title')"
-          [value]="(orgsResource.value()?.totalElements ?? 0).toString()"
+          [value]="totalOrganizations().toString()"
           [description]="t('metrics.totalOrgs.description')"
           icon="lucideBuilding2"
           [tooltip]="t('metrics.totalOrgs.tooltip')"
@@ -74,8 +70,8 @@ import { DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
           <adm-data-table
             mode="server"
             [columns]="columns"
-            [data]="orgsResource.value()?.content ?? []"
-            [totalElements]="orgsResource.value()?.totalElements ?? 0"
+            [data]="organizations()"
+            [totalElements]="totalOrganizations()"
             [isLoading]="orgsResource.isLoading()"
             [paginationState]="pagination()"
             [sortingState]="sorting()"
@@ -137,6 +133,9 @@ export default class Organizations {
         size: params.pageSize,
       }),
   });
+
+  protected readonly organizations = computed(() => this.orgsResource.value()?.content ?? []);
+  protected readonly totalOrganizations = computed(() => this.orgsResource.value()?.page.totalElements ?? 0);
 
   protected readonly columns: ColumnDef<DataTableFeatures, Organization>[] = [
     {

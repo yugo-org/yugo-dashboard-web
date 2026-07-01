@@ -1,5 +1,6 @@
-import { Component, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
 import { DirectionalityService } from '@core/config/directionality-service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -47,6 +48,7 @@ export default class Settings {
 
   private readonly _router = inject(Router);
   private readonly _dir = inject(DirectionalityService);
+  private readonly _authService = inject(AuthService);
 
   // ==========================================
   // ViewChild
@@ -64,7 +66,7 @@ export default class Settings {
   // State
   // ==========================================
 
-  public readonly panels = signal<Panel[]>([
+  private readonly _basePanels: Panel[] = [
     {
       id: 'account',
       icon: 'lucideUserCircle',
@@ -90,7 +92,11 @@ export default class Settings {
       title: 'Team',
       description: 'Manage your existing team and change roles/permissions',
     },
-  ]);
+  ];
+
+  public readonly panels = computed<Panel[]>(() =>
+    this._basePanels.filter((panel) => panel.id !== 'team' || this._authService.isAdmin())
+  );
 
   protected readonly dir = this._dir.isRtl;
 

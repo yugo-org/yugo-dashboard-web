@@ -36,7 +36,9 @@ export class AuthService {
   public readonly isSuperAdmin = this.isAdmin;
   public readonly isOperator = computed(() => {
     const role = this._currentUser()?.role;
-    return role === 'OPERATOR' || role === 'ORG_OWNER' || role === 'ORG_MANAGER' || role === 'CONDUCTOR' || role === 'DRIVER';
+    return (
+      role === 'OPERATOR' || role === 'ORG_OWNER' || role === 'ORG_MANAGER' || role === 'CONDUCTOR' || role === 'DRIVER'
+    );
   });
   public readonly isPassenger = computed(() => this._currentUser()?.role === 'PASSENGER');
 
@@ -167,10 +169,6 @@ export class AuthService {
   }
 
   landingRoute(): string {
-    const role = this._currentUser()?.role;
-    if (role === 'PASSENGER') {
-      return '/passenger-notice';
-    }
     return '/dashboard';
   }
 
