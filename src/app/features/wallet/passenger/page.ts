@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WalletsService } from '@core/services/wallets.service';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowUpFromLine, lucideCheck, lucideCopy, lucideLock, lucideRefreshCw, lucideWallet } from '@ng-icons/lucide';
 import { TravelHold } from '@shared/models/wallet';
@@ -279,8 +279,24 @@ import { catchError, of } from 'rxjs';
 })
 export default class PassengerWalletPage {
   private readonly _wallets = inject(WalletsService);
+  private readonly _route = inject(ActivatedRoute);
+  private readonly _router = inject(Router);
+  private readonly _transloco = inject(TranslocoService);
 
   private readonly reloadTick = signal(0);
+
+  constructor() {
+    const qp = this._route.snapshot.queryParamMap;
+    if (qp.get('topup') === 'success') {
+      const amount = Number(qp.get('amount'));
+      const label = Number.isFinite(amount) ? this.formatCurrency(amount) : '';
+      toast.success(this._transloco.translate('wallet.passenger.topup.successToast', { amount: label }));
+      // Fresh balance/transactions after webhook credited the wallet.
+      this.reload();
+      // Strip the one-shot flag so a refresh doesn't re-toast.
+      void this._router.navigate([], { queryParams: {}, replaceUrl: true });
+    }
+  }
 
   protected readonly presets = [100, 200, 500, 1000];
 

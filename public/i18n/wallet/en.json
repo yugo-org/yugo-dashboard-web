@@ -99,7 +99,8 @@
       "submit": "Top up",
       "payWithKhalti": "Pay with Khalti",
       "redirecting": "Redirecting to Khalti…",
-      "secure": "Secure payment powered by Khalti."
+      "secure": "Secure payment powered by Khalti.",
+      "successToast": "{{amount}} added to your wallet."
     },
     "hold": {
       "title": "Travel hold",
@@ -121,6 +122,24 @@
         "status": "Status",
         "date": "Date"
       }
+    }
+  },
+  "topupResult": {
+    "orderRef": "Order ref",
+    "goToWallet": "Go to My Wallet",
+    "tryAgain": "Try again",
+    "backToDashboard": "Back to dashboard",
+    "completed": {
+      "title": "Payment successful",
+      "subtitle": "has been added to your wallet."
+    },
+    "user_canceled": {
+      "title": "Payment cancelled",
+      "subtitle": "You cancelled the payment. No amount was charged."
+    },
+    "failed": {
+      "title": "Payment failed",
+      "subtitle": "Something went wrong and the payment did not go through. Please try again."
     }
   }
 }

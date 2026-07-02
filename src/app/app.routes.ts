@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { MainLayout } from './layout/app/layout';
@@ -15,6 +16,14 @@ export const routes: Routes = [
     component: EmptyLayout,
     data: { preload: true },
     loadChildren: () => import('./features/auth/routes'),
+  },
+
+  // Public Khalti top-up return page (no auth guard — session may be lost during redirect)
+  {
+    path: 'wallet/topup/result',
+    title: 'topupResult',
+    providers: [provideTranslocoScope('wallet')],
+    loadComponent: () => import('./features/wallet/topup-result/page'),
   },
 
   {
