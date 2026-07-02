@@ -103,7 +103,9 @@
     "other": "Other",
     "notFound": "Page Not Found",
     "unauthorized": "Unauthorized",
-    "serviceUnavailable": "Service Unavailable"
+    "serviceUnavailable": "Service Unavailable",
+    "myTrips": "My Trips",
+    "profile": "Profile"
   },
   "pagination": {
     "itemsPerPage": "Items per page",
@@ -206,8 +208,14 @@
       "plannerLink": "Plan Journey",
       "newRoute": "New route",
       "stats": {
-        "routes": { "title": "Routes", "description": "Loaded from /api/v1/routes" },
-        "activeRoutes": { "title": "Active routes", "description": "Currently available for trips" }
+        "routes": {
+          "title": "Routes",
+          "description": "Loaded from /api/v1/routes"
+        },
+        "activeRoutes": {
+          "title": "Active routes",
+          "description": "Currently available for trips"
+        }
       },
       "routesPanel": {
         "title": "Routes",

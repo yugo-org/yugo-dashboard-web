@@ -26,5 +26,19 @@
       "operatorId": "Operator ID",
       "status": "Status"
     }
+  },
+  "passenger": {
+    "eyebrow": "My journeys",
+    "title": "My Trips",
+    "refresh": "Refresh",
+    "back": "Back to Dashboard",
+    "empty": "You have no trips yet.",
+    "cols": {
+      "status": "Status",
+      "fare": "Fare",
+      "started": "Started",
+      "completed": "Completed",
+      "device": "Device"
+    }
   }
 }

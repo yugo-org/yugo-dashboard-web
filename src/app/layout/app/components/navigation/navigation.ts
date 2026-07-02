@@ -150,6 +150,13 @@ export class Navigation {
         items: [
           { title: 'Users', key: 'navigation.users', url: '/users', icon: 'lucideUsers', roles: ADMIN_ROLES },
           {
+            title: 'My Trips',
+            key: 'navigation.myTrips',
+            url: '/trips',
+            icon: 'lucideRoute',
+            roles: PASSENGER_ROLES,
+          },
+          {
             title: 'Transactions',
             key: 'navigation.transactions',
             url: '/transactions',

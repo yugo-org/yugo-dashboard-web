@@ -52,9 +52,9 @@
       }
     },
     "tabs": {
-    "wallets": "Wallets",
-    "ledger": "Ledger"
-  }
+      "wallets": "Wallets",
+      "ledger": "Ledger"
+    }
   },
   "detail": {
     "eyebrow": "Wallet detail",
@@ -79,6 +79,48 @@
     },
     "emptyValue": "Not provided",
     "empty": "No wallet data returned."
+  },
+  "passenger": {
+    "eyebrow": "My wallet",
+    "title": "My Wallet",
+    "refresh": "Refresh",
+    "back": "Back to Dashboard",
+    "balance": {
+      "title": "Balance",
+      "subtitle": "Available to spend",
+      "error": "Could not load balance",
+      "notActive": "Wallet not active yet. Top up to get started."
+    },
+    "topup": {
+      "title": "Top up",
+      "hint": "Add funds to your wallet via Khalti.",
+      "amountLabel": "Amount (NPR)",
+      "amountPlaceholder": "e.g. 500",
+      "submit": "Top up",
+      "payWithKhalti": "Pay with Khalti",
+      "redirecting": "Redirecting to Khalti…",
+      "secure": "Secure payment powered by Khalti."
+    },
+    "hold": {
+      "title": "Travel hold",
+      "hint": "Lock funds for offline boarding. Present the token to the conductor.",
+      "amountLabel": "Amount (NPR)",
+      "amountPlaceholder": "e.g. 200",
+      "validityLabel": "Valid (hrs)",
+      "submit": "Create hold",
+      "expiresAt": "Expires",
+      "tokenLabel": "Hold token",
+      "tokenHint": "Show this to the conductor at boarding."
+    },
+    "transactions": {
+      "title": "Recent transactions",
+      "empty": "No transactions yet.",
+      "cols": {
+        "type": "Type",
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date"
+      }
+    }
   }
-  
 }

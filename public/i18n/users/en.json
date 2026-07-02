@@ -187,5 +187,41 @@
     "completed": "Completed",
     "yes": "Yes",
     "no": "No"
+  },
+  "verification": {
+    "eyebrow": "KYC review",
+    "title": "Verification Requests",
+    "back": "Back to Users",
+    "loading": "Loading verification requests…",
+    "empty": "No verification requests found.",
+    "docs": "docs",
+    "review": "Review",
+    "filters": {
+      "ALL": "All",
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "cols": {
+      "type": "Type",
+      "documents": "Documents",
+      "status": "Status",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "detail": {
+      "title": "Review request",
+      "view": "View",
+      "reviewed": "This request has already been reviewed.",
+      "remarksLabel": "Remarks (optional)",
+      "remarksPlaceholder": "Add a note for this decision…",
+      "approve": "Approve",
+      "reject": "Reject"
+    }
   }
 }

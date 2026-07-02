@@ -5,7 +5,7 @@ export default [
   {
     path: '',
     providers: [provideTranslocoScope('trips')],
-    loadComponent: () => import('./page'),
+    loadComponent: () => import('./trips-dispatch'),
   },
   {
     path: ':tripId',

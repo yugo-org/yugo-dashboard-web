@@ -14,6 +14,37 @@ export interface WalletTransaction {
   createdAt: string;
 }
 
+export interface WalletBalance {
+  balance: number;
+  currency: string;
+}
+
+export interface TopupRequest {
+  amount: number;
+}
+
+export interface TopupResponse extends WalletTransaction {
+  paymentUrl?: string | null;
+}
+
+export type TravelHoldStatus = 'ACTIVE' | 'SETTLED' | 'EXPIRED' | 'REVOKED' | string;
+
+export interface TravelHold {
+  holdId: string;
+  lockedAmount: number;
+  remainingAmount: number;
+  settledAmount: number;
+  status: TravelHoldStatus;
+  expiresAt: string;
+  createdAt: string;
+  holdToken?: string | null;
+}
+
+export interface CreateHoldRequest {
+  amount: number;
+  validityHours?: number;
+}
+
 export interface Wallet {
   id: string;
   userId: string;

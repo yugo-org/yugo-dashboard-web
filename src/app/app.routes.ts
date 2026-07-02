@@ -92,7 +92,7 @@ export const routes: Routes = [
         title: 'trips',
         data: {
           breadcrumb: 'navigation.trips',
-          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER'],
+          roles: ['ADMIN', 'OPERATOR', 'ORG_OWNER', 'ORG_MANAGER', 'CONDUCTOR', 'DRIVER', 'PASSENGER'],
         },
         canActivate: [roleGuard],
         loadChildren: () => import('./features/trips/routes'),
@@ -132,6 +132,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/audit/routes'),
       },
 
+      {
+        path: 'profile',
+        title: 'profile',
+        data: { breadcrumb: 'navigation.profile' },
+        loadChildren: () => import('./features/profile/routes'),
+      },
       {
         path: 'settings',
         title: 'settings',

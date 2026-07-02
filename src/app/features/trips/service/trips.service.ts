@@ -22,6 +22,17 @@ export class TripsService {
     return this.getTrips({ ...params, userId });
   }
 
+  /**
+   * Authenticated passenger's own trip history.
+   * Backend `GET /api/v1/trips` auto-scopes to the caller's own trips when
+   * X-User-Role is PASSENGER (userId/vehicleId filters are ignored server-side).
+   */
+  getMyTrips(params?: TripPageParams) {
+    return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips`, {
+      params: this.pageParams(params),
+    });
+  }
+
   getActiveTrip(userId: string) {
     return this._http.get<PageResponse<PassengerTrip>>(`${this._base}/trips`, {
       params: this.pageParams({ userId, status: 'STARTED', page: 0, size: 1, sort: 'startedAt,desc' }),

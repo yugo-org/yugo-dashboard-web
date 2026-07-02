@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth-service';
 import { Language, LanguageService } from '@core/config/language-service';
 import { ThemeService } from '@core/config/theme-service';
@@ -25,7 +26,15 @@ import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
 @Component({
   selector: 'adm-user',
-  imports: [HlmSidebarImports, HlmAvatarImports, NgIcon, HlmDropdownMenuImports, HlmBadgeImports, TranslocoModule],
+  imports: [
+    HlmSidebarImports,
+    HlmAvatarImports,
+    NgIcon,
+    HlmDropdownMenuImports,
+    HlmBadgeImports,
+    TranslocoModule,
+    RouterLink,
+  ],
   templateUrl: './user.html',
   providers: [
     provideIcons({

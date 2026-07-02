@@ -1,24 +1,64 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { PageResponse } from '@shared/models/route-stop';
 import {
+  CreateHoldRequest,
   LedgerEntry,
   OperatorBalanceSummary,
-  PlatformLedgerFilterParams,
   PlatformLedgerEntry,
+  PlatformLedgerFilterParams,
   PlatformLedgerSummary,
   PlatformRevenueSummary,
+  TopupRequest,
+  TopupResponse,
+  TravelHold,
   Wallet,
+  WalletBalance,
   WalletTransaction,
-  WalletTransactionDetail
+  WalletTransactionDetail,
 } from '@shared/models/wallet';
-import { PageResponse } from '@shared/models/route-stop';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class WalletsService {
   private readonly _http = inject(HttpClient);
   private readonly _base = `${environment.apiBase}/api/v1/wallets`;
+  private readonly _holdBase = `${environment.apiBase}/api/v1/wallet`;
   private readonly _ledgerBase = `${environment.apiBase}/api/v1/ledger`;
+
+  // ---- Passenger (self) endpoints ----
+
+  getBalance() {
+    return this._http.get<WalletBalance>(`${this._base}/balance`);
+  }
+
+  getUserTransactions(params?: { page?: number; size?: number; sort?: string }) {
+    return this._http.get<PageResponse<WalletTransaction>>(`${this._base}/transactions/user`, {
+      params: {
+        page: String(params?.page ?? 0),
+        size: String(params?.size ?? 20),
+        sort: params?.sort ?? 'createdAt,desc',
+      },
+    });
+  }
+
+  topup(payload: TopupRequest) {
+    const idempotencyKey =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    return this._http.post<TopupResponse>(`${this._base}/topup`, payload, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+  }
+
+  createHold(payload: CreateHoldRequest) {
+    return this._http.post<TravelHold>(`${this._holdBase}/holds`, payload);
+  }
+
+  getHold(holdId: string) {
+    return this._http.get<TravelHold>(`${this._holdBase}/holds/${holdId}`);
+  }
 
   getTransactions(params?: { page?: number; size?: number; sort?: string }) {
     return this._http.get<PageResponse<WalletTransaction>>(`${this._base}/transactions`, {
@@ -31,8 +71,8 @@ export class WalletsService {
   }
 
   getTransaction(transactionId: string) {
-  return this._http.get<WalletTransactionDetail>(`${this._base}/transactions/${transactionId}`);
-}
+    return this._http.get<WalletTransactionDetail>(`${this._base}/transactions/${transactionId}`);
+  }
 
   getWallets(params?: { page?: number; size?: number; sort?: string }) {
     return this._http.get<PageResponse<Wallet>>(this._base, {
@@ -47,7 +87,6 @@ export class WalletsService {
   getWalletByUserId(userId: string) {
     return this._http.get<Wallet>(`${this._base}/${userId}`);
   }
-
 
   getLedgerEntries(params?: { page?: number; size?: number; sort?: string }) {
     return this._http.get<PageResponse<LedgerEntry>>(`${this._base}/ledgers`, {
@@ -66,9 +105,12 @@ export class WalletsService {
   }
 
   getPlatformLedgerSummary(params?: { from?: string; to?: string }) {
-    return this._http.get<PlatformLedgerSummary | OperatorBalanceSummary | PlatformRevenueSummary>(`${this._ledgerBase}/summary`, {
-      params: this.cleanParams(params ?? {}),
-    });
+    return this._http.get<PlatformLedgerSummary | OperatorBalanceSummary | PlatformRevenueSummary>(
+      `${this._ledgerBase}/summary`,
+      {
+        params: this.cleanParams(params ?? {}),
+      }
+    );
   }
 
   private cleanParams<T extends object>(params: T): Record<string, string> {

@@ -6,7 +6,7 @@ export default [
   {
     path: '',
     providers: [provideTranslocoScope('wallet')],
-    loadComponent: () => import('./page'),
+    loadComponent: () => import('./wallet-dispatch'),
   },
   {
     path: ':userId',

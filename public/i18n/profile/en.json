@@ -1,0 +1,72 @@
+{
+  "eyebrow": "My account",
+  "title": "Profile",
+  "back": "Back to Dashboard",
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "fields": {
+    "phone": "Phone",
+    "verification": "Verification",
+    "verificationUnknown": "Not verified",
+    "userType": "Account type",
+    "userId": "User ID"
+  },
+  "userType": {
+    "REGULAR": "Regular",
+    "STUDENT": "Student",
+    "ELDERLY": "Elderly",
+    "DISABLED": "Disabled"
+  },
+  "password": {
+    "title": "Change password",
+    "hint": "We'll send a one-time code to your phone to confirm the change.",
+    "request": "Send verification code",
+    "otpLabel": "Verification code",
+    "otpPlaceholder": "6-digit code",
+    "newLabel": "New password",
+    "newPlaceholder": "New password",
+    "minHint": "At least 6 characters.",
+    "submit": "Update password",
+    "resend": "Resend code"
+  },
+  "kyc": {
+    "title": "Identity verification (KYC)",
+    "hint": "Verify your identity to unlock higher wallet limits and fare discounts.",
+    "verified": "Your identity is verified.",
+    "pending": "Verification submitted. We'll review your documents shortly.",
+    "requestTypeLabel": "What are you verifying?",
+    "requestTypeHint": "Choose the verification that matches your discount eligibility.",
+    "requestTypes": {
+      "IDENTITY_VERIFICATION": "General identity",
+      "STUDENT_DISCOUNT": "Student (fare discount)",
+      "SENIOR_DISCOUNT": "Senior citizen (fare discount)",
+      "DISABILITY_DISCOUNT": "Disability (fare discount)"
+    },
+    "step1": {
+      "title": "Upload documents"
+    },
+    "step2": {
+      "title": "Submit request",
+      "needDocs": "Upload at least one document above to continue.",
+      "ready": "Your documents are ready. Submit for review."
+    },
+    "docTypeLabel": "Document type",
+    "fileLabel": "Document file",
+    "docTypes": {
+      "CITIZENSHIP": "Citizenship",
+      "PASSPORT": "Passport",
+      "DRIVER_LICENSE": "Driver license",
+      "STUDENT_ID": "Student ID",
+      "SENIOR_CITIZEN_ID": "Senior citizen ID",
+      "DISABILITY_CERTIFICATE": "Disability certificate",
+      "PHOTO": "Photo",
+      "OTHER": "Other"
+    },
+    "upload": "Upload",
+    "uploaded": "Uploaded documents",
+    "document": "Document",
+    "submit": "Submit for verification"
+  }
+}

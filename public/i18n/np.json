@@ -103,7 +103,9 @@
     "other": "अन्य",
     "notFound": "पृष्ठ फेला परेन",
     "unauthorized": "अनधिकृत",
-    "serviceUnavailable": "सेवा उपलब्ध छैन"
+    "serviceUnavailable": "सेवा उपलब्ध छैन",
+    "myTrips": "मेरा यात्राहरू",
+    "profile": "प्रोफाइल"
   },
   "pagination": {
     "itemsPerPage": "प्रति पृष्ठ वस्तुहरू",
@@ -206,8 +208,14 @@
       "plannerLink": "यात्रा योजना",
       "newRoute": "नयाँ मार्ग",
       "stats": {
-        "routes": { "title": "मार्गहरू", "description": "/api/v1/routes बाट लोड भयो" },
-        "activeRoutes": { "title": "सक्रिय मार्गहरू", "description": "हाल यात्राका लागि उपलब्ध" }
+        "routes": {
+          "title": "मार्गहरू",
+          "description": "/api/v1/routes बाट लोड भयो"
+        },
+        "activeRoutes": {
+          "title": "सक्रिय मार्गहरू",
+          "description": "हाल यात्राका लागि उपलब्ध"
+        }
       },
       "routesPanel": {
         "title": "मार्गहरू",
