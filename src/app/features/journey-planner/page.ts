@@ -71,11 +71,12 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
     <div *transloco="let t; prefix: 'journeyPlanner.page'" class="@container/main flex flex-1 flex-col">
       <section
         class="grid grid-cols-1 gap-4 transition-[grid-template-columns]"
-        [class]="sidebarCollapsed() ? 'xl:grid-cols-[56px_minmax(0,1fr)]' : 'xl:grid-cols-[340px_minmax(0,1fr)]'"
+        [class.xl:grid-cols-[340px_minmax(0,1fr)]]="!sidebarCollapsed()"
+        [class.xl:grid-cols-[56px_minmax(0,1fr)]]="sidebarCollapsed()"
       >
         <aside class="bg-background flex max-h-none flex-col rounded-lg border xl:max-h-[calc(100vh-120px)]">
           @if (sidebarCollapsed()) {
-            <div class="flex h-full min-h-[320px] flex-col items-center gap-2 p-2">
+            <div class="flex h-full min-h-80 flex-col items-center gap-2 p-2">
               <button
                 type="button"
                 hlmBtn
@@ -329,7 +330,7 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
         <div class="flex min-w-0 flex-col gap-4">
           <section class="bg-background relative overflow-hidden rounded-lg border p-2">
             <div
-              class="bg-background/95 absolute top-4 left-14 z-[500] max-w-[calc(100%-8rem)] rounded-md border px-3 py-1.5 shadow-sm backdrop-blur"
+              class="bg-background/95 absolute top-4 left-14 z-500 max-w-[calc(100%-8rem)] rounded-md border px-3 py-1.5 shadow-sm backdrop-blur"
             >
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-muted-foreground">{{
@@ -353,7 +354,7 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
 
             @if (journeys().length) {
               <aside
-                class="bg-background/98 absolute top-4 right-4 z-[520] flex max-h-[calc(100%-2rem)] w-[min(360px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
+                class="bg-background/98 absolute top-4 right-4 z-520 flex max-h-[calc(100%-2rem)] w-[min(360px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
               >
                 @if (showJourneyDetail() && selectedJourney(); as journey) {
                   <div class="border-b p-3">
