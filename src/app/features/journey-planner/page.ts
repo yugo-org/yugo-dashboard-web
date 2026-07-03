@@ -28,6 +28,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { catchError, forkJoin, map, of } from 'rxjs';
 
@@ -69,45 +70,63 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
   template: `
     <div *transloco="let t; prefix: 'journeyPlanner.page'" class="@container/main flex flex-1 flex-col">
       <section
-        class="grid grid-cols-1 gap-4 transition-[grid-template-columns] xl:grid-cols-[340px_minmax(0,1fr)]"
-        [class.xl:grid-cols-[96px_minmax(0,1fr)]]="sidebarCollapsed()"
+        class="grid grid-cols-1 gap-4 transition-[grid-template-columns]"
+        [class]="sidebarCollapsed() ? 'xl:grid-cols-[56px_minmax(0,1fr)]' : 'xl:grid-cols-[340px_minmax(0,1fr)]'"
       >
         <aside class="bg-background flex max-h-none flex-col rounded-lg border xl:max-h-[calc(100vh-120px)]">
           @if (sidebarCollapsed()) {
-            <div class="flex h-full min-h-[420px] flex-col items-center gap-3 p-3">
+            <div class="flex h-full min-h-[320px] flex-col items-center gap-2 p-2">
               <button
                 type="button"
                 hlmBtn
                 size="icon-sm"
-                variant="outline"
+                variant="ghost"
+                class="hover:border-border hover:bg-muted hover:shadow-sm"
                 [title]="t('selection.expand')"
                 (click)="sidebarCollapsed.set(false)"
               >
-                <ng-icon name="lucidePanelLeftOpen" />
+                <ng-icon name="lucidePanelLeftOpen" class="size-4" />
               </button>
-              <div class="w-full rounded-md border p-2 text-center">
-                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
-                  {{ t('selection.origin') }}
-                </p>
-                <p class="mt-1 truncate text-xs font-semibold">{{ originStop()?.name || '-' }}</p>
-              </div>
-              <div class="w-full rounded-md border p-2 text-center">
-                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
-                  {{ t('selection.destination') }}
-                </p>
-                <p class="mt-1 truncate text-xs font-semibold">{{ destinationStop()?.name || '-' }}</p>
-              </div>
-              <div class="w-full rounded-md border p-2 text-center">
-                <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
-                  {{ t('preference.label') }}
-                </p>
-                <p class="mt-1 truncate text-xs font-semibold">{{ t('preference.options.' + preference()) }}</p>
-              </div>
+              <div class="bg-border h-px w-6"></div>
+              <button
+                type="button"
+                hlmBtn
+                size="icon-sm"
+                variant="ghost"
+                class="hover:border-border hover:bg-emerald-500/10 hover:shadow-sm"
+                [title]="t('selection.origin') + ': ' + (originStop()?.name || '-')"
+                (click)="sidebarCollapsed.set(false)"
+              >
+                <ng-icon name="lucideMapPin" class="size-4 text-emerald-600" />
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                size="icon-sm"
+                variant="ghost"
+                class="hover:border-border hover:bg-destructive/10 hover:shadow-sm"
+                [title]="t('selection.destination') + ': ' + (destinationStop()?.name || '-')"
+                (click)="sidebarCollapsed.set(false)"
+              >
+                <ng-icon name="lucideMapPin" class="text-destructive size-4" />
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                size="icon-sm"
+                variant="ghost"
+                class="hover:border-border hover:bg-muted hover:shadow-sm"
+                [title]="t('preference.label') + ': ' + t('preference.options.' + preference())"
+                (click)="sidebarCollapsed.set(false)"
+              >
+                <ng-icon name="lucideClock3" class="size-4" />
+              </button>
               <button
                 type="button"
                 hlmBtn
                 size="icon-sm"
                 class="mt-auto"
+                [title]="t('actions.find')"
                 [disabled]="!canSubmit() || isLoading()"
                 (click)="planJourney()"
               >
@@ -310,10 +329,9 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
         <div class="flex min-w-0 flex-col gap-4">
           <section class="bg-background relative overflow-hidden rounded-lg border p-2">
             <div
-              class="bg-background/95 absolute top-4 left-4 z-[500] max-w-[calc(100%-2rem)] rounded-md border px-3 py-2 shadow-sm backdrop-blur"
+              class="bg-background/95 absolute top-4 left-14 z-[500] max-w-[calc(100%-8rem)] rounded-md border px-3 py-1.5 shadow-sm backdrop-blur"
             >
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-semibold">{{ t('map.title') }}</span>
                 <span class="text-muted-foreground">{{
                   t('map.description', { target: t('selection.' + activeSelection()) })
                 }}</span>
@@ -335,67 +353,67 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
 
             @if (journeys().length) {
               <aside
-                class="bg-background/98 absolute top-4 right-4 z-[520] flex max-h-[calc(100%-2rem)] w-[min(460px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
+                class="bg-background/98 absolute top-4 right-4 z-[520] flex max-h-[calc(100%-2rem)] w-[min(360px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
               >
                 @if (showJourneyDetail() && selectedJourney(); as journey) {
-                  <div class="border-b p-4">
+                  <div class="border-b p-3">
                     <button
                       type="button"
-                      class="text-muted-foreground hover:text-foreground mb-3 flex items-center gap-2 text-sm font-semibold"
+                      class="text-muted-foreground hover:text-foreground mb-2 flex items-center gap-1.5 text-xs font-semibold"
                       (click)="hideJourneyDetail()"
                     >
-                      <ng-icon name="lucideArrowRight" class="size-4 rotate-180" />
+                      <ng-icon name="lucideArrowRight" class="size-3.5 rotate-180" />
                       {{ t('results.backToResults') }}
                     </button>
 
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-start justify-between gap-3">
                       <div>
-                        <p class="text-muted-foreground text-xs font-semibold">
+                        <p class="text-muted-foreground text-[11px] font-semibold">
                           {{ t('results.option', { number: journey.rank ?? selectedJourneyIndex()! + 1 }) }}
                         </p>
-                        <div class="mt-1 flex items-end gap-1">
-                          <span class="text-3xl font-semibold tracking-tight">{{ journeyDuration(journey) }}</span>
-                          <span class="text-muted-foreground pb-1 text-sm font-medium">{{ t('results.minutes') }}</span>
+                        <div class="mt-0.5 flex items-end gap-1">
+                          <span class="text-2xl font-semibold tracking-tight">{{ journeyDuration(journey) }}</span>
+                          <span class="text-muted-foreground pb-0.5 text-xs font-medium">{{ t('results.minutes') }}</span>
                         </div>
-                        <p class="text-muted-foreground mt-1 text-sm">
+                        <p class="text-muted-foreground mt-0.5 text-xs">
                           {{ transferCount(journey) }} {{ t('results.transfers') }} · {{ rideCount(journey) }}
                           {{ t('results.rides') }}
                         </p>
                       </div>
                       <div class="text-right">
-                        <p class="text-2xl font-semibold">NPR {{ journeyFare(journey).toFixed(0) }}</p>
-                        <p class="text-muted-foreground text-[11px] font-bold tracking-[0.08em] uppercase">
+                        <p class="text-lg font-semibold">NPR {{ journeyFare(journey).toFixed(0) }}</p>
+                        <p class="text-muted-foreground text-[10px] font-bold tracking-[0.08em] uppercase">
                           {{ t('results.totalFare') }}
                         </p>
-                        <span hlmBadge variant="outline" class="mt-2">{{ journey.confidence || 'DEFAULT' }}</span>
+                        <span hlmBadge variant="outline" class="mt-1.5">{{ journey.confidence || 'DEFAULT' }}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div class="min-h-0 overflow-auto p-4">
-                    <div class="relative flex flex-col gap-4">
-                      <div class="bg-border absolute top-4 bottom-4 left-[15px] w-px"></div>
+                  <div class="min-h-0 overflow-auto p-3">
+                    <div class="relative flex flex-col gap-3">
+                      <div class="bg-border absolute top-3 bottom-3 left-3.25 w-px"></div>
                       @for (leg of journey.legs; track $index) {
-                        <div class="relative grid grid-cols-[32px_minmax(0,1fr)_auto] gap-3">
-                          <div class="bg-background z-10 flex size-8 items-center justify-center rounded-full border">
-                            <ng-icon [name]="legIcon(leg)" class="text-primary size-4" />
+                        <div class="relative grid grid-cols-[28px_minmax(0,1fr)_auto] gap-2.5">
+                          <div class="bg-background z-10 flex size-7 items-center justify-center rounded-full border">
+                            <ng-icon [name]="legIcon(leg)" class="text-primary size-3.5" />
                           </div>
                           <div class="min-w-0 pb-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                              <span hlmBadge variant="outline">{{ legType(leg) }}</span>
-                              <span class="font-semibold">{{ legTitle(leg) }}</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span hlmBadge variant="outline" class="text-[10px]">{{ legType(leg) }}</span>
+                              <span class="text-sm font-semibold">{{ legTitle(leg) }}</span>
                             </div>
                             @if (legType(leg) === 'TRANSFER') {
-                              <p class="text-muted-foreground mt-1 text-sm">
+                              <p class="text-muted-foreground mt-0.5 text-xs">
                                 {{ t('results.wait') }} {{ waitMinutes(leg) }} {{ t('results.minutes') }}
                               </p>
                             } @else {
-                              <p class="mt-1 text-sm">
+                              <p class="mt-0.5 text-xs">
                                 <span class="text-muted-foreground">{{ legFrom(leg) }}</span>
-                                <ng-icon name="lucideArrowRight" class="text-muted-foreground mx-1 inline-block size-3.5" />
+                                <ng-icon name="lucideArrowRight" class="text-muted-foreground mx-1 inline-block size-3" />
                                 <span class="text-muted-foreground">{{ legTo(leg) }}</span>
                               </p>
-                              <div class="bg-muted/30 text-muted-foreground mt-2 rounded border px-3 py-2 text-xs">
+                              <div class="bg-muted/30 text-muted-foreground mt-1.5 rounded border px-2 py-1 text-[11px]">
                                 {{ legDuration(leg) }} {{ t('results.minutes') }} · NPR {{ legFare(leg).toFixed(0) }}
                                 @if (leg.etaTier || leg.etaSource) {
                                   · {{ leg.etaTier || leg.etaSource }}
@@ -403,28 +421,28 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                               </div>
                             }
                           </div>
-                          <span class="pt-1 text-sm font-medium">{{ legDuration(leg) }}m</span>
+                          <span class="pt-0.5 text-xs font-medium">{{ legDuration(leg) }}m</span>
                         </div>
                       }
                     </div>
                   </div>
 
-                  <div class="border-t p-4">
-                    <button type="button" hlmBtn class="w-full">
-                      <ng-icon name="lucideShare2" />
+                  <div class="border-t p-3">
+                    <button type="button" hlmBtn size="sm" class="w-full">
+                      <ng-icon name="lucideShare2" class="size-4" />
                       {{ t('results.share') }}
                     </button>
                   </div>
                 } @else {
-                  <div class="border-b p-4">
+                  <div class="border-b p-3">
                     <div class="flex items-center justify-between gap-3">
                       <div>
-                        <p class="text-xl font-semibold">{{ t('results.optionsTitle') }}</p>
-                        <p class="text-muted-foreground mt-1 text-sm">
+                        <p class="text-base font-semibold">{{ t('results.optionsTitle') }}</p>
+                        <p class="text-muted-foreground text-xs">
                           {{ t('results.count', { count: journeys().length }) }}
                         </p>
                       </div>
-                      <span class="text-muted-foreground text-xl font-semibold">{{ journeys().length }}</span>
+                      <span class="text-muted-foreground text-base font-semibold">{{ journeys().length }}</span>
                     </div>
                   </div>
 
@@ -433,28 +451,28 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                       @for (journey of journeys(); track $index) {
                         <button
                           type="button"
-                          class="hover:bg-muted/60 flex w-full flex-col gap-3 px-5 py-4 text-left transition"
+                          class="hover:bg-muted/60 flex w-full flex-col gap-2 px-3 py-3 text-left transition"
                           [class.bg-primary/10]="selectedJourneyIndex() === $index"
                           (click)="selectJourney($index)"
                         >
                           <div class="flex items-center justify-between gap-3">
-                            <span class="text-lg font-semibold">{{
+                            <span class="text-sm font-semibold">{{
                               t('results.option', { number: journey.rank ?? $index + 1 })
                             }}</span>
-                            <span class="rounded-full border px-3 py-1 text-sm font-semibold">
+                            <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold">
                               NPR {{ journeyFare(journey).toFixed(0) }}
                             </span>
                           </div>
-                          <div class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+                          <div class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                             <span>{{ journeyDuration(journey) }} {{ t('results.minutes') }}</span>
                             <span>·</span>
                             <span>{{ transferCount(journey) }} {{ t('results.transfers') }}</span>
                             <span>·</span>
                             <span>{{ rideCount(journey) }} {{ t('results.rides') }}</span>
                           </div>
-                          <div class="flex items-center gap-1.5 overflow-hidden text-xs">
+                          <div class="flex items-center gap-1.5 overflow-hidden text-[11px]">
                             @for (leg of rideLegs(journey).slice(0, 4); track $index) {
-                              <span class="bg-muted truncate rounded px-2 py-1 font-medium">{{ legTitle(leg) }}</span>
+                              <span class="bg-muted truncate rounded px-1.5 py-0.5 font-medium">{{ legTitle(leg) }}</span>
                             }
                           </div>
                         </button>
@@ -476,6 +494,16 @@ export default class JourneyPlannerPage {
   private readonly _stopsService = inject(StopsService);
   private readonly _routesService = inject(RoutesService);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _appSidebar = inject(HlmSidebarService);
+
+  constructor() {
+    // Give the map maximum room: collapse the app sidebar while on this page, restore on leave.
+    const wasOpen = this._appSidebar.open();
+    if (wasOpen && !this._appSidebar.isMobile()) this._appSidebar.setOpen(false);
+    this._destroyRef.onDestroy(() => {
+      if (wasOpen) this._appSidebar.setOpen(true);
+    });
+  }
 
   protected readonly PREFERENCES = PREFERENCES;
 
