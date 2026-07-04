@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, map, of, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface PlaceSearchResult {
   place_id: number;
@@ -23,10 +24,29 @@ export interface PlaceSearchResult {
   };
 }
 
+// Shape returned by our backend places proxy (Baato + OSM fallback).
+interface ProxyPlace {
+  placeId: number | null;
+  name: string;
+  address: string | null;
+  lat: number | null;
+  lon: number | null;
+}
+
+function toResult(p: ProxyPlace): PlaceSearchResult {
+  return {
+    place_id: p.placeId ?? 0,
+    display_name: p.address ? `${p.name}, ${p.address}` : p.name,
+    lat: p.lat != null ? String(p.lat) : '',
+    lon: p.lon != null ? String(p.lon) : '',
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class PlaceSearchService {
   private readonly _http = inject(HttpClient);
-  private readonly _base = 'https://nominatim.openstreetmap.org/search';
+  // Our own proxy — keeps the Baato key server-side; falls back to OSM there too.
+  private readonly _base = `${environment.apiBase}/api/v1/places`;
   private readonly _cache = new Map<string, PlaceSearchResult[]>();
 
   searchPlaces(query: string): Observable<PlaceSearchResult[]> {
@@ -36,17 +56,20 @@ export class PlaceSearchService {
     if (cached) return of(cached);
 
     return this._http
-      .get<PlaceSearchResult[]>(this._base, {
-        params: {
-          q: normalizedQuery,
-          format: 'jsonv2',
-          addressdetails: '1',
-          'accept-language': 'en,ne',
-          countrycodes: 'np',
-          limit: '8',
-          bounded: '0',
-        },
-      })
-      .pipe(tap((results) => this._cache.set(cacheKey, results)));
+      .get<ProxyPlace[]>(`${this._base}/search`, { params: { q: normalizedQuery } })
+      .pipe(
+        map((results) => (results ?? []).map(toResult)),
+        tap((results) => this._cache.set(cacheKey, results)),
+      );
+  }
+
+  /**
+   * Resolve a proxy place to coordinates. Baato search results carry no coords —
+   * call this when the user picks one. Returns [lat, lon] or null.
+   */
+  resolvePlace(placeId: number): Observable<[number, number] | null> {
+    return this._http
+      .get<ProxyPlace>(`${this._base}/resolve`, { params: { placeId } })
+      .pipe(map((p) => (p && p.lat != null && p.lon != null ? [p.lat, p.lon] : null)));
   }
 }

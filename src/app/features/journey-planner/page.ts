@@ -652,13 +652,39 @@ export default class JourneyPlannerPage {
     const role = this.activeSelection();
     const lat = Number.parseFloat(place.lat);
     const lon = Number.parseFloat(place.lon);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+
+    // OSM-fallback results already carry coordinates; Baato results don't — resolve them.
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      this.resolvingPlaceId.set(place.place_id);
+      this.resolveNearestStop(role, lat, lon, this.placeTitle(place), () => this.resolvingPlaceId.set(null));
+      return;
+    }
+
+    if (!place.place_id) {
       toast.error('Selected place has invalid coordinates.');
       return;
     }
 
     this.resolvingPlaceId.set(place.place_id);
-    this.resolveNearestStop(role, lat, lon, this.placeTitle(place), () => this.resolvingPlaceId.set(null));
+    this._placeSearchService
+      .resolvePlace(place.place_id)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: (coords) => {
+          if (!coords) {
+            toast.error('Could not resolve that place.');
+            this.resolvingPlaceId.set(null);
+            return;
+          }
+          this.resolveNearestStop(role, coords[0], coords[1], this.placeTitle(place), () =>
+            this.resolvingPlaceId.set(null),
+          );
+        },
+        error: () => {
+          toast.error('Could not resolve that place.');
+          this.resolvingPlaceId.set(null);
+        },
+      });
   }
 
   protected selectMapPoint(role: SelectionRole, lat: number, lon: number): void {
