@@ -514,6 +514,9 @@ export default class JourneyPlannerPage {
   protected readonly activeSelection = signal<SelectionRole>('origin');
   protected readonly originStop = signal<Stop | null>(null);
   protected readonly destinationStop = signal<Stop | null>(null);
+  // Raw destination point when the user picked a place/map/location (not a stop directly).
+  // Sent as coordinates so the backend adds a walking leg from the alighting stop to here.
+  protected readonly destinationPoint = signal<{ lat: number; lon: number } | null>(null);
   protected readonly originPlaceQuery = signal('');
   protected readonly destinationPlaceQuery = signal('');
   protected readonly placeResults = signal<PlaceSearchResult[]>([]);
@@ -568,6 +571,8 @@ export default class JourneyPlannerPage {
     }
     this.destinationStop.set(stop);
     this.destinationPlaceQuery.set(stop.name);
+    // Direct stop pick → no free-form point; plan to the exact stop.
+    this.destinationPoint.set(null);
     this.clearJourneyResults();
   }
 
@@ -578,6 +583,7 @@ export default class JourneyPlannerPage {
     } else {
       this.destinationStop.set(null);
       this.destinationPlaceQuery.set('');
+      this.destinationPoint.set(null);
     }
     this.journeys.set([]);
     this.selectedJourneyIndex.set(null);
@@ -713,10 +719,15 @@ export default class JourneyPlannerPage {
     this.isLoading.set(true);
     this.searched.set(true);
 
+    const destPoint = this.destinationPoint();
     this._journeyPlannerService
       .planJourney({
         originStopId: origin.stopId,
-        destinationStopId: destination.stopId,
+        // Free-form destination → send coordinates (adds an egress walk to the point);
+        // exact stop pick → send the stop id.
+        ...(destPoint
+          ? { destLat: destPoint.lat, destLon: destPoint.lon }
+          : { destinationStopId: destination.stopId }),
         preference: this.preference(),
       })
       .pipe(takeUntilDestroyed(this._destroyRef))
@@ -899,6 +910,8 @@ export default class JourneyPlannerPage {
           if (role === 'origin') {
             this.originPlaceQuery.set(sourceLabel);
           } else {
+            // Keep the user's actual point so the plan can walk from the stop to it.
+            this.destinationPoint.set({ lat, lon });
             this.destinationPlaceQuery.set(sourceLabel);
           }
           toast.info('Nearest stop selected', {
