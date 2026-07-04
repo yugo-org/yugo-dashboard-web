@@ -136,6 +136,7 @@ export class Navigation {
         label: 'navigation.operations',
         items: [
           { title: 'Fleet Operations', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus', roles: OPERATIONS_ROLES },
+          { title: 'Live Tracking', key: 'navigation.tracking', url: '/tracking', icon: 'lucideMap', roles: OPERATIONS_ROLES },
           {
             title: 'Conductors',
             key: 'navigation.conductors',

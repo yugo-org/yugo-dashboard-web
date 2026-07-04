@@ -117,6 +117,16 @@ export const routes: Routes = [
         loadChildren: () => import('./features/fleet/routes'),
       },
       {
+        path: 'tracking',
+        title: 'tracking',
+        data: {
+          breadcrumb: 'navigation.tracking',
+          roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+        },
+        canActivate: [roleGuard],
+        loadChildren: () => import('./features/tracking/routes'),
+      },
+      {
         path: 'conductors',
         title: 'conductors',
         data: {
