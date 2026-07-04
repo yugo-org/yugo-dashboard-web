@@ -24,9 +24,9 @@ export class TrackingService {
   private readonly _http = inject(HttpClient);
   private readonly _base = `${environment.apiBase}/api/v1/tracking`;
 
-  /** All active buses with last known position + online status. */
+  /** All active buses with last known position + online status (available to any user). */
   getFleet() {
-    return this._http.get<FleetStatus[]>(`${this._base}/buses`);
+    return this._http.get<FleetStatus[]>(`${this._base}/positions`);
   }
 
   /** Live positions of buses on a route (last 10 min). */

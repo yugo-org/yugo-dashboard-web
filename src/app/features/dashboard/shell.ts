@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { AuthRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth-service';
 import { AnalyticsService } from '@core/services/analytics.service';
@@ -74,6 +75,7 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
   selector: 'yugo-dashboard-shell',
   imports: [
     CommonModule,
+    RouterLink,
     NgIcon,
     TranslocoModule,
     HlmBadgeImports,
@@ -263,8 +265,22 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
 
           <article hlmCard>
             <div hlmCardHeader class="border-b">
-              <h2 hlmCardTitle class="text-xl font-semibold">{{ t('fleet.title') }}</h2>
-              <p hlmCardDescription>{{ t('fleet.description') }}</p>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 hlmCardTitle class="text-xl font-semibold">{{ t('fleet.title') }}</h2>
+                  <p hlmCardDescription>{{ t('fleet.description') }}</p>
+                </div>
+                <a
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  routerLink="/tracking"
+                  class="shrink-0 gap-1.5"
+                >
+                  <ng-icon name="lucideMapPinned" class="text-base" />
+                  Live map
+                </a>
+              </div>
             </div>
             <div hlmCardContent class="space-y-3 pt-4">
               @if (fleetResource.isLoading()) {

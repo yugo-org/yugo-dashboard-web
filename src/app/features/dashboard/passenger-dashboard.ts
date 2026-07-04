@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth-service';
 import { WalletsService } from '@core/services/wallets.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUpFromLine, lucideBus, lucideRoute, lucideWallet } from '@ng-icons/lucide';
+import { lucideArrowUpFromLine, lucideBus, lucideMapPinned, lucideRoute, lucideWallet } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -15,7 +15,7 @@ import { TripsService } from '../trips/service/trips.service';
 @Component({
   selector: 'yugo-passenger-dashboard',
   imports: [DatePipe, RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports],
-  providers: [provideIcons({ lucideWallet, lucideArrowUpFromLine, lucideRoute, lucideBus })],
+  providers: [provideIcons({ lucideWallet, lucideArrowUpFromLine, lucideRoute, lucideBus, lucideMapPinned })],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
       <header class="border-b pb-4">
@@ -67,6 +67,10 @@ import { TripsService } from '../trips/service/trips.service';
             <a routerLink="/routes" hlmBtn variant="outline" class="h-auto flex-col items-start gap-1 py-3">
               <ng-icon name="lucideRoute" size="18px" />
               <span class="font-medium">Routes & stops</span>
+            </a>
+            <a routerLink="/tracking" hlmBtn variant="outline" class="h-auto flex-col items-start gap-1 py-3">
+              <ng-icon name="lucideMapPinned" size="18px" />
+              <span class="font-medium">Live buses</span>
             </a>
           </div>
         </section>

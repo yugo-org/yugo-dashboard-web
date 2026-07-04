@@ -121,7 +121,7 @@ export const routes: Routes = [
         title: 'tracking',
         data: {
           breadcrumb: 'navigation.tracking',
-          roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+          roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER', 'PASSENGER'],
         },
         canActivate: [roleGuard],
         loadChildren: () => import('./features/tracking/routes'),
