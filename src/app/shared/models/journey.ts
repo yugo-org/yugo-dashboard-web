@@ -3,8 +3,14 @@ export type JourneyEtaSource = 'LIVE' | 'BASELINE' | 'SCHEDULED' | 'DEFAULT';
 export type JourneyLegType = 'RIDE' | 'TRANSFER' | 'WALK';
 
 export interface JourneyPlanRequest {
-  originStopId: string;
-  destinationStopId: string;
+  // Give a stop UUID, or lat/lon coordinates, per end. Origin snaps to its nearest stop;
+  // destination coordinates get a walking leg from the alighting stop to the point.
+  originStopId?: string;
+  destinationStopId?: string;
+  originLat?: number;
+  originLon?: number;
+  destLat?: number;
+  destLon?: number;
   preference?: JourneyPreference;
 }
 
@@ -14,6 +20,7 @@ export interface JourneyLeg {
   routeId?: string | null;
   routeCode?: string | null;
   routeName?: string | null;
+  operatorName?: string | null;
   boardStop?: string | null;
   boardStopId?: string | null;
   boardStopName?: string | null;

@@ -71,12 +71,12 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
     <div *transloco="let t; prefix: 'journeyPlanner.page'" class="@container/main flex flex-1 flex-col">
       <section
         class="grid grid-cols-1 gap-4 transition-[grid-template-columns]"
-        [class.xl:grid-cols-[340px_minmax(0,1fr)]]="!sidebarCollapsed()"
-        [class.xl:grid-cols-[56px_minmax(0,1fr)]]="sidebarCollapsed()"
+        [class.md:grid-cols-[340px_minmax(0,1fr)]]="!sidebarCollapsed()"
+        [class.md:grid-cols-[56px_minmax(0,1fr)]]="sidebarCollapsed()"
       >
-        <aside class="bg-background flex max-h-none flex-col rounded-lg border xl:max-h-[calc(100vh-120px)]">
+        <aside class="bg-background flex max-h-none flex-col rounded-lg border md:max-h-[calc(100vh-120px)]">
           @if (sidebarCollapsed()) {
-            <div class="flex h-full min-h-80 flex-col items-center gap-2 p-2">
+            <div class="flex h-full flex-row items-center justify-center gap-2 p-2 md:min-h-80 md:flex-col md:justify-start">
               <button
                 type="button"
                 hlmBtn
@@ -88,7 +88,7 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
               >
                 <ng-icon name="lucidePanelLeftOpen" class="size-4" />
               </button>
-              <div class="bg-border h-px w-6"></div>
+              <div class="bg-border h-6 w-px md:h-px md:w-6"></div>
               <button
                 type="button"
                 hlmBtn
@@ -126,7 +126,7 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                 type="button"
                 hlmBtn
                 size="icon-sm"
-                class="mt-auto"
+                class="ms-4 md:ms-0 md:mt-auto"
                 [title]="t('actions.find')"
                 [disabled]="!canSubmit() || isLoading()"
                 (click)="planJourney()"
@@ -403,6 +403,9 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                             <div class="flex flex-wrap items-center gap-1.5">
                               <span hlmBadge variant="outline" class="text-[10px]">{{ legType(leg) }}</span>
                               <span class="text-sm font-semibold">{{ legTitle(leg) }}</span>
+                              @if (legOperator(leg)) {
+                                <span class="text-muted-foreground text-xs">· {{ legOperator(leg) }}</span>
+                              }
                             </div>
                             @if (legType(leg) === 'TRANSFER') {
                               <p class="text-muted-foreground mt-0.5 text-xs">
@@ -793,6 +796,11 @@ export default class JourneyPlannerPage {
     if (this.legType(leg) === 'WALK') return 'lucideFootprints';
     if (this.legType(leg) === 'TRANSFER') return 'lucideArrowLeftRight';
     return 'lucideBus';
+  }
+
+  /** Operating company for a RIDE leg (e.g. "Sajha Yatayat"), or empty. */
+  protected legOperator(leg: JourneyLeg): string {
+    return this.legType(leg) === 'RIDE' ? (leg.operatorName ?? '') : '';
   }
 
   protected legFrom(leg: JourneyLeg): string {

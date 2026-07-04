@@ -315,19 +315,17 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
 
     return L.divIcon({
       html: `
-        <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="position:relative;width:30px;height:38px">
           ${
             label
-              ? `<div style="border:1px solid rgba(15,23,42,.12);background:#fff;color:#111827;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(15,23,42,.12);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._escapeHtml(label)}</div>`
+              ? `<div style="position:absolute;bottom:42px;left:50%;transform:translateX(-50%);border:1px solid rgba(15,23,42,.12);background:#fff;color:#111827;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(15,23,42,.12);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._escapeHtml(label)}</div>`
               : ''
           }
-          <div style="position:relative;width:30px;height:38px;display:flex;align-items:flex-start;justify-content:center">
-            <img src="${MAP_TAG_ICON}" alt="" style="width:30px;height:38px;display:block;filter:${filter} drop-shadow(0 3px 5px rgba(15,23,42,.22));" />
-          </div>
+          <img src="${MAP_TAG_ICON}" alt="" style="width:30px;height:38px;display:block;filter:${filter} drop-shadow(0 3px 5px rgba(15,23,42,.22));" />
         </div>
       `,
       className: '',
-      iconSize: [label ? 96 : 30, label ? 56 : 38],
+      iconSize: [30, 38],
       iconAnchor: [15, 38],
       popupAnchor: [0, -34],
     });
