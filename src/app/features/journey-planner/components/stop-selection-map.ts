@@ -50,6 +50,9 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
   public readonly activeSelection = input<SelectionRole>('origin');
   public readonly originStopId = input<string | null>(null);
   public readonly destinationStopId = input<string | null>(null);
+  // Free-form points (map pin / place / current location) that aren't an exact stop.
+  public readonly originPoint = input<{ lat: number; lon: number } | null>(null);
+  public readonly destinationPoint = input<{ lat: number; lon: number } | null>(null);
   public readonly journey = input<Journey | null>(null);
   public readonly routePaths = input<Record<string, string | null>>({});
   public readonly stopSelected = output<{ role: SelectionRole; stop: Stop }>();
@@ -69,6 +72,8 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
       this.activeSelection();
       this.originStopId();
       this.destinationStopId();
+      this.originPoint();
+      this.destinationPoint();
       this.journey();
       this.routePaths();
 
@@ -125,8 +130,17 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
     this._routeLayer.clearLayers();
     const stops = this.stops().filter((stop) => Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude));
     const routeBounds = this._renderJourney();
+
+    // Free-form origin/destination pins (not exact stops).
+    const pinPoints: L.LatLngExpression[] = [];
+    const origin = this.originPoint();
+    const destination = this.destinationPoint();
+    if (origin) pinPoints.push(this._addPointMarker(origin, 'origin'));
+    if (destination) pinPoints.push(this._addPointMarker(destination, 'destination'));
+
     const stopPoints = stops.map((stop) => [stop.latitude, stop.longitude] as L.LatLngExpression);
-    const bounds = routeBounds ?? (stopPoints.length ? L.latLngBounds(stopPoints) : null);
+    const framePoints = [...stopPoints, ...pinPoints];
+    const bounds = routeBounds ?? (framePoints.length ? L.latLngBounds(framePoints) : null);
 
     if (!bounds?.isValid()) {
       this._lastBounds = null;
@@ -180,6 +194,22 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
       })
         .bindTooltip(this._routeTooltip(leg), { sticky: true })
         .addTo(this._routeLayer);
+
+      // Walking indicator at the midpoint of a WALK leg.
+      if (type === 'WALK') {
+        const mid = points[Math.floor(points.length / 2)] as [number, number];
+        L.marker(mid, {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: `<div style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 1px 3px rgba(15,23,42,.2)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="1.6"/><path d="M9 20l1.8-5.4L8 12l1-5 3 1.5 2 2"/><path d="M10.8 14.6L13 20"/></svg>
+            </div>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+          }),
+        }).addTo(this._routeLayer);
+      }
 
       const start = points[0];
       const end = points[points.length - 1];
@@ -307,6 +337,26 @@ export class StopSelectionMap implements AfterViewInit, OnDestroy {
       ${this._escapeHtml(stop.code)} &middot; ${selectedLabel}<br>
       <span>${stop.latitude.toFixed(5)}, ${stop.longitude.toFixed(5)}</span>
     `;
+  }
+
+  /** Render a pin for a free-form point (map click / place / current location) and return its coords. */
+  private _addPointMarker(pt: { lat: number; lon: number }, role: SelectionRole): L.LatLngExpression {
+    const label = role === 'origin' ? 'Origin' : 'Destination';
+    const icon = L.divIcon({
+      html: `
+        <div style="position:relative;width:30px;height:38px">
+          <div style="position:absolute;bottom:42px;left:50%;transform:translateX(-50%);border:1px solid rgba(15,23,42,.12);background:#fff;color:#111827;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(15,23,42,.12);white-space:nowrap">${label}</div>
+          <img src="${MAP_TAG_ICON}" alt="" style="width:30px;height:38px;display:block;filter:${MAP_TAG_FILTERS[role]} drop-shadow(0 3px 5px rgba(15,23,42,.22));" />
+        </div>`,
+      className: '',
+      iconSize: [30, 38],
+      iconAnchor: [15, 38],
+      popupAnchor: [0, -34],
+    });
+    L.marker([pt.lat, pt.lon], { icon })
+      .bindPopup(`<strong>${label}</strong><br><span>${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}</span>`)
+      .addTo(this._markersLayer!);
+    return [pt.lat, pt.lon];
   }
 
   private _buildStopIcon(stop: Stop, role: SelectionRole | 'default'): L.DivIcon {

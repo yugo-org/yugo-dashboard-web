@@ -207,6 +207,9 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                   }
                   {{ t('selection.currentLocation') }}
                 </button>
+                @if (originHint()) {
+                  <p class="text-muted-foreground truncate pl-1 text-[11px]">{{ originHint() }}</p>
+                }
 
                 <div
                   class="hover:border-primary/40 flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition"
@@ -253,6 +256,9 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
                   }
                   {{ t('selection.currentLocation') }}
                 </button>
+                @if (destinationHint()) {
+                  <p class="text-muted-foreground truncate pl-1 text-[11px]">{{ destinationHint() }}</p>
+                }
               </div>
 
               @if (journeys().length) {
@@ -348,13 +354,15 @@ const PREFERENCES: JourneyPreference[] = ['FASTEST', 'CHEAPEST', 'FEWEST_TRANSFE
               [activeSelection]="activeSelection()"
               [originStopId]="originStop()?.stopId ?? null"
               [destinationStopId]="destinationStop()?.stopId ?? null"
+              [originPoint]="originPoint()"
+              [destinationPoint]="destinationPoint()"
               (stopSelected)="selectStop($event.stop, $event.role)"
               (mapPointSelected)="selectMapPoint($event.role, $event.lat, $event.lon)"
             />
 
             @if (journeys().length) {
               <aside
-                class="bg-background/98 absolute top-4 right-4 z-520 flex max-h-[calc(100%-2rem)] w-[min(360px,calc(100%-2rem))] flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur"
+                class="bg-background/98 z-520 mt-2 flex max-h-[70vh] w-full flex-col overflow-hidden rounded-md border shadow-lg backdrop-blur md:absolute md:top-4 md:right-4 md:mt-0 md:max-h-[calc(100%-2rem)] md:w-[min(360px,calc(100%-2rem))]"
               >
                 @if (showJourneyDetail() && selectedJourney(); as journey) {
                   <div class="border-b p-3">
@@ -514,9 +522,13 @@ export default class JourneyPlannerPage {
   protected readonly activeSelection = signal<SelectionRole>('origin');
   protected readonly originStop = signal<Stop | null>(null);
   protected readonly destinationStop = signal<Stop | null>(null);
-  // Raw destination point when the user picked a place/map/location (not a stop directly).
-  // Sent as coordinates so the backend adds a walking leg from the alighting stop to here.
+  // Raw points when the user picked a place / map pin / current location (not an exact stop).
+  // Sent as coordinates; the backend snaps to the nearest stop and adds access/egress walk legs.
+  protected readonly originPoint = signal<{ lat: number; lon: number } | null>(null);
   protected readonly destinationPoint = signal<{ lat: number; lon: number } | null>(null);
+  // Small helper line under each field (coords · nearest stop) — context, not a hard selection.
+  protected readonly originHint = signal('');
+  protected readonly destinationHint = signal('');
   protected readonly originPlaceQuery = signal('');
   protected readonly destinationPlaceQuery = signal('');
   protected readonly placeResults = signal<PlaceSearchResult[]>([]);
@@ -540,9 +552,18 @@ export default class JourneyPlannerPage {
     if (destination) stopsById.set(destination.stopId, destination);
     return [...stopsById.values()];
   });
-  protected readonly canSubmit = computed(
-    () => !!this.originStop() && !!this.destinationStop() && this.originStop()?.stopId !== this.destinationStop()?.stopId
-  );
+  protected readonly canSubmit = computed(() => {
+    const oStop = this.originStop();
+    const dStop = this.destinationStop();
+    const hasOrigin = !!oStop || !!this.originPoint();
+    const hasDest = !!dStop || !!this.destinationPoint();
+    if (!hasOrigin || !hasDest) return false;
+    // Only two exact stops can be trivially compared for equality; points always allowed.
+    if (oStop && dStop && oStop.stopId === dStop.stopId) return false;
+    return true;
+  });
+  // A WeakSet marks walk legs whose real foot-path geometry has already been fetched.
+  private readonly _walkLoaded = new WeakSet<JourneyLeg>();
   protected readonly selectedJourney = computed(() => {
     const index = this.selectedJourneyIndex();
     return index == null ? null : (this.journeys()[index] ?? null);
@@ -559,6 +580,8 @@ export default class JourneyPlannerPage {
         return;
       }
       this.originStop.set(stop);
+      this.originPoint.set(null); // exact stop → drop any free-form point
+      this.originHint.set('');
       this.originPlaceQuery.set(stop.name);
       this.activeSelection.set('destination');
       this.clearJourneyResults();
@@ -573,17 +596,21 @@ export default class JourneyPlannerPage {
     this.destinationPlaceQuery.set(stop.name);
     // Direct stop pick → no free-form point; plan to the exact stop.
     this.destinationPoint.set(null);
+    this.destinationHint.set('');
     this.clearJourneyResults();
   }
 
   protected clearSelection(role: SelectionRole): void {
     if (role === 'origin') {
       this.originStop.set(null);
+      this.originPoint.set(null);
+      this.originHint.set('');
       this.originPlaceQuery.set('');
     } else {
       this.destinationStop.set(null);
       this.destinationPlaceQuery.set('');
       this.destinationPoint.set(null);
+      this.destinationHint.set('');
     }
     this.journeys.set([]);
     this.selectedJourneyIndex.set(null);
@@ -596,9 +623,13 @@ export default class JourneyPlannerPage {
     if (role === 'origin') {
       this.originPlaceQuery.set(value);
       if (this.originStop()) this.originStop.set(null);
+      this.originPoint.set(null);
+      this.originHint.set('');
     } else {
       this.destinationPlaceQuery.set(value);
       if (this.destinationStop()) this.destinationStop.set(null);
+      this.destinationPoint.set(null);
+      this.destinationHint.set('');
     }
     this.clearJourneyResults();
   }
@@ -630,18 +661,47 @@ export default class JourneyPlannerPage {
   }
 
   protected swapStops(): void {
-    const origin = this.originStop();
-    const originQuery = this.originPlaceQuery();
+    const oStop = this.originStop();
+    const oPoint = this.originPoint();
+    const oQuery = this.originPlaceQuery();
+    const oHint = this.originHint();
     this.originStop.set(this.destinationStop());
+    this.originPoint.set(this.destinationPoint());
     this.originPlaceQuery.set(this.destinationPlaceQuery());
-    this.destinationStop.set(origin);
-    this.destinationPlaceQuery.set(originQuery);
+    this.originHint.set(this.destinationHint());
+    this.destinationStop.set(oStop);
+    this.destinationPoint.set(oPoint);
+    this.destinationPlaceQuery.set(oQuery);
+    this.destinationHint.set(oHint);
     this.clearJourneyResults();
   }
 
   protected selectJourney(index: number): void {
     this.selectedJourneyIndex.set(index);
     this.showJourneyDetail.set(true);
+    this.hydrateWalkPaths(index);
+  }
+
+  /** Fetch real foot-routed geometry for the selected journey's walk legs and redraw. */
+  private hydrateWalkPaths(index: number): void {
+    const journey = this.journeys()[index];
+    if (!journey) return;
+    for (const leg of journey.legs) {
+      if (this.legType(leg) !== 'WALK' || this._walkLoaded.has(leg)) continue;
+      const s = leg.start;
+      const e = leg.end;
+      if (!s || !e || !Number.isFinite(s.lat) || !Number.isFinite(e.lat)) continue;
+      this._walkLoaded.add(leg);
+      this._placeSearchService
+        .getWalkPath(s.lat, s.lon, e.lat, e.lon)
+        .pipe(takeUntilDestroyed(this._destroyRef))
+        .subscribe((pts) => {
+          if (pts.length >= 2) {
+            leg.path = pts;
+            this.journeys.set([...this.journeys()]); // trigger map re-render
+          }
+        });
+    }
   }
 
   protected hideJourneyDetail(): void {
@@ -655,8 +715,7 @@ export default class JourneyPlannerPage {
 
     // OSM-fallback results already carry coordinates; Baato results don't — resolve them.
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
-      this.resolvingPlaceId.set(place.place_id);
-      this.resolveNearestStop(role, lat, lon, this.placeTitle(place), () => this.resolvingPlaceId.set(null));
+      this.usePoint(role, lat, lon, this.placeTitle(place));
       return;
     }
 
@@ -671,14 +730,12 @@ export default class JourneyPlannerPage {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (coords) => {
+          this.resolvingPlaceId.set(null);
           if (!coords) {
             toast.error('Could not resolve that place.');
-            this.resolvingPlaceId.set(null);
             return;
           }
-          this.resolveNearestStop(role, coords[0], coords[1], this.placeTitle(place), () =>
-            this.resolvingPlaceId.set(null),
-          );
+          this.usePoint(role, coords[0], coords[1], this.placeTitle(place));
         },
         error: () => {
           toast.error('Could not resolve that place.');
@@ -688,8 +745,7 @@ export default class JourneyPlannerPage {
   }
 
   protected selectMapPoint(role: SelectionRole, lat: number, lon: number): void {
-    this.activeSelection.set(role);
-    this.resolveNearestStop(role, lat, lon, 'Map selection');
+    this.usePoint(role, lat, lon, 'Dropped pin');
   }
 
   protected useCurrentLocation(role: SelectionRole): void {
@@ -702,9 +758,8 @@ export default class JourneyPlannerPage {
     this.resolvingCoordinates.set(role);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        this.resolveNearestStop(role, position.coords.latitude, position.coords.longitude, 'Current location', () =>
-          this.resolvingCoordinates.set(null)
-        );
+        this.resolvingCoordinates.set(null);
+        this.usePoint(role, position.coords.latitude, position.coords.longitude, 'Current location');
       },
       () => {
         toast.error('Location access denied or unavailable.');
@@ -712,6 +767,56 @@ export default class JourneyPlannerPage {
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
+  }
+
+  /**
+   * Use a raw coordinate for a leg without forcing a stop pick. The backend snaps to the
+   * nearest stop; we still look one up (non-blocking) just to show it as a hint, and
+   * reverse-geocode dropped pins for a friendlier label.
+   */
+  private usePoint(role: SelectionRole, lat: number, lon: number, label: string): void {
+    this.sidebarCollapsed.set(false);
+    const coords = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    if (role === 'origin') {
+      this.originStop.set(null);
+      this.originPoint.set({ lat, lon });
+      this.originPlaceQuery.set(label);
+      this.originHint.set(coords);
+    } else {
+      this.destinationStop.set(null);
+      this.destinationPoint.set({ lat, lon });
+      this.destinationPlaceQuery.set(label);
+      this.destinationHint.set(coords);
+    }
+    this.clearJourneyResults();
+
+    // Friendlier label for bare map pins.
+    if (label === 'Dropped pin') {
+      this._placeSearchService
+        .reverseGeocode(lat, lon)
+        .pipe(takeUntilDestroyed(this._destroyRef))
+        .subscribe((name) => {
+          if (!name) return;
+          if (role === 'origin' && this.originPoint()) this.originPlaceQuery.set(name);
+          if (role === 'destination' && this.destinationPoint()) this.destinationPlaceQuery.set(name);
+        });
+    }
+
+    // Nearest-stop context (does not block planning).
+    this._stopsService
+      .getNearestStop(lat, lon)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: (stop) => {
+          const hint = `${coords} · nearest ${stop.name}`;
+          if (role === 'origin' && this.originPoint()) this.originHint.set(hint);
+          if (role === 'destination' && this.destinationPoint()) this.destinationHint.set(hint);
+        },
+        error: () => {},
+      });
+
+    // After setting the origin, move focus to the destination like a stop pick does.
+    if (role === 'origin') this.activeSelection.set('destination');
   }
 
   protected placeTitle(place: PlaceSearchResult): string {
@@ -730,14 +835,16 @@ export default class JourneyPlannerPage {
   }
 
   protected planJourney(): void {
-    const origin = this.originStop();
-    const destination = this.destinationStop();
+    const originStop = this.originStop();
+    const originPoint = this.originPoint();
+    const destStop = this.destinationStop();
+    const destPoint = this.destinationPoint();
 
-    if (!origin || !destination) {
-      toast.error('Select both origin and destination stops.');
+    if ((!originStop && !originPoint) || (!destStop && !destPoint)) {
+      toast.error('Set both an origin and a destination.');
       return;
     }
-    if (origin.stopId === destination.stopId) {
+    if (originStop && destStop && originStop.stopId === destStop.stopId) {
       toast.error('Origin and destination must differ.');
       return;
     }
@@ -745,15 +852,12 @@ export default class JourneyPlannerPage {
     this.isLoading.set(true);
     this.searched.set(true);
 
-    const destPoint = this.destinationPoint();
     this._journeyPlannerService
       .planJourney({
-        originStopId: origin.stopId,
-        // Free-form destination → send coordinates (adds an egress walk to the point);
-        // exact stop pick → send the stop id.
-        ...(destPoint
-          ? { destLat: destPoint.lat, destLon: destPoint.lon }
-          : { destinationStopId: destination.stopId }),
+        // Exact stop → send its id; free-form point → send coordinates (backend snaps +
+        // adds access/egress walk legs).
+        ...(originStop ? { originStopId: originStop.stopId } : { originLat: originPoint!.lat, originLon: originPoint!.lon }),
+        ...(destStop ? { destinationStopId: destStop.stopId } : { destLat: destPoint!.lat, destLon: destPoint!.lon }),
         preference: this.preference(),
       })
       .pipe(takeUntilDestroyed(this._destroyRef))
@@ -916,41 +1020,6 @@ export default class JourneyPlannerPage {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe((entries) => {
         this.routePaths.set(Object.fromEntries(entries));
-      });
-  }
-
-  private resolveNearestStop(
-    role: SelectionRole,
-    lat: number,
-    lon: number,
-    sourceLabel: string,
-    finalize?: () => void
-  ): void {
-    this.resolvingCoordinates.set(role);
-    this._stopsService
-      .getNearestStop(lat, lon)
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (stop) => {
-          this.selectStop(stop, role);
-          if (role === 'origin') {
-            this.originPlaceQuery.set(sourceLabel);
-          } else {
-            // Keep the user's actual point so the plan can walk from the stop to it.
-            this.destinationPoint.set({ lat, lon });
-            this.destinationPlaceQuery.set(sourceLabel);
-          }
-          toast.info('Nearest stop selected', {
-            description: `${sourceLabel} → ${stop.name}`,
-          });
-          this.resolvingCoordinates.set(null);
-          finalize?.();
-        },
-        error: () => {
-          toast.error('Could not find nearest Yugo stop.');
-          this.resolvingCoordinates.set(null);
-          finalize?.();
-        },
       });
   }
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface PlaceSearchResult {
@@ -71,5 +71,25 @@ export class PlaceSearchService {
     return this._http
       .get<ProxyPlace>(`${this._base}/resolve`, { params: { placeId } })
       .pipe(map((p) => (p && p.lat != null && p.lon != null ? [p.lat, p.lon] : null)));
+  }
+
+  /** Human-readable name for a coordinate (reverse geocode), or null. */
+  reverseGeocode(lat: number, lon: number): Observable<string | null> {
+    return this._http
+      .get<ProxyPlace>(`${this._base}/reverse`, { params: { lat, lon } })
+      .pipe(
+        map((p) => (p?.name ?? null)),
+        catchError(() => of(null)),
+      );
+  }
+
+  /** Foot-routed polyline [[lat,lon],...] for a walk leg (Baato foot, OSRM fallback server-side). */
+  getWalkPath(fromLat: number, fromLon: number, toLat: number, toLon: number): Observable<[number, number][]> {
+    return this._http
+      .get<[number, number][]>(`${this._base}/walk`, { params: { fromLat, fromLon, toLat, toLon } })
+      .pipe(
+        map((pts) => pts ?? []),
+        catchError(() => of([])),
+      );
   }
 }

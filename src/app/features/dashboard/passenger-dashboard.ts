@@ -1,11 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth-service';
+import { StopsService } from '@core/services/stops.service';
 import { WalletsService } from '@core/services/wallets.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUpFromLine, lucideBus, lucideMapPinned, lucideRoute, lucideWallet } from '@ng-icons/lucide';
+import { lucideArrowUpFromLine, lucideBus, lucideLocateFixed, lucideMapPin, lucideMapPinned, lucideRoute, lucideWallet } from '@ng-icons/lucide';
+import { Stop } from '@shared/models/route-stop';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -15,13 +17,55 @@ import { TripsService } from '../trips/service/trips.service';
 @Component({
   selector: 'yugo-passenger-dashboard',
   imports: [DatePipe, RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports],
-  providers: [provideIcons({ lucideWallet, lucideArrowUpFromLine, lucideRoute, lucideBus, lucideMapPinned })],
+  providers: [
+    provideIcons({
+      lucideWallet,
+      lucideArrowUpFromLine,
+      lucideRoute,
+      lucideBus,
+      lucideMapPinned,
+      lucideMapPin,
+      lucideLocateFixed,
+    }),
+  ],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
       <header class="border-b pb-4">
         <p class="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">Welcome</p>
         <h1 class="text-2xl font-semibold tracking-tight">{{ greeting() }}</h1>
       </header>
+
+      <!-- Nearest stop -->
+      <section hlmCard>
+        <div hlmCardContent class="flex flex-wrap items-center gap-3 py-4">
+          <div class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
+            <ng-icon name="lucideMapPin" size="20px" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-muted-foreground text-[11px] font-bold tracking-[0.12em] uppercase">Your nearest stop</p>
+            @if (nearestLoading()) {
+              <div class="bg-muted mt-1 h-5 w-40 animate-pulse rounded"></div>
+            } @else if (nearestStop(); as stop) {
+              <p class="truncate text-sm font-semibold">
+                {{ stop.name }}
+                <span class="text-muted-foreground font-normal">· {{ stop.code }}</span>
+              </p>
+            } @else {
+              <p class="text-muted-foreground text-sm">{{ nearestError() || 'Allow location to see the closest stop.' }}</p>
+            }
+          </div>
+          <div class="flex gap-2">
+            <button hlmBtn size="sm" variant="outline" (click)="locateNearest()" [disabled]="nearestLoading()">
+              <ng-icon name="lucideLocateFixed" class="mr-1.5" size="14px" />
+              {{ nearestStop() ? 'Refresh' : 'Locate me' }}
+            </button>
+            <a routerLink="/journey-planner" hlmBtn size="sm">
+              <ng-icon name="lucideRoute" class="mr-1.5" size="14px" />
+              Plan a journey
+            </a>
+          </div>
+        </div>
+      </section>
 
       <div class="grid grid-cols-1 gap-4 @2xl/main:grid-cols-3">
         <!-- Balance card -->
@@ -113,6 +157,48 @@ export default class PassengerDashboard {
   private readonly _wallets = inject(WalletsService);
   private readonly _trips = inject(TripsService);
   private readonly _auth = inject(AuthService);
+  private readonly _stops = inject(StopsService);
+  private readonly _destroyRef = inject(DestroyRef);
+
+  protected readonly nearestStop = signal<Stop | null>(null);
+  protected readonly nearestLoading = signal(false);
+  protected readonly nearestError = signal('');
+
+  constructor() {
+    // Opportunistically show the nearest stop; silent if the user hasn't granted location yet.
+    if (navigator.geolocation) this.locateNearest(true);
+  }
+
+  protected locateNearest(silent = false): void {
+    if (!navigator.geolocation) {
+      this.nearestError.set('Location not supported.');
+      return;
+    }
+    this.nearestLoading.set(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this._stops
+          .getNearestStop(pos.coords.latitude, pos.coords.longitude)
+          .pipe(takeUntilDestroyed(this._destroyRef))
+          .subscribe({
+            next: (stop) => {
+              this.nearestStop.set(stop);
+              this.nearestError.set('');
+              this.nearestLoading.set(false);
+            },
+            error: () => {
+              this.nearestError.set('No stop found nearby.');
+              this.nearestLoading.set(false);
+            },
+          });
+      },
+      () => {
+        this.nearestLoading.set(false);
+        if (!silent) this.nearestError.set('Location access denied.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+    );
+  }
 
   protected readonly greeting = computed(() => {
     const name = this._auth.currentUser()?.fullName;
