@@ -688,6 +688,8 @@ export default class JourneyPlannerPage {
     if (!journey) return;
     for (const leg of journey.legs) {
       if (this.legType(leg) !== 'WALK' || this._walkLoaded.has(leg)) continue;
+      // Backend usually fills real foot geometry already; only fetch if it's the straight fallback.
+      if ((leg.path?.length ?? 0) >= 3) continue;
       const s = leg.start;
       const e = leg.end;
       if (!s || !e || !Number.isFinite(s.lat) || !Number.isFinite(e.lat)) continue;
