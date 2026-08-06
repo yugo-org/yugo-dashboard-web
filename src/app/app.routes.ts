@@ -127,6 +127,16 @@ export const routes: Routes = [
         loadChildren: () => import('./features/tracking/routes'),
       },
       {
+        path: 'operator-assignments',
+        title: 'operatorAssignments',
+        data: {
+          breadcrumb: 'navigation.operatorAssignments',
+          roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+        },
+        canActivate: [roleGuard],
+        loadChildren: () => import('./features/operator-assignments/routes'),
+      },
+      {
         path: 'conductors',
         title: 'conductors',
         data: {

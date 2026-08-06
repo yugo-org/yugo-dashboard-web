@@ -138,6 +138,13 @@ export class Navigation {
           { title: 'Fleet Operations', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus', roles: OPERATIONS_ROLES },
           { title: 'Live Tracking', key: 'navigation.tracking', url: '/tracking', icon: 'lucideMap', roles: ALL_ROLES },
           {
+            title: 'Operator Assignments',
+            key: 'navigation.operatorAssignments',
+            url: '/operator-assignments',
+            icon: 'lucideUsers',
+            roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+          },
+          {
             title: 'Conductors',
             key: 'navigation.conductors',
             url: '/conductors',
