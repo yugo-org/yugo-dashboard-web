@@ -1,13 +1,17 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth-service';
 import { RoutePathMap } from '@shared/components/route-map/route-path-map';
 import { RouteStop } from '@shared/models/route-stop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucideRoute } from '@ng-icons/lucide';
+import { lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucidePlus, lucideRoute, lucideTrash2 } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RoutesService } from '../service/routes.service';
@@ -15,8 +19,8 @@ import { EMPTY, map } from 'rxjs';
 
 @Component({
   selector: 'yugo-route-detail-page',
-  imports: [RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmSpinnerImports, RoutePathMap],
-  providers: [provideIcons({ lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucideRoute })],
+  imports: [RouterLink, FormsModule, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmInput, HlmSpinnerImports, RoutePathMap],
+  providers: [provideIcons({ lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucidePlus, lucideRoute, lucideTrash2 })],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
       <section hlmCard>
@@ -128,6 +132,9 @@ import { EMPTY, map } from 'rxjs';
                     <th class="border-b px-4 py-3 font-medium">Stop</th>
                     <th class="border-b px-4 py-3 font-medium">Sequence</th>
                     <th class="border-b px-4 py-3 font-medium">Distance</th>
+                    @if (canManage()) {
+                      <th class="border-b px-4 py-3"></th>
+                    }
                   </tr>
                 </thead>
                 <tbody>
@@ -142,6 +149,13 @@ import { EMPTY, map } from 'rxjs';
                         </td>
                         <td class="px-4 py-3 align-top">{{ stop.sequence }}</td>
                         <td class="px-4 py-3 align-top">{{ stop.distanceFromStart.toFixed(1) }} km</td>
+                        @if (canManage()) {
+                          <td class="px-4 py-3 align-top text-right">
+                            <button hlmBtn size="sm" variant="ghost" (click)="removeStop(stop.stopId)" [disabled]="saving()">
+                              <ng-icon name="lucideTrash2" class="text-destructive size-4" />
+                            </button>
+                          </td>
+                        }
                       </tr>
                     } @empty {
                       <tr>
@@ -166,6 +180,38 @@ import { EMPTY, map } from 'rxjs';
                 </tbody>
               </table>
             </div>
+
+            @if (canManage()) {
+              <div class="rounded-lg border p-4">
+                <p class="mb-3 text-sm font-semibold">Add a stop to this route</p>
+                <div class="flex flex-wrap items-end gap-3">
+                  <label class="flex flex-col gap-1 text-xs">
+                    Stop
+                    <select hlmInput class="h-9 w-64 text-sm" [(ngModel)]="newStopId">
+                      <option value="">Select a stop…</option>
+                      @for (s of availableStops(); track s.stopId ?? s.id) {
+                        <option [value]="s.stopId ?? s.id">{{ s.code }} — {{ s.name }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1 text-xs">
+                    Sequence
+                    <input hlmInput type="number" min="1" class="h-9 w-24 text-sm" [(ngModel)]="newSequence" />
+                  </label>
+                  <label class="flex flex-col gap-1 text-xs">
+                    Distance (km)
+                    <input hlmInput type="number" min="0" step="0.1" class="h-9 w-28 text-sm" [(ngModel)]="newDistance" />
+                  </label>
+                  <button hlmBtn size="sm" (click)="addStop()" [disabled]="!newStopId || saving()">
+                    <ng-icon name="lucidePlus" class="mr-1.5 size-4" />
+                    {{ saving() ? 'Adding…' : 'Add stop' }}
+                  </button>
+                </div>
+                <p class="text-muted-foreground mt-2 text-xs">
+                  Builds the route's stop sequence (used by the journey planner).
+                </p>
+              </div>
+            }
           </div>
         </section>
       </div>
@@ -175,8 +221,65 @@ import { EMPTY, map } from 'rxjs';
 export default class RouteDetailPage {
   private readonly _route = inject(ActivatedRoute);
   private readonly _routesService = inject(RoutesService);
+  private readonly _auth = inject(AuthService);
 
   protected readonly routeId = toSignal(this._route.paramMap.pipe(map((params) => params.get('routeId') ?? '')));
+
+  protected readonly canManage = computed(() => this._auth.currentUser()?.role === 'ADMIN');
+  protected readonly saving = signal(false);
+  protected newStopId = '';
+  protected newSequence: number | null = null;
+  protected newDistance: number | null = null;
+
+  /** Catalog stops not already on this route (for the add dropdown). */
+  protected readonly availableStops = computed(() => {
+    const onRoute = new Set((this.stopsResource.value() ?? []).map((s) => s.stopId));
+    return (this.stopCatalogResource.value() ?? []).filter((s) => !onRoute.has((s.stopId ?? s.id) ?? ''));
+  });
+
+  protected addStop(): void {
+    const routeId = this.routeId();
+    if (!routeId || !this.newStopId) return;
+    const nextSeq = (this.stopsResource.value() ?? []).length + 1;
+    this.saving.set(true);
+    this._routesService
+      .addRouteStop(routeId, {
+        stopId: this.newStopId,
+        sequence: this.newSequence ?? nextSeq,
+        distanceFromStart: this.newDistance ?? 0,
+      })
+      .subscribe({
+        next: () => {
+          toast.success('Stop added to route');
+          this.newStopId = '';
+          this.newSequence = null;
+          this.newDistance = null;
+          this.saving.set(false);
+          this.stopsResource.reload();
+        },
+        error: () => {
+          toast.error('Could not add stop (admin role required).');
+          this.saving.set(false);
+        },
+      });
+  }
+
+  protected removeStop(stopId: string): void {
+    const routeId = this.routeId();
+    if (!routeId) return;
+    this.saving.set(true);
+    this._routesService.removeRouteStop(routeId, stopId).subscribe({
+      next: () => {
+        toast.success('Stop removed from route');
+        this.saving.set(false);
+        this.stopsResource.reload();
+      },
+      error: () => {
+        toast.error('Could not remove stop.');
+        this.saving.set(false);
+      },
+    });
+  }
 
   protected readonly routeResource = rxResource({
     params: () => this.routeId(),

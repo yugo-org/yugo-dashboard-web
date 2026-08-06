@@ -36,11 +36,8 @@
           <ng-icon name="lucideRefreshCcw" />
           {{ t('buttons.refresh') }}
         </button>
-
-        <button type="button" hlmBtn variant="default" (click)="addUser()">
-          <ng-icon name="lucideUserPlus" />
-          {{ t('buttons.addNew') }}
-        </button>
+        <!-- User creation is not a real backend flow here — real accounts are created via
+             Operators (staff) or self-registration (passengers). Removed the mock "Add user". -->
       </div>
     </div>
     <adm-data-table
