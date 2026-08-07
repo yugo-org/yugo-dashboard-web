@@ -10,7 +10,6 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface ConductorRow {
   id: string;
@@ -23,7 +22,7 @@ interface ConductorRow {
 
 @Component({
   selector: 'yugo-conductors-page',
-  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
   providers: [provideIcons({ lucideBusFront, lucideClipboardCheck, lucideUserRoundCheck, lucideUsers })],
   template: `
     <div *transloco="let t; prefix: 'conductors.page'" class="@container/main flex flex-1 flex-col gap-6">
@@ -39,11 +38,23 @@ interface ConductorRow {
           </div>
         </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card [title]="t('metrics.conductors.title')" value="{{ rows().length }}" [description]="t('metrics.conductors.description')" icon="lucideUsers" [tooltip]="t('metrics.conductors.tooltip')" trendValue="+4%" [trendUp]="true" [chartData]="[1, 1, 1, 2, 2, 2]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.tripsHandled.title')" value="{{ scopeTrips() }}" [description]="t('metrics.tripsHandled.description')" icon="lucideBusFront" [tooltip]="t('metrics.tripsHandled.tooltip')" trendValue="+8%" [trendUp]="true" [chartData]="[2, 3, 4, 5, 5, 6]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.completedTrips.title')" value="{{ completedTrips() }}" [description]="t('metrics.completedTrips.description')" icon="lucideClipboardCheck" [tooltip]="t('metrics.completedTrips.tooltip')" trendValue="+6%" [trendUp]="true" [chartData]="[1, 2, 3, 4, 4, 5]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.pendingTrips.title')" value="{{ pendingTrips() }}" [description]="t('metrics.pendingTrips.description')" icon="lucideUserRoundCheck" [tooltip]="t('metrics.pendingTrips.tooltip')" trendValue="-3%" [trendUp]="false" [chartData]="[3, 2, 2, 1, 1, 1]" chartColor="hsl(var(--destructive))" />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ rows().length }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.conductors.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ scopeTrips() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.tripsHandled.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ completedTrips() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.completedTrips.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ pendingTrips() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.pendingTrips.title') }}</p>
+        </div>
       </div>
 
       <section hlmCard>
