@@ -80,52 +80,24 @@ import { AssignmentsService } from '@core/services/assignments.service';
         </div>
       </section>
 
-      <section *transloco="let t; prefix: 'operators.orgDetail.details'" hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('title') }}</h2>
+      @if (orgResource.value(); as org) {
+        <div *transloco="let t; prefix: 'operators.orgDetail.details'" class="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
+          <span class="flex items-center gap-1.5">
+            <span class="text-muted-foreground">{{ t('fields.status') }}</span>
+            <span class="font-medium" [class.text-emerald-600]="org.active" [class.text-slate-500]="!org.active">
+              {{ org.active ? t('status.active') : t('status.inactive') }}
+            </span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="text-muted-foreground">{{ t('fields.memberCount') }}</span>
+            <span class="font-medium">{{ org.memberCount ?? 0 }}</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="text-muted-foreground">{{ t('fields.createdAt') }}</span>
+            <span class="font-medium">{{ org.createdAt ? (org.createdAt | date: 'mediumDate') : t('empty.createdAt') }}</span>
+          </span>
         </div>
-        <div hlmCardContent>
-          @if (orgResource.isLoading()) {
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              @for (_ of [1, 2, 3, 4]; track $index) {
-                <div class="h-24 animate-pulse rounded-lg border bg-muted/30"></div>
-              }
-            </div>
-          } @else if (orgResource.value(); as org) {
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.registrationNumber') }}</p>
-                <p class="mt-2 text-base font-semibold">{{ org.regNumber }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.memberCount') }}</p>
-                <p class="mt-2 text-base font-semibold">{{ org.memberCount ?? 0 }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.status') }}</p>
-                <div class="mt-2">
-                  <span
-                    hlmBadge
-                    variant="outline"
-                    class="gap-1.5"
-                    [class.text-emerald-700]="org.active"
-                    [class.text-slate-600]="!org.active"
-                  >
-                    <ng-icon [name]="org.active ? 'lucideCircleCheck' : 'lucideCircleOff'" class="size-3.5" />
-                    {{ org.active ? t('status.active') : t('status.inactive') }}
-                  </span>
-                </div>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-xs font-medium uppercase tracking-[0.16em]">{{ t('fields.createdAt') }}</p>
-                <p class="mt-2 text-base font-semibold">
-                  {{ org.createdAt ? (org.createdAt | date: 'mediumDate') : t('empty.createdAt') }}
-                </p>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
+      }
 
       <!-- Buses + inline assignment -->
       <section hlmCard>
