@@ -10,7 +10,6 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface EvaluationRow {
   id: string;
@@ -23,7 +22,7 @@ interface EvaluationRow {
 
 @Component({
   selector: 'yugo-evaluation-page',
-  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
   providers: [provideIcons({ lucideBadgeDollarSign, lucideChartColumnIncreasing, lucideCircleCheck, lucideRoute })],
   template: `
     <div *transloco="let t; prefix: 'evaluation.page'" class="@container/main flex flex-1 flex-col gap-6">
@@ -39,11 +38,23 @@ interface EvaluationRow {
           </div>
         </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card [title]="t('metrics.evaluatedRoutes.title')" value="{{ rows().length }}" [description]="t('metrics.evaluatedRoutes.description')" icon="lucideRoute" [tooltip]="t('metrics.evaluatedRoutes.tooltip')" trendValue="+5%" [trendUp]="true" [chartData]="[1, 2, 3, 3, 4, 5]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.completedTrips.title')" value="{{ completedTrips() }}" [description]="t('metrics.completedTrips.description')" icon="lucideCircleCheck" [tooltip]="t('metrics.completedTrips.tooltip')" trendValue="+7%" [trendUp]="true" [chartData]="[1, 2, 2, 3, 4, 4]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.tripRevenue.title')" value="NPR {{ totalRevenue() }}" [description]="t('metrics.tripRevenue.description')" icon="lucideBadgeDollarSign" [tooltip]="t('metrics.tripRevenue.tooltip')" trendValue="+6%" [trendUp]="true" [chartData]="[50, 80, 110, 130, 160, 180]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.averageCompletion.title')" value="{{ averageCompletion() }}%" [description]="t('metrics.averageCompletion.description')" icon="lucideChartColumnIncreasing" [tooltip]="t('metrics.averageCompletion.tooltip')" trendValue="+2%" [trendUp]="true" [chartData]="[55, 60, 68, 72, 80, 84]" chartColor="hsl(var(--primary))" />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ rows().length }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.evaluatedRoutes.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ completedTrips() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.completedTrips.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">NPR {{ totalRevenue() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.tripRevenue.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ averageCompletion() }}%</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.averageCompletion.title') }}</p>
+        </div>
       </div>
 
       <section hlmCard>
