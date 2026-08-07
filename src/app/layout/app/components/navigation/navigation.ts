@@ -8,6 +8,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBriefcase,
   lucideBus,
+  lucideRadioTower,
   lucideChevronRight,
   lucideCoins,
   lucideFileText,
@@ -55,6 +56,7 @@ const ALL_ROLES: AuthRole[] = ['PASSENGER', ...OPERATIONS_ROLES];
     provideIcons({
       lucideBriefcase,
       lucideBus,
+      lucideRadioTower,
       lucideLayoutDashboard,
       lucideChevronRight,
       lucideCoins,
@@ -136,6 +138,7 @@ export class Navigation {
         label: 'navigation.operations',
         items: [
           { title: 'Fleet Operations', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus', roles: OPERATIONS_ROLES },
+          { title: 'GPS Devices', key: 'navigation.devices', url: '/devices', icon: 'lucideRadioTower', roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'] },
           { title: 'Live Tracking', key: 'navigation.tracking', url: '/tracking', icon: 'lucideMap', roles: ALL_ROLES },
         ],
       },
