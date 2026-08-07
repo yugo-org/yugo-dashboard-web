@@ -172,13 +172,21 @@ import { AssignmentsService } from '@core/services/assignments.service';
                       </select>
                     </label>
                     <label class="flex flex-col gap-1 text-xs">
-                      Start time
+                      Shift start
                       <input hlmInput type="datetime-local" class="h-9 text-sm" [(ngModel)]="startTime" />
                     </label>
-                    <div class="sm:col-span-2 lg:col-span-4">
+                    <label class="flex flex-col gap-1 text-xs">
+                      Shift end (optional)
+                      <input hlmInput type="datetime-local" class="h-9 text-sm" [min]="startTime()" [(ngModel)]="endTime" />
+                    </label>
+                    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
                       <button type="button" hlmBtn size="sm" [disabled]="!canAssign() || saving()" (click)="submitAssign(v.vehicleId)">
                         {{ saving() ? 'Assigning…' : 'Create assignment' }}
                       </button>
+                      <button type="button" hlmBtn size="sm" variant="ghost" (click)="toggleAssign(v.vehicleId)">Cancel</button>
+                      @if (endTime() && endTime() < startTime()) {
+                        <span class="text-xs text-destructive">End must be after start.</span>
+                      }
                     </div>
                   </div>
                 }
@@ -289,8 +297,15 @@ export default class OrgDetail {
   protected readonly conductorId = signal('');
   protected readonly routeId = signal('');
   protected readonly startTime = signal('');
+  protected readonly endTime = signal('');
   protected readonly saving = signal(false);
-  protected readonly canAssign = computed(() => !!this.driverId() && !!this.routeId() && !!this.startTime());
+  protected readonly canAssign = computed(
+    () =>
+      !!this.driverId() &&
+      !!this.routeId() &&
+      !!this.startTime() &&
+      (!this.endTime() || this.endTime() > this.startTime()),
+  );
 
   /** Resolve a member id to a name (falls back to a short id). */
   protected memberName(userId: string | null | undefined): string {
@@ -317,6 +332,7 @@ export default class OrgDetail {
     this.conductorId.set('');
     this.routeId.set('');
     this.startTime.set('');
+    this.endTime.set('');
   }
 
   protected submitAssign(vehicleId: string): void {
@@ -329,6 +345,7 @@ export default class OrgDetail {
         conductorId: this.conductorId() || null,
         routeId: this.routeId(),
         startTime: new Date(this.startTime()).toISOString(),
+        endTime: this.endTime() ? new Date(this.endTime()).toISOString() : null,
       })
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
