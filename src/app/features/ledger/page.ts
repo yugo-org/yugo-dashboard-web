@@ -31,7 +31,6 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import { EMPTY } from 'rxjs';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface LedgerFilterForm {
   accountType: '' | PlatformLedgerAccountType;
@@ -68,7 +67,6 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
     HlmButtonImports,
     HlmCardImports,
     HlmInput,
-    OverviewMetricCard,
     DataTable,
     TranslocoModule,
   ],
@@ -92,51 +90,23 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
         </div>
 
       @if (canViewLedger()) {
-        <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @6xl/main:grid-cols-4">
-          <adm-metric-card
-            [title]="t(isAdmin() ? 'metrics.primary.adminTitle' : 'metrics.primary.operatorTitle')"
-            [value]="primaryMetricAmount()"
-            [description]="t(isAdmin() ? 'metrics.primary.adminDescription' : 'metrics.primary.operatorDescription')"
-            [tooltip]="t(isAdmin() ? 'metrics.primary.adminTooltip' : 'metrics.primary.operatorTooltip')"
-            [icon]="isAdmin() ? 'lucideLandmark' : 'lucideBuilding2'"
-            trendValue="+0%"
-            [trendUp]="true"
-            [chartData]="[1, 2, 2, 3, 3, 4]"
-            chartColor="hsl(var(--primary))"
-          />
-          <adm-metric-card
-            [title]="t('metrics.entries.title')"
-            [value]="totalEntries().toString()"
-            [description]="t('metrics.entries.description')"
-            [tooltip]="t('metrics.entries.tooltip')"
-            icon="lucideBookOpen"
-            trendValue="+0%"
-            [trendUp]="true"
-            [chartData]="[1, 1, 2, 2, 3, 3]"
-            chartColor="hsl(var(--primary))"
-          />
-          <adm-metric-card
-            [title]="t('metrics.accountType.title')"
-            [value]="summaryAccountType()"
-            [description]="t('metrics.accountType.description')"
-            [tooltip]="t('metrics.accountType.tooltip')"
-            icon="lucideBuilding2"
-            trendValue="+0%"
-            [trendUp]="true"
-            [chartData]="[1, 2, 2, 2, 3, 3]"
-            chartColor="hsl(var(--primary))"
-          />
-          <adm-metric-card
-            [title]="t('metrics.currency.title')"
-            [value]="summaryCurrency()"
-            [description]="t('metrics.currency.description')"
-            [tooltip]="t('metrics.currency.tooltip')"
-            icon="lucideBadgeIndianRupee"
-            trendValue="+0%"
-            [trendUp]="true"
-            [chartData]="[1, 1, 1, 1, 1, 1]"
-            chartColor="hsl(var(--primary))"
-          />
+        <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+          <div>
+            <p class="text-2xl font-semibold tracking-tight">{{ primaryMetricAmount() }}</p>
+            <p class="text-muted-foreground text-sm">{{ t(isAdmin() ? 'metrics.primary.adminTitle' : 'metrics.primary.operatorTitle') }}</p>
+          </div>
+          <div>
+            <p class="text-2xl font-semibold tracking-tight">{{ totalEntries() }}</p>
+            <p class="text-muted-foreground text-sm">{{ t('metrics.entries.title') }}</p>
+          </div>
+          <div>
+            <p class="text-2xl font-semibold tracking-tight">{{ summaryAccountType() }}</p>
+            <p class="text-muted-foreground text-sm">{{ t('metrics.accountType.title') }}</p>
+          </div>
+          <div>
+            <p class="text-2xl font-semibold tracking-tight">{{ summaryCurrency() }}</p>
+            <p class="text-muted-foreground text-sm">{{ t('metrics.currency.title') }}</p>
+          </div>
         </div>
 
         <section hlmCard>
