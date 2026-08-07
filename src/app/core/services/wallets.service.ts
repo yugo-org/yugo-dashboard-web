@@ -43,10 +43,15 @@ export class WalletsService {
   }
 
   topup(payload: TopupRequest) {
+    // Idempotency-Key must be a valid UUID (backend stores it in a UUID column).
     const idempotencyKey =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
         ? crypto.randomUUID()
-        : `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+            const r = (Math.random() * 16) | 0;
+            const v = ch === 'x' ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          });
     return this._http.post<TopupResponse>(`${this._base}/topup`, payload, {
       headers: { 'Idempotency-Key': idempotencyKey },
     });
