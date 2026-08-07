@@ -3,7 +3,7 @@ import { Component, computed, DestroyRef, inject, signal, TemplateRef, viewChild
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
+import { lucidePlus } from '@ng-icons/lucide';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { Organization } from '@shared/models/organization';
@@ -12,7 +12,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 import { OrgForm } from '../components/form/org-form';
 import { OrganizationsService } from '../service/organizations.service';
 
@@ -26,9 +25,8 @@ import { OrganizationsService } from '../service/organizations.service';
     HlmCardImports,
     DataTable,
     TranslocoModule,
-    OverviewMetricCard,
   ],
-  providers: [provideIcons({ lucideBuilding2, lucidePlus })],
+  providers: [provideIcons({ lucidePlus })],
   template: `
     <div *transloco="let t; prefix: 'operators.organizations'" class="@container/main flex flex-1 flex-col gap-6">
       <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
@@ -46,24 +44,7 @@ import { OrganizationsService } from '../service/organizations.service';
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card
-          [title]="t('metrics.totalOrgs.title')"
-          [value]="totalOrganizations().toString()"
-          [description]="t('metrics.totalOrgs.description')"
-          icon="lucideBuilding2"
-          [tooltip]="t('metrics.totalOrgs.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 2, 2, 3, 3]"
-          chartColor="hsl(var(--primary))"
-        />
-      </div>
-
       <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
-        </div>
         <div hlmCardContent>
           <adm-data-table
             mode="server"
