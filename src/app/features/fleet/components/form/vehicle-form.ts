@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '@core/auth/auth-service';
 import { form, FormField, FormRoot, min, required, submit } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { BrnDialogRef } from '@spartan-ng/brain/dialog';
+import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -111,7 +111,7 @@ interface VehicleFormModel {
         </hlm-select>
       </hlm-field>
 
-      @if (isAdmin()) {
+      @if (isAdmin() && !lockedOrg) {
         <hlm-field>
           <hlm-field-label>{{ t('label.orgId') }}</hlm-field-label>
           <input hlmInput [formField]="vehicleForm.orgId" [placeholder]="t('placeholder.orgId')" />
@@ -135,8 +135,11 @@ export class VehicleForm {
   private readonly _transloco = inject(TranslocoService);
   private readonly _dialogRef = inject(BrnDialogRef);
   private readonly _authService = inject(AuthService);
+  // Present when opened from an organization — locks the vehicle to that org.
+  private readonly _ctx = injectBrnDialogContext<{ orgId?: string }>({ optional: true });
 
   protected readonly isAdmin = this._authService.isAdmin;
+  protected readonly lockedOrg = !!this._ctx?.orgId;
   protected readonly vehicleTypes = VEHICLE_TYPES;
   protected readonly fuelTypes = VEHICLE_FUEL_TYPES;
 
@@ -148,7 +151,7 @@ export class VehicleForm {
     year: null,
     capacity: null,
     fuelType: '',
-    orgId: this._authService.currentUser()?.orgId ?? '',
+    orgId: this._ctx?.orgId ?? this._authService.currentUser()?.orgId ?? '',
   });
 
   protected readonly vehicleForm = form(this._model, (schema) => {
@@ -193,7 +196,7 @@ export class VehicleForm {
       year: Number(this.vehicleForm.year().value()),
       capacity: Number(this.vehicleForm.capacity().value()),
       fuelType: this.vehicleForm.fuelType().value() as VehicleFuelType,
-      ...(this.isAdmin() && orgId ? { orgId } : {}),
+      ...(orgId ? { orgId } : {}),
     };
   }
 }

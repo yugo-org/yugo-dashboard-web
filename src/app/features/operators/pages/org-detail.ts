@@ -20,6 +20,7 @@ import { map, EMPTY } from 'rxjs';
 import { MemberActionDropdown } from '../components/table/member-action-dropdown';
 import { MemberForm } from '../components/form/member-form';
 import { OperatorForm } from '../components/form/operator-form';
+import { VehicleForm } from '../../fleet/components/form/vehicle-form';
 import { OrganizationsService } from '../service/organizations.service';
 import { VehiclesService } from '../../fleet/service/vehicles.service';
 import { RoutesService } from '../../routes-stops/service/routes.service';
@@ -101,12 +102,18 @@ import { AssignmentsService } from '@core/services/assignments.service';
 
       <!-- Buses + inline assignment -->
       <section hlmCard>
-        <div hlmCardHeader class="border-b">
-          <h2 hlmCardTitle class="flex items-center gap-2 text-2xl font-semibold">
-            <ng-icon name="lucideBus" class="text-primary" />
-            Buses
-          </h2>
-          <p hlmCardDescription>Assign a driver, conductor and route to each bus of this organization.</p>
+        <div hlmCardHeader class="flex flex-row items-start justify-between gap-4 border-b">
+          <div>
+            <h2 hlmCardTitle class="flex items-center gap-2 text-2xl font-semibold">
+              <ng-icon name="lucideBus" class="text-primary" />
+              Buses
+            </h2>
+            <p hlmCardDescription>Register buses and assign a driver, conductor and route to each.</p>
+          </div>
+          <button type="button" hlmBtn variant="outline" size="sm" (click)="registerVehicle()">
+            <ng-icon name="lucidePlus" class="mr-1 size-4" />
+            Register bus
+          </button>
         </div>
         <div hlmCardContent class="space-y-3">
           @if (vehiclesResource.isLoading()) {
@@ -399,6 +406,21 @@ export default class OrgDetail {
 
     dialogRef.closed$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((result) => {
       if (result) this.membersResource.reload();
+    });
+  }
+
+  protected registerVehicle(): void {
+    const orgId = this.orgId();
+    if (!orgId) return;
+
+    const dialogRef = this._dialogService.open(VehicleForm, {
+      context: { orgId },
+      autoFocus: false,
+      contentClass: 'sm:min-w-lg',
+    });
+
+    dialogRef.closed$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((result) => {
+      if (result) this.vehiclesResource.reload();
     });
   }
 
