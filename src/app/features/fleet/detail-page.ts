@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBus, lucideChevronLeft, lucideClipboardList, lucideShieldCheck, lucideWrench } from '@ng-icons/lucide';
+import { lucideChevronLeft } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -16,136 +16,78 @@ import { VehiclesService } from './service/vehicles.service';
 @Component({
   selector: 'yugo-vehicle-detail-page',
   imports: [RouterLink, DatePipe, TranslocoModule, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, HlmSpinnerImports],
-  providers: [provideIcons({ lucideBus, lucideChevronLeft, lucideClipboardList, lucideShieldCheck, lucideWrench })],
+  providers: [provideIcons({ lucideChevronLeft })],
   template: `
-    <div *transloco="let t; prefix: 'fleet.detail'" class="@container/main flex flex-1 flex-col gap-6">
-      <section hlmCard>
-        <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
-          <div class="space-y-2">
-            <p class="text-primary text-sm font-semibold tracking-[0.18em] uppercase">{{ t('eyebrow') }}</p>
-            <div>
-              <h1 hlmCardTitle class="text-3xl font-semibold tracking-tight">{{ vehicleResource.value()?.registrationNumber ?? t('titleFallback') }}</h1>
-              <p hlmCardDescription class="mt-2 max-w-3xl text-base">{{ t('description') }}</p>
+    <div *transloco="let t; prefix: 'fleet.detail'" class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6">
+      <a routerLink="/fleet" hlmBtn variant="ghost" size="sm" class="-ml-2 self-start text-muted-foreground">
+        <ng-icon name="lucideChevronLeft" class="mr-1" />
+        {{ t('back') }}
+      </a>
+
+      @if (vehicleResource.isLoading() && !vehicle()) {
+        <div class="flex items-center gap-3 py-16 text-muted-foreground">
+          <hlm-spinner class="size-4" />
+          {{ t('loading') }}
+        </div>
+      } @else if (vehicle(); as v) {
+        <!-- Title -->
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-semibold tracking-tight">{{ v.registrationNumber }}</h1>
+          <span hlmBadge variant="outline">{{ v.vehicleType }}</span>
+          <span
+            hlmBadge
+            variant="outline"
+            [class.text-emerald-600]="v.status === 'AVAILABLE'"
+            [class.text-amber-600]="v.status === 'IN_MAINTENANCE'"
+            [class.text-slate-500]="v.status === 'OUT_OF_SERVICE' || v.status === 'DECOMMISSIONED'"
+          >{{ v.status }}</span>
+        </div>
+
+        <!-- Details -->
+        <section hlmCard>
+          <dl hlmCardContent class="divide-y py-0">
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('fields.make') }} / {{ t('fields.model') }}</dt>
+              <dd class="text-sm font-medium">{{ (v.make || '—') }} {{ v.model || '' }}</dd>
             </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            @if (vehicleResource.value()) {
-              <span hlmBadge variant="outline">{{ vehicleResource.value()!.vehicleType }}</span>
-              <span hlmBadge variant="outline">{{ vehicleResource.value()!.status }}</span>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('fields.year') }}</dt>
+              <dd class="text-sm font-medium">{{ v.year || '—' }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('fields.fuelType') }}</dt>
+              <dd class="text-sm font-medium">{{ v.fuelType || '—' }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('cards.capacity.label') }}</dt>
+              <dd class="text-sm font-medium">{{ v.capacity }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('cards.assignment.label') }}</dt>
+              <dd class="text-sm font-medium">{{ v.currentAssignmentId ? 'Assigned' : t('unassigned') }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('fields.lastMaintenanceDate') }}</dt>
+              <dd class="text-sm font-medium">{{ v.lastMaintenanceDate ? (v.lastMaintenanceDate | date: 'mediumDate') : t('emptyDate') }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('cards.maintenance.label') }}</dt>
+              <dd class="text-sm font-medium">{{ v.nextMaintenanceDate ? (v.nextMaintenanceDate | date: 'mediumDate') : t('emptyDate') }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-6 py-3">
+              <dt class="text-muted-foreground text-sm">{{ t('fields.createdAt') }}</dt>
+              <dd class="text-sm font-medium">{{ v.createdAt | date: 'mediumDate' }}</dd>
+            </div>
+            @if (v.orgId) {
+              <div class="flex items-center justify-between gap-6 py-3">
+                <dt class="text-muted-foreground text-sm">{{ t('fields.orgId') }}</dt>
+                <dd class="text-muted-foreground truncate font-mono text-xs">{{ v.orgId }}</dd>
+              </div>
             }
-            <a routerLink="/fleet" hlmBtn variant="outline">
-              <ng-icon name="lucideChevronLeft" />
-              {{ t('back') }}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      @if (vehicleResource.isLoading() && !vehicleResource.value()) {
-        <section hlmCard>
-          <div hlmCardContent class="flex items-center gap-3 py-10 text-muted-foreground">
-            <hlm-spinner />
-            {{ t('loading') }}
-          </div>
+          </dl>
         </section>
-      } @else if (vehicle()) {
-        <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-          <section hlmCard>
-            <div hlmCardContent class="space-y-2 p-6">
-              <p class="text-muted-foreground text-sm">{{ t('cards.status.label') }}</p>
-              <p class="text-4xl font-semibold tracking-tight">{{ vehicle()!.status }}</p>
-              <p class="text-muted-foreground text-sm">{{ t('cards.status.help') }}</p>
-            </div>
-          </section>
-          <section hlmCard>
-            <div hlmCardContent class="space-y-2 p-6">
-              <p class="text-muted-foreground text-sm">{{ t('cards.capacity.label') }}</p>
-              <p class="text-4xl font-semibold tracking-tight">{{ vehicle()!.capacity }}</p>
-              <p class="text-muted-foreground text-sm">{{ t('cards.capacity.help') }}</p>
-            </div>
-          </section>
-          <section hlmCard>
-            <div hlmCardContent class="space-y-2 p-6">
-              <p class="text-muted-foreground text-sm">{{ t('cards.maintenance.label') }}</p>
-              <p class="text-2xl font-semibold tracking-tight">{{ vehicle()!.nextMaintenanceDate || t('emptyDate') }}</p>
-              <p class="text-muted-foreground text-sm">{{ t('cards.maintenance.help') }}</p>
-            </div>
-          </section>
-          <section hlmCard>
-            <div hlmCardContent class="space-y-2 p-6">
-              <p class="text-muted-foreground text-sm">{{ t('cards.assignment.label') }}</p>
-              <p class="text-2xl font-semibold tracking-tight break-all">{{ vehicle()!.currentAssignmentId || t('unassigned') }}</p>
-              <p class="text-muted-foreground text-sm">{{ t('cards.assignment.help') }}</p>
-            </div>
-          </section>
-        </div>
-
-        <div class="grid gap-6 xl:grid-cols-2">
-          <section hlmCard>
-            <div hlmCardHeader class="border-b">
-              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('specs.title') }}</h2>
-              <p hlmCardDescription>{{ t('specs.description') }}</p>
-            </div>
-            <div hlmCardContent class="grid gap-4 sm:grid-cols-2">
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.registrationNumber') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.registrationNumber }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.vehicleType') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.vehicleType }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.make') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.make || t('empty') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.model') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.model || t('empty') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.year') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.year || t('empty') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.fuelType') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.fuelType || t('empty') }}</p>
-              </div>
-            </div>
-          </section>
-
-          <section hlmCard>
-            <div hlmCardHeader class="border-b">
-              <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('ownership.title') }}</h2>
-              <p hlmCardDescription>{{ t('ownership.description') }}</p>
-            </div>
-            <div hlmCardContent class="space-y-4">
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.orgId') }}</p>
-                <p class="text-lg font-semibold break-all">{{ vehicle()!.orgId || t('unassigned') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.ownerUserId') }}</p>
-                <p class="text-lg font-semibold break-all">{{ vehicle()!.ownerUserId || t('empty') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.lastMaintenanceDate') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.lastMaintenanceDate || t('emptyDate') }}</p>
-              </div>
-              <div class="rounded-lg border p-4">
-                <p class="text-muted-foreground text-sm">{{ t('fields.createdAt') }}</p>
-                <p class="text-lg font-semibold">{{ vehicle()!.createdAt | date: 'medium' }}</p>
-                <p class="text-muted-foreground mt-2 text-sm">{{ t('fields.updatedAt') }}: {{ vehicle()!.updatedAt | date: 'medium' }}</p>
-              </div>
-            </div>
-          </section>
-        </div>
       } @else {
-        <section hlmCard>
-          <div hlmCardContent class="py-10 text-center text-muted-foreground">
-            {{ t('notFound') }}
-          </div>
-        </section>
+        <div class="py-16 text-center text-muted-foreground">{{ t('notFound') }}</div>
       }
     </div>
   `,
