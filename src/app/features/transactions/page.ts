@@ -20,11 +20,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef, PaginationState } from '@tanstack/angular-table';
 import { catchError, of, timeout } from 'rxjs';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 @Component({
   selector: 'yugo-transactions-page',
-  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
   providers: [
     provideIcons({
       lucideArrowUpCircle,
@@ -48,51 +47,23 @@ import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
           </div>
         </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card
-          [title]="t('metrics.transactions.title')"
-          [value]="totalElements().toString()"
-          [description]="t('metrics.transactions.description')"
-          icon="lucideWallet"
-          [tooltip]="t('metrics.transactions.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 2, 2, 3, 3]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.totalVolume.title')"
-          [value]="formatCurrency(totalVolume())"
-          [description]="t('metrics.totalVolume.description')"
-          icon="lucideBadgeDollarSign"
-          [tooltip]="t('metrics.totalVolume.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[2, 3, 4, 4, 5, 6]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.topUps.title')"
-          [value]="topUps().toString()"
-          [description]="t('metrics.topUps.description')"
-          icon="lucideArrowUpCircle"
-          [tooltip]="t('metrics.topUps.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 1, 2, 2, 3]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.pending.title')"
-          [value]="pendingCount().toString()"
-          [description]="t('metrics.pending.description')"
-          icon="lucideClock3"
-          [tooltip]="t('metrics.pending.tooltip')"
-          trendValue="+0%"
-          [trendUp]="false"
-          [chartData]="[3, 3, 2, 2, 1, 1]"
-          chartColor="hsl(var(--destructive))"
-        />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ totalElements() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.transactions.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ formatCurrency(totalVolume()) }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.totalVolume.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ topUps() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.topUps.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ pendingCount() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.pending.title') }}</p>
+        </div>
       </div>
 
       <section hlmCard>
