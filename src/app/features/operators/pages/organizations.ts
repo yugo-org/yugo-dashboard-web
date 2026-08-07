@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { translateSignal, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
@@ -20,7 +19,6 @@ import { OrganizationsService } from '../service/organizations.service';
 @Component({
   selector: 'adm-organizations',
   imports: [
-    RouterLink,
     NgIcon,
     DatePipe,
     HlmBadgeImports,
@@ -77,6 +75,7 @@ import { OrganizationsService } from '../service/organizations.service';
             [sortingState]="sorting()"
             [pageSizeOptions]="[10, 25, 50]"
             [enableColumnResizing]="true"
+            [rowLink]="orgRowLink"
             (stateChange)="handleStateChange($event)"
           >
             <ng-template #nameCell let-context>
@@ -96,11 +95,6 @@ import { OrganizationsService } from '../service/organizations.service';
               {{ context.getValue() | date: 'mediumDate' }}
             </ng-template>
 
-            <ng-template #actionsCell let-context>
-              <a [routerLink]="['/operators', context.row.original.id]" hlmBtn size="sm" variant="outline">
-                {{ t('table.viewBtn') }}
-              </a>
-            </ng-template>
           </adm-data-table>
         </div>
       </section>
@@ -122,8 +116,6 @@ export default class Organizations {
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, Organization, string>>>('typeCell');
   protected readonly createdAtCell =
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, Organization, string>>>('createdAtCell');
-  protected readonly actionsCell =
-    viewChild.required<TemplateRef<CellContext<DataTableFeatures, Organization, unknown>>>('actionsCell');
 
   protected readonly orgsResource = rxResource({
     params: () => this.pagination(),
@@ -166,14 +158,10 @@ export default class Organizations {
       header: translateSignal('organizations.table.columns.createdAt'),
       cell: () => this.createdAtCell(),
     },
-    {
-      id: 'actions',
-      enableHiding: false,
-      enableResizing: false,
-      size: 80,
-      cell: () => this.actionsCell(),
-    },
   ];
+
+  /** Whole-row navigation to the org detail page (replaces the per-row View button). */
+  protected readonly orgRowLink = (org: Organization) => ['/operators', org.id];
 
   protected createOrg(): void {
     const dialogRef = this._dialogService.open(OrgForm, {

@@ -137,20 +137,6 @@ export class Navigation {
         items: [
           { title: 'Fleet Operations', key: 'navigation.fleet', url: '/fleet', icon: 'lucideBus', roles: OPERATIONS_ROLES },
           { title: 'Live Tracking', key: 'navigation.tracking', url: '/tracking', icon: 'lucideMap', roles: ALL_ROLES },
-          {
-            title: 'Operator Assignments',
-            key: 'navigation.operatorAssignments',
-            url: '/operator-assignments',
-            icon: 'lucideUsers',
-            roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
-          },
-          {
-            title: 'Conductors',
-            key: 'navigation.conductors',
-            url: '/conductors',
-            icon: 'lucideUsers',
-            roles: OPERATIONS_ROLES,
-          },
         ],
       },
       {
@@ -196,6 +182,13 @@ export class Navigation {
             url: '/operators',
             icon: 'lucideBriefcase',
             roles: ADMIN_ROLES,
+          },
+          {
+            title: 'Conductors',
+            key: 'navigation.conductors',
+            url: '/conductors',
+            icon: 'lucideUsers',
+            roles: OPERATIONS_ROLES,
           },
         ],
       },
