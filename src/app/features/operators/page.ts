@@ -10,7 +10,6 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface OperatorRow {
   id: string;
@@ -24,7 +23,7 @@ interface OperatorRow {
 
 @Component({
   selector: 'yugo-operators-page',
-  imports: [RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [RouterLink, NgIcon, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
   providers: [provideIcons({ lucideBuilding2, lucideCircleAlert, lucideCircleCheck, lucideMapPinned, lucidePhone })],
   template: `
     <div *transloco="let t; prefix: 'page'" class="@container/main flex flex-1 flex-col gap-6">
@@ -43,13 +42,6 @@ interface OperatorRow {
           </div>
         </div>
       </section>
-
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card [title]="t('metrics.totalOperators.title')" value="{{ rows().length }}" [description]="t('metrics.totalOperators.description')" icon="lucideBuilding2" [tooltip]="t('metrics.totalOperators.tooltip')" trendValue="+9%" [trendUp]="true" [chartData]="[2, 2, 3, 3, 4, 5]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.activeOperators.title')" value="{{ activeCount() }}" [description]="t('metrics.activeOperators.description')" icon="lucideCircleCheck" [tooltip]="t('metrics.activeOperators.tooltip')" trendValue="+4%" [trendUp]="true" [chartData]="[1, 1, 2, 2, 3, 3]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.pendingOnboarding.title')" value="{{ pendingCount() }}" [description]="t('metrics.pendingOnboarding.description')" icon="lucideCircleAlert" [tooltip]="t('metrics.pendingOnboarding.tooltip')" trendValue="-1%" [trendUp]="false" [chartData]="[4, 3, 3, 2, 2, 1]" chartColor="hsl(var(--destructive))" />
-        <adm-metric-card [title]="t('metrics.linkedRoutes.title')" value="{{ YUGO_ROUTES.length }}" [description]="t('metrics.linkedRoutes.description')" icon="lucideMapPinned" [tooltip]="t('metrics.linkedRoutes.tooltip')" trendValue="+7%" [trendUp]="true" [chartData]="[1, 2, 2, 3, 4, 5]" chartColor="hsl(var(--primary))" />
-      </div>
 
       <div class="grid gap-6 xl:grid-cols-[1.7fr_minmax(0,1fr)]">
         <section hlmCard>
