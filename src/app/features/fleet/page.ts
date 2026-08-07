@@ -18,7 +18,6 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 import { VehicleForm } from './components/form/vehicle-form';
 import { VehiclesService } from './service/vehicles.service';
 
@@ -39,7 +38,6 @@ interface FleetFilterModel {
     HlmInputImports,
     DataTable,
     TranslocoModule,
-    OverviewMetricCard,
     FormField,
     FormRoot,
   ],
@@ -65,51 +63,23 @@ interface FleetFilterModel {
           </div>
         </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card
-          [title]="t('metrics.totalVehicles.title')"
-          [value]="totalVehicles().toString()"
-          [description]="t('metrics.totalVehicles.description')"
-          icon="lucideBus"
-          [tooltip]="t('metrics.totalVehicles.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 2, 2, 3, 3]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.available.title')"
-          [value]="availableVehicles().toString()"
-          [description]="t('metrics.available.description')"
-          icon="lucideBus"
-          [tooltip]="t('metrics.available.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[2, 2, 2, 3, 3, 4]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.maintenance.title')"
-          [value]="maintenanceVehicles().toString()"
-          [description]="t('metrics.maintenance.description')"
-          icon="lucideWrench"
-          [tooltip]="t('metrics.maintenance.tooltip')"
-          trendValue="+0%"
-          [trendUp]="false"
-          [chartData]="[1, 1, 1, 2, 2, 2]"
-          chartColor="hsl(var(--destructive))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.capacity.title')"
-          [value]="totalCapacity().toString()"
-          [description]="t('metrics.capacity.description')"
-          icon="lucideBadgeIndianRupee"
-          [tooltip]="t('metrics.capacity.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[10, 15, 16, 18, 20, 22]"
-          chartColor="hsl(var(--primary))"
-        />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ totalVehicles() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.totalVehicles.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight text-emerald-600">{{ availableVehicles() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.available.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight text-amber-600">{{ maintenanceVehicles() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.maintenance.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ totalCapacity() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.capacity.title') }}</p>
+        </div>
       </div>
 
       <section hlmCard>
