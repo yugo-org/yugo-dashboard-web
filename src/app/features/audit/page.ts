@@ -11,7 +11,6 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface AuditRow {
   id: string;
@@ -25,7 +24,7 @@ interface AuditRow {
 
 @Component({
   selector: 'yugo-audit-page',
-  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, OverviewMetricCard, DataTable, TranslocoModule],
+  imports: [RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
   providers: [provideIcons({ lucideCircleAlert, lucideCircleCheck, lucideCircleX, lucideFileSearch })],
   template: `
     <div *transloco="let t; prefix: 'audit.page'" class="@container/main flex flex-1 flex-col gap-6">
@@ -41,11 +40,23 @@ interface AuditRow {
           </div>
         </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card [title]="t('metrics.auditEvents.title')" value="{{ rows().length }}" [description]="t('metrics.auditEvents.description')" icon="lucideFileSearch" [tooltip]="t('metrics.auditEvents.tooltip')" trendValue="+5%" [trendUp]="true" [chartData]="[1, 2, 3, 4, 4, 5]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.completedEvents.title')" value="{{ completedCount() }}" [description]="t('metrics.completedEvents.description')" icon="lucideCircleCheck" [tooltip]="t('metrics.completedEvents.tooltip')" trendValue="+7%" [trendUp]="true" [chartData]="[1, 1, 2, 2, 3, 3]" chartColor="hsl(var(--primary))" />
-        <adm-metric-card [title]="t('metrics.pendingReview.title')" value="{{ pendingCount() }}" [description]="t('metrics.pendingReview.description')" icon="lucideCircleAlert" [tooltip]="t('metrics.pendingReview.tooltip')" trendValue="-2%" [trendUp]="false" [chartData]="[4, 3, 3, 2, 2, 1]" chartColor="hsl(var(--destructive))" />
-        <adm-metric-card [title]="t('metrics.failedEvents.title')" value="{{ failedCount() }}" [description]="t('metrics.failedEvents.description')" icon="lucideCircleX" [tooltip]="t('metrics.failedEvents.tooltip')" trendValue="-1%" [trendUp]="false" [chartData]="[2, 2, 2, 1, 1, 1]" chartColor="hsl(var(--destructive))" />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ rows().length }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.auditEvents.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ completedCount() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.completedEvents.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ pendingCount() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.pendingReview.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ failedCount() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.failedEvents.title') }}</p>
+        </div>
       </div>
 
       <section hlmCard>
