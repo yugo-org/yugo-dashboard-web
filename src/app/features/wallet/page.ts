@@ -16,7 +16,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import { catchError, map, of, timeout } from 'rxjs';
-import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 @Component({
   selector: 'yugo-wallet-page',
@@ -26,7 +25,6 @@ import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
     HlmBadgeImports,
     HlmButtonImports,
     HlmCardImports,
-    OverviewMetricCard,
     DataTable,
     TranslocoModule,
   ],
@@ -45,52 +43,24 @@ import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <adm-metric-card
-          [title]="t('metrics.wallets.title')"
-          [value]="totalWallets().toString()"
-          [description]="t('metrics.wallets.description')"
-          icon="lucideWalletCards"
-          [tooltip]="t('metrics.wallets.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 2, 2, 3, 3]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.totalBalance.title')"
-          [value]="formatCurrency(totalBalance())"
-          [description]="t('metrics.totalBalance.description')"
-          icon="lucideCircleDollarSign"
-          [tooltip]="t('metrics.totalBalance.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 2, 2, 3, 4, 5]"
-          chartColor="hsl(var(--primary))"
-        />
-        <adm-metric-card
-          [title]="t('metrics.currencies.title')"
-          [value]="currencyCount().toString()"
-          [description]="t('metrics.currencies.description')"
-          icon="lucideScale"
-          [tooltip]="t('metrics.currencies.tooltip')"
-          trendValue="+0%"
-          [trendUp]="true"
-          [chartData]="[1, 1, 1, 1, 1, 1]"
-          chartColor="hsl(var(--primary))"
-        />
+      <div class="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ totalWallets() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.wallets.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ formatCurrency(totalBalance()) }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.totalBalance.title') }}</p>
+        </div>
+        <div>
+          <p class="text-2xl font-semibold tracking-tight">{{ currencyCount() }}</p>
+          <p class="text-muted-foreground text-sm">{{ t('metrics.currencies.title') }}</p>
+        </div>
         @if (canViewWalletLedger()) {
-          <adm-metric-card
-            [title]="t('metrics.ledgerEntries.title')"
-            [value]="ledgerEntries().length.toString()"
-            [description]="t('metrics.ledgerEntries.description')"
-            icon="lucideBookOpen"
-            [tooltip]="t('metrics.ledgerEntries.tooltip')"
-            trendValue="+0%"
-            [trendUp]="true"
-            [chartData]="[2, 2, 3, 3, 4, 4]"
-            chartColor="hsl(var(--primary))"
-          />
+          <div>
+            <p class="text-2xl font-semibold tracking-tight">{{ ledgerEntries().length }}</p>
+            <p class="text-muted-foreground text-sm">{{ t('metrics.ledgerEntries.title') }}</p>
+          </div>
         }
       </div>
 
