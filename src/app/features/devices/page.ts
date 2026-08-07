@@ -8,7 +8,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { VehiclesService } from '../fleet/service/vehicles.service';
 import { RoutesService } from '../routes-stops/service/routes.service';
-import { DevicesService } from './service/devices.service';
+import { DevicesService, type Device, type DeviceUpsert } from './service/devices.service';
 
 @Component({
   selector: 'adm-devices-page',
@@ -61,7 +61,7 @@ import { DevicesService } from './service/devices.service';
                         hlmInput
                         class="h-9 text-sm"
                         [value]="d.vehicleId ?? ''"
-                        (change)="assignVehicle(d.busId, $any($event.target).value)"
+                        (change)="assignVehicle(d, $any($event.target).value)"
                       >
                         <option value="">Unassigned</option>
                         @for (v of vehicles(); track v.vehicleId) {
@@ -74,7 +74,7 @@ import { DevicesService } from './service/devices.service';
                         hlmInput
                         class="h-9 text-sm"
                         [value]="d.routeId ?? ''"
-                        (change)="assignRoute(d.busId, $any($event.target).value)"
+                        (change)="assignRoute(d, $any($event.target).value)"
                       >
                         <option value="">—</option>
                         @for (r of routes(); track r.routeId) {
@@ -107,23 +107,24 @@ export default class DevicesPage {
   protected readonly vehicles = computed(() => this.vehiclesResource.value()?.content ?? []);
   protected readonly routes = computed(() => this.routesResource.value()?.content ?? []);
 
-  protected assignVehicle(busId: string, vehicleId: string): void {
-    this._devices.update(busId, { vehicleId: vehicleId || null }).subscribe({
-      next: () => {
-        toast.success('Bus updated');
-        this.devicesResource.reload();
-      },
-      error: () => toast.error('Could not update device'),
-    });
+  // Send full state so clearing one field (null vehicle) can't wipe the others.
+  protected assignVehicle(d: Device, vehicleId: string): void {
+    this.save(d, { vehicleId: vehicleId || null });
   }
 
-  protected assignRoute(busId: string, routeId: string): void {
-    this._devices.update(busId, { routeId: routeId || null }).subscribe({
-      next: () => {
-        toast.success('Route updated');
-        this.devicesResource.reload();
-      },
-      error: () => toast.error('Could not update device'),
-    });
+  protected assignRoute(d: Device, routeId: string): void {
+    this.save(d, { routeId: routeId || null });
+  }
+
+  private save(d: Device, change: DeviceUpsert): void {
+    this._devices
+      .update(d.busId, { vehicleId: d.vehicleId, routeId: d.routeId, deviceName: d.deviceName, active: d.active, ...change })
+      .subscribe({
+        next: () => {
+          toast.success('Device updated');
+          this.devicesResource.reload();
+        },
+        error: () => toast.error('Could not update device'),
+      });
   }
 }
