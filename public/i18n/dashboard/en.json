@@ -127,6 +127,8 @@
       "from": "From",
       "to": "To",
       "reset": "Reset",
+      "show": "Show filters",
+      "hide": "Hide filters",
       "metrics": {
         "ALL": "All metrics",
         "TRIPS": "Trips",

@@ -10,7 +10,7 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
+import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface EvaluationRow {
   id: string;

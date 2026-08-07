@@ -18,7 +18,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
-import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
+import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 import { VehicleForm } from './components/form/vehicle-form';
 import { VehiclesService } from './service/vehicles.service';
 

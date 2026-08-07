@@ -16,7 +16,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import { catchError, map, of, timeout } from 'rxjs';
-import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
+import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 @Component({
   selector: 'yugo-wallet-page',

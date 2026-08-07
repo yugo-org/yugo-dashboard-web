@@ -31,7 +31,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { CellContext, ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
 import { EMPTY } from 'rxjs';
-import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
+import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface LedgerFilterForm {
   accountType: '' | PlatformLedgerAccountType;

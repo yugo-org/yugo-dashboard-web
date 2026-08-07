@@ -1,6 +1,5 @@
 import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
 import { DirectionalityService } from '@core/config/directionality-service';
-import { provideTranslocoScope, TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowUpDown,
@@ -17,7 +16,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'adm-metric-card',
-  imports: [NgIcon, HlmLabelImports, HlmCardImports, HlmTooltipImports, TranslocoModule],
+  imports: [NgIcon, HlmLabelImports, HlmCardImports, HlmTooltipImports],
   providers: [
     provideIcons({
       lucideInfo,
@@ -27,11 +26,10 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       lucideArrowUpDown,
       lucideGift,
     }),
-    provideTranslocoScope({ scope: 'dashboard/dashboard1', alias: 'dashboard1' }),
   ],
 
   template: `
-    <section *transloco="let t; prefix: 'dashboard1.metricCard'" hlmCard class="h-full w-full py-4">
+    <section hlmCard class="h-full w-full py-4">
       <!-- Header -->
       <header hlmCardHeader class="flex flex-row items-center justify-between">
         <div class="flex items-center gap-2">
@@ -51,33 +49,35 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
           <p hlmCardDescription class="mt-1 text-xs font-medium">{{ description() }}</p>
         </div>
 
-        <div class="h-12 w-24">
-          <svg class="h-full w-full overflow-visible" viewBox="0 0 96 48" preserveAspectRatio="none" aria-hidden="true">
-            <polyline
-              fill="none"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              [attr.stroke]="chartColor()"
-              [attr.points]="compactChartPoints()"
-            />
-          </svg>
-        </div>
+        @if (chartData().length) {
+          <div class="h-12 w-24">
+            <svg class="h-full w-full overflow-visible" viewBox="0 0 96 48" preserveAspectRatio="none" aria-hidden="true">
+              <polyline
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                [attr.stroke]="chartColor()"
+                [attr.points]="compactChartPoints()"
+              />
+            </svg>
+          </div>
+        }
       </main>
 
-      <!-- Footer -->
-      <footer hlmCardFooter class="mt-auto flex items-center justify-between">
-        <a href="#" class="text-foreground text-sm font-medium hover:underline">{{ t('details') }}</a>
-
-        <div
-          class="flex items-center gap-1 text-sm font-medium"
-          [class.text-success]="trendUp()"
-          [class.text-destructive]="!trendUp()"
-        >
-          <span>{{ trendValue() }}</span>
-          <ng-icon class="fill-current" [name]="trendUp() ? 'lucideTrendingUp' : 'lucideTrendingDown'" />
-        </div>
-      </footer>
+      <!-- Footer: only rendered when there's a real trend to report -->
+      @if (trendValue(); as trend) {
+        <footer hlmCardFooter class="mt-auto flex items-center justify-end">
+          <div
+            class="flex items-center gap-1 text-sm font-medium"
+            [class.text-success]="trendUp()"
+            [class.text-destructive]="!trendUp()"
+          >
+            <span>{{ trend }}</span>
+            <ng-icon class="fill-current" [name]="trendUp() ? 'lucideTrendingUp' : 'lucideTrendingDown'" />
+          </div>
+        </footer>
+      }
     </section>
   `,
 })
@@ -98,10 +98,10 @@ export class OverviewMetricCard {
   public readonly value = input.required<string>();
   public readonly description = input.required<string>();
   public readonly icon = input.required<string>();
-  public readonly chartData = input.required<number[]>();
-  public readonly chartColor = input.required<string>();
-  public readonly trendValue = input.required<string>();
-  public readonly trendUp = input.required({ transform: booleanAttribute });
+  public readonly chartData = input<number[]>([]);
+  public readonly chartColor = input<string>('hsl(var(--primary))');
+  public readonly trendValue = input<string>();
+  public readonly trendUp = input(false, { transform: booleanAttribute });
 
   // ==========================================
   // State

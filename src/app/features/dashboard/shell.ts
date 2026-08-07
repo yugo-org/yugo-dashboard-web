@@ -4,6 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth-service';
+import { LanguageService } from '@core/config/language-service';
 import { AnalyticsService } from '@core/services/analytics.service';
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -28,19 +29,18 @@ import {
   DashboardTransactionSummary,
   DashboardTripSummary,
 } from '@shared/models/analytics';
-import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { BadgeVariants, HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, of } from 'rxjs';
-import { OverviewMetricCard } from '../dashboards/dashboard-1/overview/components/metric-card';
+import { OverviewMetricCard } from '@shared/components/metric-card/metric-card';
 
 interface DashboardMetric {
   key: string;
   value: string;
   icon: string;
-  chartData: number[];
 }
 
 interface RoutePerformanceRow {
@@ -118,10 +118,6 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
               [description]="t('metrics.' + metric.key + '.description')"
               [tooltip]="t('metrics.' + metric.key + '.tooltip')"
               [icon]="metric.icon"
-              trendValue="+0%"
-              [trendUp]="true"
-              [chartData]="metric.chartData"
-              chartColor="hsl(var(--primary))"
             />
           }
         </section>
@@ -138,43 +134,6 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
           </section>
         }
 
-        @if (recentRows().length) {
-          <section hlmCard>
-            <div hlmCardHeader class="border-b">
-              <h2 hlmCardTitle class="text-xl font-semibold">{{ t('recent.title') }}</h2>
-              <p hlmCardDescription>{{ t('recent.description') }}</p>
-            </div>
-            <div hlmCardContent class="pt-4">
-              <div class="overflow-hidden rounded-xl border">
-                <table class="w-full text-sm">
-                  <thead class="bg-muted/40 text-muted-foreground">
-                    <tr>
-                      <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.activity') }}</th>
-                      <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.amount') }}</th>
-                      <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.status') }}</th>
-                      <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.date') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y">
-                    @for (row of recentRows(); track row.id) {
-                      <tr>
-                        <td class="px-4 py-3">
-                          <div class="font-medium">{{ row.title }}</div>
-                          <div class="text-muted-foreground text-xs">{{ row.subtitle }}</div>
-                        </td>
-                        <td class="px-4 py-3 tabular-nums">{{ row.amount }}</td>
-                        <td class="px-4 py-3">
-                          <span hlmBadge variant="outline">{{ row.status }}</span>
-                        </td>
-                        <td class="px-4 py-3 text-muted-foreground">{{ row.date }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        }
       }
 
       @if (canUseAdvancedAnalytics()) {
@@ -182,63 +141,70 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
           <article hlmCard class="@5xl/main:col-span-2">
             <div hlmCardHeader class="border-b">
               <div class="flex flex-col gap-4">
-                <div>
-                  <h2 hlmCardTitle class="text-xl font-semibold">{{ t('trends.title') }}</h2>
-                  <p hlmCardDescription>{{ t('trends.description') }}</p>
-                </div>
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
-                    {{ t('filters.metric') }}
-                    <select
-                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
-                      [value]="trendMetric()"
-                      (change)="setTrendMetric($any($event.target).value)"
-                    >
-                      @for (metric of trendMetricOptions; track metric) {
-                        <option [value]="metric">{{ t('filters.metrics.' + metric) }}</option>
-                      }
-                    </select>
-                  </label>
-
-                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
-                    {{ t('filters.granularity') }}
-                    <select
-                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
-                      [value]="trendGranularity()"
-                      (change)="setTrendGranularity($any($event.target).value)"
-                    >
-                      @for (granularity of trendGranularityOptions; track granularity) {
-                        <option [value]="granularity">{{ t('filters.granularities.' + granularity) }}</option>
-                      }
-                    </select>
-                  </label>
-
-                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
-                    {{ t('filters.from') }}
-                    <input
-                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
-                      type="date"
-                      [value]="trendFrom()"
-                      (input)="setTrendFrom($any($event.target).value)"
-                    />
-                  </label>
-
-                  <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
-                    {{ t('filters.to') }}
-                    <input
-                      class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
-                      type="date"
-                      [value]="trendTo()"
-                      (input)="setTrendTo($any($event.target).value)"
-                    />
-                  </label>
-
-                  <div class="flex items-end">
-                    <button type="button" hlmBtn variant="outline" class="h-10 w-full" (click)="resetTrendFilters()">
-                      {{ t('filters.reset') }}
-                    </button>
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 hlmCardTitle class="text-xl font-semibold">{{ t('trends.title') }}</h2>
+                    <p hlmCardDescription>{{ t('trends.description') }}</p>
                   </div>
+                  <button type="button" hlmBtn variant="ghost" size="sm" (click)="filtersExpanded.set(!filtersExpanded())">
+                    {{ filtersExpanded() ? t('filters.hide') : t('filters.show') }}
+                  </button>
                 </div>
+                @if (filtersExpanded()) {
+                  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                    <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                      {{ t('filters.metric') }}
+                      <select
+                        class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                        [value]="trendMetric()"
+                        (change)="setTrendMetric($any($event.target).value)"
+                      >
+                        @for (metric of trendMetricOptions; track metric) {
+                          <option [value]="metric">{{ t('filters.metrics.' + metric) }}</option>
+                        }
+                      </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                      {{ t('filters.granularity') }}
+                      <select
+                        class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                        [value]="trendGranularity()"
+                        (change)="setTrendGranularity($any($event.target).value)"
+                      >
+                        @for (granularity of trendGranularityOptions; track granularity) {
+                          <option [value]="granularity">{{ t('filters.granularities.' + granularity) }}</option>
+                        }
+                      </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                      {{ t('filters.from') }}
+                      <input
+                        class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                        type="date"
+                        [value]="trendFrom()"
+                        (input)="setTrendFrom($any($event.target).value)"
+                      />
+                    </label>
+
+                    <label class="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+                      {{ t('filters.to') }}
+                      <input
+                        class="h-10 rounded-lg border bg-background px-3 text-sm font-medium text-foreground"
+                        type="date"
+                        [value]="trendTo()"
+                        (input)="setTrendTo($any($event.target).value)"
+                      />
+                    </label>
+
+                    <div class="flex items-end">
+                      <button type="button" hlmBtn variant="outline" class="h-10 w-full" (click)="resetTrendFilters()">
+                        {{ t('filters.reset') }}
+                      </button>
+                    </div>
+                  </div>
+                }
               </div>
             </div>
             <div hlmCardContent class="pt-4">
@@ -295,7 +261,7 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
                         <p class="font-medium">{{ vehicle.vehicle }}</p>
                         <p class="text-muted-foreground text-xs">{{ vehicle.route }}</p>
                       </div>
-                      <span hlmBadge variant="outline">{{ vehicle.status }}</span>
+                      <span hlmBadge [variant]="fleetStatusVariant(vehicle.status)">{{ vehicle.status }}</span>
                     </div>
                     <p class="text-muted-foreground mt-2 text-xs">{{ vehicle.lastPosition }}</p>
                   </div>
@@ -352,6 +318,44 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
           </div>
         </section>
       }
+
+      @if (recentRows().length) {
+        <section hlmCard>
+          <div hlmCardHeader class="border-b">
+            <h2 hlmCardTitle class="text-xl font-semibold">{{ t('recent.title') }}</h2>
+            <p hlmCardDescription>{{ t('recent.description') }}</p>
+          </div>
+          <div hlmCardContent class="pt-4">
+            <div class="overflow-hidden rounded-xl border">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/40 text-muted-foreground">
+                  <tr>
+                    <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.activity') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.amount') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.status') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ t('recent.columns.date') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  @for (row of recentRows(); track row.id) {
+                    <tr>
+                      <td class="px-4 py-3">
+                        <div class="font-medium">{{ row.title }}</div>
+                        <div class="text-muted-foreground text-xs">{{ row.subtitle }}</div>
+                      </td>
+                      <td class="px-4 py-3 tabular-nums">{{ row.amount }}</td>
+                      <td class="px-4 py-3">
+                        <span hlmBadge variant="outline">{{ row.status }}</span>
+                      </td>
+                      <td class="px-4 py-3 text-muted-foreground">{{ row.date }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
     </div>
   `,
   providers: [
@@ -373,8 +377,10 @@ type TrendMetricFilter = AnalyticsMetric | 'ALL';
 export class YugoDashboardShell {
   private readonly _authService = inject(AuthService);
   private readonly _analyticsService = inject(AnalyticsService);
+  private readonly _languageService = inject(LanguageService);
 
   protected readonly currentUser = this._authService.currentUser;
+  protected readonly filtersExpanded = signal(false);
   protected readonly trendMetricOptions: TrendMetricFilter[] = ['ALL', 'TRIPS', 'REVENUE', 'TOPUPS'];
   protected readonly trendGranularityOptions = ['DAY', 'WEEK', 'MONTH'] as const;
   protected readonly trendMetric = signal<TrendMetricFilter>('ALL');
@@ -647,17 +653,28 @@ export class YugoDashboardShell {
     return 'descriptions.admin';
   }
 
+  protected fleetStatusVariant(status: string): NonNullable<BadgeVariants['variant']> {
+    const normalized = status.toUpperCase();
+    if (normalized === 'ACTIVE') return 'default';
+    if (normalized === 'INACTIVE' || normalized === 'OFFLINE') return 'destructive';
+    return 'outline';
+  }
+
   protected formatNumber(value: number): string {
-    return new Intl.NumberFormat('en-NP').format(value);
+    return new Intl.NumberFormat(this.intlLocale()).format(value);
   }
 
   protected formatMoney(value: number | string | null | undefined, currency = 'NPR'): string {
     const amount = this.toNumber(value);
-    return new Intl.NumberFormat('en-NP', {
+    return new Intl.NumberFormat(this.intlLocale(), {
       style: 'currency',
       currency,
       maximumFractionDigits: 0,
     }).format(amount);
+  }
+
+  private intlLocale(): string {
+    return this._languageService.currentLang() === 'np' ? 'ne-NP' : 'en-NP';
   }
 
   private metric(key: string, icon: string, rawValue: number | string | null | undefined, money: boolean, currency = 'NPR'): DashboardMetric {
@@ -666,7 +683,6 @@ export class YugoDashboardShell {
       key,
       icon,
       value: money ? this.formatMoney(value, currency) : this.formatNumber(value),
-      chartData: this.sparkline(value),
     };
   }
 
@@ -778,11 +794,6 @@ export class YugoDashboardShell {
     return labels.length ? labels.map((label) => points.get(label) ?? 0) : [0];
   }
 
-  private sparkline(fallback: number): number[] {
-    const safe = Math.max(fallback, 0);
-    return [0, safe * 0.25, safe * 0.5, safe * 0.7, safe * 0.85, safe || 1];
-  }
-
   private toNumber(value: number | string | null | undefined): number {
     const numeric = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(numeric) ? numeric : 0;
@@ -792,7 +803,7 @@ export class YugoDashboardShell {
     if (!value) return '-';
     const timestamp = new Date(value);
     if (Number.isNaN(timestamp.getTime())) return '-';
-    return new Intl.DateTimeFormat('en-NP', {
+    return new Intl.DateTimeFormat(this.intlLocale(), {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',

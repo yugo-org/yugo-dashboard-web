@@ -127,6 +127,8 @@
       "from": "From",
       "to": "To",
       "reset": "Reset",
+      "show": "फिल्टर देखाउनुहोस्",
+      "hide": "फिल्टर लुकाउनुहोस्",
       "metrics": {
         "ALL": "All metrics",
         "TRIPS": "Trips",
