@@ -2,13 +2,15 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { BackToTop } from '../../shared/components/back-to-top/back-to-top';
+import { RouteLoadingBar } from '../../shared/components/route-loading-bar/route-loading-bar';
 import { SiteHeader } from './components/header/site-header';
 import { Navigation } from './components/navigation/navigation';
 
 @Component({
   selector: 'adm-main-layout',
-  imports: [Navigation, SiteHeader, RouterOutlet, HlmSidebarImports, BackToTop],
+  imports: [Navigation, SiteHeader, RouterOutlet, HlmSidebarImports, BackToTop, RouteLoadingBar],
   template: `
+    <adm-route-loading-bar />
     @defer (on idle) {
       <adm-back-to-top />
     }
