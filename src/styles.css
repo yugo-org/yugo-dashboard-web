@@ -13,24 +13,15 @@
 
 @import '@fontsource/geist';
 
-/*
- * The dashboard UI is light. Pin native form controls to a light color-scheme so
- * their OS-drawn popups (select option lists, date/time pickers) render with dark
- * text on a light menu even when the operating system is in dark mode. Without
- * this, options inherit a dark color on the dark OS menu and appear blank —
- * which also blocks dependent fields (e.g. driver select disabled until an org
- * is picked), making the form look "not clickable".
- */
-select,
-input[type='date'],
-input[type='datetime-local'],
-input[type='time'],
-input[type='month'],
-input[type='week'] {
-  color-scheme: light;
-}
-
 :root {
+  /*
+   * Make native form controls (select option lists, date/time pickers) follow the
+   * APP theme, not the OS theme. Without this, a light app on a dark-mode OS drew
+   * dark option text on the dark OS menu → blank/invisible options (which also left
+   * dependent fields disabled and the form looking "not clickable"). Overridden to
+   * `dark` under :root.dark below so both themes stay readable.
+   */
+  color-scheme: light;
   --scrollbar-track-color: transparent;
 
   /* Admin palette */
@@ -125,6 +116,7 @@ input[type='week'] {
 }
 
 :root.dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
