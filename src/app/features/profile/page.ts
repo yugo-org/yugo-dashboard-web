@@ -441,7 +441,7 @@ export default class ProfilePage {
         userId: user.id,
         documentType: docType,
         file,
-        purpose: `KYC — ${this.kycRequestType()}`,
+        purpose: this.kycRequestType(),
       })
       .subscribe({
         next: (res) => {
