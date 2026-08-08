@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth-service';
 import { RoutePathMap } from '@shared/components/route-map/route-path-map';
-import { RouteStop } from '@shared/models/route-stop';
+import { RouteStop, Stop } from '@shared/models/route-stop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBadgeDollarSign, lucideChevronLeft, lucideMap, lucidePlus, lucideRoute, lucideTrash2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -189,8 +189,8 @@ import { EMPTY, map } from 'rxjs';
                     Stop
                     <select hlmInput class="h-9 w-64 text-sm" [(ngModel)]="newStopId">
                       <option value="">Select a stop…</option>
-                      @for (s of availableStops(); track s.stopId ?? s.id) {
-                        <option [value]="s.stopId ?? s.id">{{ s.code }} — {{ s.name }}</option>
+                      @for (s of availableStops(); track stopKey(s)) {
+                        <option [value]="stopKey(s)">{{ s.code }} — {{ s.name }}</option>
                       }
                     </select>
                   </label>
@@ -234,8 +234,13 @@ export default class RouteDetailPage {
   /** Catalog stops not already on this route (for the add dropdown). */
   protected readonly availableStops = computed(() => {
     const onRoute = new Set((this.stopsResource.value() ?? []).map((s) => s.stopId));
-    return (this.stopCatalogResource.value() ?? []).filter((s) => !onRoute.has((s.stopId ?? s.id) ?? ''));
+    return (this.stopCatalogResource.value() ?? []).filter((s) => !onRoute.has(this.stopKey(s)));
   });
+
+  /** Some catalog endpoints return 'id' instead of 'stopId' despite the declared type. */
+  protected stopKey(stop: Stop): string {
+    return (stop as { stopId?: string }).stopId ?? stop.id ?? '';
+  }
 
   protected addStop(): void {
     const routeId = this.routeId();

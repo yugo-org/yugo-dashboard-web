@@ -117,6 +117,16 @@ export const routes: Routes = [
         loadChildren: () => import('./features/fleet/routes'),
       },
       {
+        path: 'tickets',
+        title: 'tickets',
+        data: {
+          breadcrumb: 'navigation.tickets',
+          roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+        },
+        canActivate: [roleGuard],
+        loadChildren: () => import('./features/tickets/routes'),
+      },
+      {
         path: 'devices',
         title: 'devices',
         data: {

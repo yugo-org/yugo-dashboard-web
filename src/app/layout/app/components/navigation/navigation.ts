@@ -168,6 +168,13 @@ export class Navigation {
             roles: [...ADMIN_ROLES, ...PASSENGER_ROLES],
           },
           {
+            title: 'Travel Tickets',
+            key: 'navigation.tickets',
+            url: '/tickets',
+            icon: 'lucideWallet',
+            roles: ['ADMIN', 'ORG_OWNER', 'ORG_MANAGER'],
+          },
+          {
             title: 'Platform Ledger',
             key: 'navigation.ledger',
             url: '/ledger',
