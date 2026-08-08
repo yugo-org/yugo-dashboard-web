@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { PageResponse } from '@shared/models/route-stop';
 
@@ -53,6 +54,15 @@ export class DevicesService {
 
   get(busId: string) {
     return this._http.get<Device>(`${this._base}/${busId}`);
+  }
+
+  /** Latest position of whatever tracker is mounted on a vehicle (204 -> null). */
+  vehiclePosition(vehicleId: string) {
+    return this._http
+      .get<DevicePosition | null>(`${environment.apiBase}/api/v1/tracking/vehicles/${vehicleId}/position`, {
+        observe: 'response',
+      })
+      .pipe(map((res) => (res.status === 204 ? null : res.body)));
   }
 
   positions(busId: string, page: number, size: number) {
