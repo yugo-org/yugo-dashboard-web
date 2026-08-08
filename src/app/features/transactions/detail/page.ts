@@ -4,14 +4,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WalletsService } from '@core/services/wallets.service';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { catchError, of, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 
 @Component({
   selector: 'yugo-transaction-detail-page',
-  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, TranslocoModule],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, ErrorState, TranslocoModule],
   template: `
     <div *transloco="let t; prefix: 'transactions.detail'" class="flex flex-1 flex-col gap-6">
       <div class="flex items-center justify-between">
@@ -19,7 +20,9 @@ import { catchError, of, timeout } from 'rxjs';
         <a routerLink="../" hlmBtn variant="outline">{{ t('back') }}</a>
       </div>
 
-      @if (transactionResource.isLoading()) {
+      @if (transactionResource.error()) {
+        <adm-error-state (retry)="transactionResource.reload()" />
+      } @else if (transactionResource.isLoading()) {
         <p class="text-muted-foreground">{{ t('loading') }}</p>
       } @else if (transaction(); as tx) {
         <section hlmCard>
@@ -28,7 +31,7 @@ import { catchError, of, timeout } from 'rxjs';
             <p hlmCardDescription>{{ t('createdAt') }}: {{ tx.createdAt | date: 'medium' }}</p>
           </div>
           <div hlmCardContent class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><span class="text-muted-foreground text-sm">{{ t('walletId') }}</span><p>{{ tx.id }}</p></div>
+            <div><span class="text-muted-foreground text-sm">{{ t('walletId') }}</span><p>{{ tx.walletId }}</p></div>
             <div><span class="text-muted-foreground text-sm">{{ t('type') }}</span><p><span hlmBadge variant="outline">{{ tx.type }}</span></p></div>
             <div><span class="text-muted-foreground text-sm">{{ t('status') }}</span><p><span hlmBadge variant="outline">{{ tx.status }}</span></p></div>
             <div><span class="text-muted-foreground text-sm">{{ t('amount') }}</span><p class="font-medium">{{ formatCurrency(tx.amount) }}</p></div>
@@ -56,10 +59,7 @@ export default class TransactionDetailPage {
   protected readonly transactionResource = rxResource({
     params: () => ({ id: this._route.snapshot.paramMap.get('transactionId')! }),
     stream: ({ params }) =>
-      this._walletsService.getTransaction(params.id).pipe(
-        timeout(12000),
-        catchError(() => of(null)),
-      ),
+      this._walletsService.getTransaction(params.id).pipe(timeout(12000)),
   });
 
   protected readonly transaction = computed(() => this.transactionResource.value());

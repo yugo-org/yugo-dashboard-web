@@ -57,7 +57,7 @@ import { EMPTY, map } from 'rxjs';
             <p class="text-4xl font-semibold tracking-tight">
               NPR {{ routeResource.value() ? routeResource.value()!.baseFare.toFixed(2) : '0.00' }}
             </p>
-            <p class="text-muted-foreground text-sm">Returned by /api/v1/routes/:routeId</p>
+            <p class="text-muted-foreground text-sm">Starting fare for this route</p>
           </div>
         </section>
 
@@ -81,7 +81,7 @@ import { EMPTY, map } from 'rxjs';
           <div hlmCardContent class="space-y-2 p-6">
             <p class="text-muted-foreground text-sm">Path points</p>
             <p class="text-4xl font-semibold tracking-tight">{{ pathPoints().length }}</p>
-            <p class="text-muted-foreground text-sm">Leaflet polyline coordinates</p>
+            <p class="text-muted-foreground text-sm">Mapped path coordinates</p>
           </div>
         </section>
       </div>

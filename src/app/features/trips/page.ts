@@ -8,6 +8,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBus, lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideRoute } from '@ng-icons/lucide';
 import { CompactPagination } from '@shared/components/compact-pagination/compact-pagination';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -35,6 +36,7 @@ type TripsTab = 'passenger' | 'vehicle';
     HlmTableImports,
     TranslocoModule,
     CompactPagination,
+    ErrorState,
   ],
   providers: [provideIcons({ lucideBus, lucideChevronLeft, lucideChevronRight, lucideRefreshCw, lucideRoute })],
   template: `
@@ -152,6 +154,12 @@ type TripsTab = 'passenger' | 'vehicle';
               (last)="passengerPage.set(passengerTotalPages() - 1)"
             />
           </div>
+
+          @if (passengerResource.error()) {
+            <div class="border-t p-4">
+              <adm-error-state (retry)="passengerResource.reload()" />
+            </div>
+          }
         </section>
       } @else {
         <section hlmCard class="overflow-hidden">
@@ -234,6 +242,12 @@ type TripsTab = 'passenger' | 'vehicle';
               (last)="vehiclePage.set(vehicleTotalPages() - 1)"
             />
           </div>
+
+          @if (vehicleTripsResource.error()) {
+            <div class="border-t p-4">
+              <adm-error-state (retry)="vehicleTripsResource.reload()" />
+            </div>
+          }
         </section>
       }
     </div>

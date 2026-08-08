@@ -15,6 +15,7 @@ import {
   lucideLandmark,
   lucideX,
 } from '@ng-icons/lucide';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import {
@@ -68,6 +69,7 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
     HlmCardImports,
     HlmInput,
     DataTable,
+    ErrorState,
     TranslocoModule,
   ],
   providers: [provideIcons({ lucideBadgeIndianRupee, lucideBookOpen, lucideBuilding2, lucideLandmark, lucideX })],
@@ -188,6 +190,11 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
               (ngModelChange)="updateFilter('to', $event)"
             />
           </div>
+          @if (entriesResource.error()) {
+          <div hlmCardContent>
+            <adm-error-state (retry)="entriesResource.reload()" />
+          </div>
+          } @else {
           <div hlmCardContent>
             <adm-data-table
               mode="server"
@@ -226,6 +233,7 @@ const ENTRY_TYPE_OPTIONS: LedgerEntryType[] = ['DEBIT', 'CREDIT'];
               </ng-template>
             </adm-data-table>
           </div>
+          }
         </section>
       } @else {
         <section hlmCard>

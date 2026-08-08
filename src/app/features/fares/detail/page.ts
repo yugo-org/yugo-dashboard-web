@@ -87,7 +87,7 @@ import { DestroyRef } from '@angular/core';
               <p class="text-muted-foreground text-sm">Status</p>
               @if (routeWithStops()!.isActive == null) {
                 <p class="text-4xl font-semibold tracking-tight">-</p>
-                <p class="text-muted-foreground text-sm">Not provided by API</p>
+                <p class="text-muted-foreground text-sm">Status unknown</p>
               } @else {
                 <p class="text-4xl font-semibold tracking-tight">{{ routeWithStops()!.isActive ? 'ACTIVE' : 'INACTIVE' }}</p>
                 <p class="text-muted-foreground text-sm">{{ routeWithStops()!.isActive ? 'Route is live' : 'Route is disabled' }}</p>

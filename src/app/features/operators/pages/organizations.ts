@@ -4,6 +4,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { Organization } from '@shared/models/organization';
@@ -24,6 +25,7 @@ import { OrganizationsService } from '../service/organizations.service';
     HlmButtonImports,
     HlmCardImports,
     DataTable,
+    ErrorState,
     TranslocoModule,
   ],
   providers: [provideIcons({ lucidePlus })],
@@ -44,6 +46,9 @@ import { OrganizationsService } from '../service/organizations.service';
         </div>
       </div>
 
+      @if (orgsResource.error()) {
+        <adm-error-state (retry)="orgsResource.reload()" />
+      } @else {
       <section hlmCard>
         <div hlmCardContent>
           <adm-data-table
@@ -79,6 +84,7 @@ import { OrganizationsService } from '../service/organizations.service';
           </adm-data-table>
         </div>
       </section>
+      }
     </div>
   `,
 })

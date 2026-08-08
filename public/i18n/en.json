@@ -493,5 +493,9 @@
       "memberRemoved": "Member removed successfully.",
       "memberRemoveFailed": "Failed to remove member."
     }
+  },
+  "errorState": {
+    "message": "Couldn't load this data. The service may be unavailable.",
+    "retry": "Retry"
   }
 }

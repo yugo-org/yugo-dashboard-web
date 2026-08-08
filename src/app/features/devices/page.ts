@@ -6,13 +6,14 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { VehiclesService } from '../fleet/service/vehicles.service';
 import { RoutesService } from '../routes-stops/service/routes.service';
 import { DevicesService, type Device, type DeviceUpsert } from './service/devices.service';
 
 @Component({
   selector: 'adm-devices-page',
-  imports: [DatePipe, HlmBadgeImports, HlmCardImports, HlmInput, HlmSpinnerImports],
+  imports: [DatePipe, HlmBadgeImports, HlmCardImports, HlmInput, HlmSpinnerImports, ErrorState],
   template: `
     <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4">
       <div class="flex items-center justify-between gap-4">
@@ -24,6 +25,9 @@ import { DevicesService, type Device, type DeviceUpsert } from './service/device
         <span hlmBadge variant="outline">{{ devices().length }} devices</span>
       </div>
 
+      @if (devicesResource.error()) {
+        <adm-error-state (retry)="devicesResource.reload()" />
+      } @else {
       <section hlmCard>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
@@ -91,6 +95,7 @@ import { DevicesService, type Device, type DeviceUpsert } from './service/device
           </table>
         </div>
       </section>
+      }
     </div>
   `,
 })

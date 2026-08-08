@@ -10,7 +10,6 @@ import {
   RouteDetail,
   RouteFilterParams,
   RouteStop,
-  RouteWithStops,
   Stop,
   StopFilterParams,
   UpdateRoutePayload,
@@ -36,10 +35,6 @@ export class RoutesService {
 
   getRoute(routeId: string) {
     return this._http.get<RouteDetail>(`${this._base}/routes/${routeId}`);
-  }
-
-  getRouteWithStops(routeId: string) {
-    return this._http.get<RouteWithStops>(`${this._base}/routes/${routeId}/with-stops`);
   }
 
   createRoute(payload: CreateRoutePayload) {

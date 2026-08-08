@@ -7,6 +7,7 @@ import { WalletsService } from '@core/services/wallets.service';
 import { translateSignal, TranslocoModule } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideBookOpen, lucideCircleDollarSign, lucideScale, lucideWallet, lucideWalletCards } from '@ng-icons/lucide';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { PageResponse } from '@shared/models/route-stop';
@@ -26,6 +27,7 @@ import { catchError, map, of, timeout } from 'rxjs';
     HlmButtonImports,
     HlmCardImports,
     DataTable,
+    ErrorState,
     TranslocoModule,
   ],
   providers: [provideIcons({ lucideBookOpen, lucideCircleDollarSign, lucideScale, lucideWallet, lucideWalletCards })],
@@ -86,6 +88,9 @@ import { catchError, map, of, timeout } from 'rxjs';
       </div>
 
       @if (activeTab() === 'wallets') {
+        @if (walletsResource.error()) {
+          <adm-error-state (retry)="walletsResource.reload()" />
+        } @else {
         <section hlmCard>
           <div hlmCardHeader class="border-b">
             <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('walletTable.title') }}</h2>
@@ -121,9 +126,13 @@ import { catchError, map, of, timeout } from 'rxjs';
             </adm-data-table>
           </div>
         </section>
+        }
       }
 
       @if (activeTab() === 'ledger') {
+        @if (ledgerResource.error()) {
+          <adm-error-state (retry)="ledgerResource.reload()" />
+        } @else {
         <section hlmCard>
           <div hlmCardHeader class="border-b">
             <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('ledgerTable.title') }}</h2>
@@ -153,6 +162,7 @@ import { catchError, map, of, timeout } from 'rxjs';
             </adm-data-table>
           </div>
         </section>
+        }
       }
     </div>
   `,
@@ -219,10 +229,7 @@ export default class WalletPage {
           size: params.pagination.pageSize,
           sort: this.serializeSort(params.sorting),
         })
-        .pipe(
-          timeout(12000),
-          catchError(() => of(this._emptyWalletPage))
-        );
+        .pipe(timeout(12000));
     },
   });
 
@@ -239,10 +246,7 @@ export default class WalletPage {
           page: params.pagination.pageIndex,
           size: params.pagination.pageSize,
         })
-        .pipe(
-          timeout(8000),
-          catchError(() => of(this._emptyLedgerPage))
-        );
+        .pipe(timeout(8000));
     },
   });
 

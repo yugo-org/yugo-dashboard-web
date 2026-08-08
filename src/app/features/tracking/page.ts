@@ -16,6 +16,7 @@ import * as L from 'leaflet';
 import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from '../../../environments/environment';
 import { FleetStatus, TrackingService } from '@core/services/tracking.service';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { AuthService } from '@core/auth/auth-service';
 
 interface RouteOption {
@@ -27,7 +28,7 @@ interface RouteOption {
 @Component({
   selector: 'app-tracking-page',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule],
+  imports: [DatePipe, DecimalPipe, FormsModule, ErrorState],
   template: `
     <div class="mx-auto flex max-w-5xl flex-col gap-6 p-4">
       <div class="flex items-center justify-between">
@@ -39,6 +40,10 @@ interface RouteOption {
           {{ onlineCount() }}/{{ fleet().length }} online · auto-refresh 8s
         </span>
       </div>
+
+      @if (loadError()) {
+        <adm-error-state (retry)="refresh()" />
+      }
 
       <!-- Live map of all buses -->
       <div class="bg-card overflow-hidden rounded-lg border">
@@ -138,6 +143,7 @@ export default class TrackingPage implements OnInit, AfterViewInit, OnDestroy {
   protected readonly fleet = signal<FleetStatus[]>([]);
   protected readonly routes = signal<RouteOption[]>([]);
   protected readonly assigning = signal(false);
+  protected readonly loadError = signal(false);
   protected busId = '';
   protected routeId = '';
 
@@ -200,13 +206,14 @@ export default class TrackingPage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  private refresh(): void {
+  protected refresh(): void {
     this._tracking.getFleet().subscribe({
       next: (fleet) => {
+        this.loadError.set(false);
         this.fleet.set(fleet ?? []);
         this.drawBuses();
       },
-      error: () => {},
+      error: () => this.loadError.set(true),
     });
   }
 

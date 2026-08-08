@@ -12,18 +12,18 @@ import {
   lucideWallet,
 } from '@ng-icons/lucide';
 import { WalletTransaction, WalletTransactionStatus, WalletTransactionType } from '@shared/models/wallet';
-import { PageResponse } from '@shared/models/route-stop';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { CellContext, ColumnDef, PaginationState } from '@tanstack/angular-table';
-import { catchError, of, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 
 @Component({
   selector: 'yugo-transactions-page',
-  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, TranslocoModule],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, DataTable, ErrorState, TranslocoModule],
   providers: [
     provideIcons({
       lucideArrowUpCircle,
@@ -66,6 +66,9 @@ import { catchError, of, timeout } from 'rxjs';
         </div>
       </div>
 
+      @if (transactionsResource.error()) {
+        <adm-error-state (retry)="transactionsResource.reload()" />
+      } @else {
       <section hlmCard>
         <div hlmCardHeader class="border-b">
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('table.title') }}</h2>
@@ -117,6 +120,7 @@ import { catchError, of, timeout } from 'rxjs';
           </adm-data-table>
         </div>
       </section>
+      }
     </div>
   `,
 })
@@ -132,10 +136,7 @@ export default class TransactionsPage {
       size: this.paginationState().pageSize,
     }),
     stream: ({ params }) =>
-      this._walletsService.getTransactions(params).pipe(
-        timeout(12000),
-        catchError(() => of<PageResponse<WalletTransaction>>({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 10, first: true, last: true }))
-      ),
+      this._walletsService.getTransactions(params).pipe(timeout(12000)),
   });
   protected readonly idCell =
     viewChild.required<TemplateRef<CellContext<DataTableFeatures, WalletTransaction, string>>>('idCell');

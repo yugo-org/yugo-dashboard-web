@@ -1,44 +1,13 @@
-import { Component, signal } from '@angular/core';
-import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { Component } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
-import { HlmSpinner } from '@spartan-ng/helm/spinner';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 
+// No notification-preference API exists yet, so nothing here can be saved.
 @Component({
   selector: 'adm-settings-notifications',
   templateUrl: './notifications.html',
-  imports: [HlmButtonImports, HlmCheckboxImports, HlmSeparatorImports, HlmSpinner, FormField, FormRoot, TranslocoModule],
+  imports: [NgIcon, TranslocoModule],
+  providers: [provideIcons({ lucideInfo })],
 })
-export class SettingsNotifications {
-  // ==========================================
-  // State
-  // ==========================================
-
-  protected readonly notificationsModel = signal({
-    communication: true,
-    security: true,
-    meetups: true,
-    comments: true,
-    mention: true,
-    follow: false,
-    inquiry: true,
-  });
-
-  protected readonly notificationsForm = form(this.notificationsModel, {
-    submission: {
-      action: async () => this.saveNotifications(),
-    },
-  });
-
-  // ==========================================
-  // Private Methods
-  // ==========================================
-
-  private async saveNotifications(): Promise<void> {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log('Notifications saved:', this.notificationsModel());
-  }
-}
+export class SettingsNotifications {}

@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideBus, lucideCircleCheck, lucideCircleOff, lucidePlus, lucideUserPlus, lucideUsers } from '@ng-icons/lucide';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { OrgMember } from '@shared/models/organization';
@@ -38,6 +39,7 @@ import { AssignmentsService } from '@core/services/assignments.service';
     HlmCardImports,
     HlmInput,
     DataTable,
+    ErrorState,
     TranslocoModule,
   ],
   providers: [
@@ -45,6 +47,9 @@ import { AssignmentsService } from '@core/services/assignments.service';
   ],
   template: `
     <div class="@container/main flex flex-1 flex-col gap-6">
+      @if (orgResource.error()) {
+        <adm-error-state (retry)="orgResource.reload()" />
+      }
 
       <!-- Header -->
       <section hlmCard>

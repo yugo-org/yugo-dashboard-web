@@ -4,14 +4,15 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WalletsService } from '@core/services/wallets.service';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { EMPTY, catchError, map, of, timeout } from 'rxjs';
+import { map, timeout } from 'rxjs';
 
 @Component({
   selector: 'yugo-wallet-detail-page',
-  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, TranslocoModule],
+  imports: [DatePipe, RouterLink, HlmBadgeImports, HlmButtonImports, HlmCardImports, ErrorState, TranslocoModule],
   template: `
     <div *transloco="let t; prefix: 'wallet.detail'" class="@container/main flex flex-1 flex-col gap-6">
         <div hlmCardHeader class="flex flex-col gap-4 border-b lg:flex-row lg:items-start lg:justify-between">
@@ -28,7 +29,9 @@ import { EMPTY, catchError, map, of, timeout } from 'rxjs';
           <h2 hlmCardTitle class="text-2xl font-semibold">{{ t('summary.title') }}</h2>
         </div>
         <div hlmCardContent>
-          @if (walletResource.isLoading()) {
+          @if (walletResource.error()) {
+            <adm-error-state (retry)="walletResource.reload()" />
+          } @else if (walletResource.isLoading()) {
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               @for (_ of [1,2,3,4,5,6,7,8,9,10]; track $index) {
                 <div class="rounded-lg border p-4">
@@ -94,14 +97,8 @@ export default class WalletDetailPage {
 
   protected readonly userId = toSignal(this._route.paramMap.pipe(map((params) => params.get('userId') ?? '')));
   protected readonly walletResource = rxResource({
-    params: () => this.userId(),
-    stream: ({ params }) =>
-      params
-        ? this._walletsService.getWalletByUserId(params).pipe(
-            timeout(12000),
-            catchError(() => EMPTY)
-          )
-        : EMPTY,
+    params: () => this.userId() || undefined,
+    stream: ({ params }) => this._walletsService.getWalletByUserId(params).pipe(timeout(12000)),
   });
 
   protected formatCurrency(amount: number, currency: string): string {

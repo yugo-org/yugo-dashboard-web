@@ -59,6 +59,7 @@ export interface Wallet {
   updatedAt?: string | null;
 }
 export interface WalletTransactionDetail extends WalletTransaction {
+  walletId: string;
   externalId: string | null;
   paymentUrl: string | null;
   updatedAt: string;

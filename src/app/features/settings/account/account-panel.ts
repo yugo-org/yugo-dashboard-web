@@ -1,22 +1,19 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { AuthService } from '@core/auth/auth-service';
-import { TranslocoModule } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGlobe } from '@ng-icons/lucide';
-import { CountryPicker } from '@shared/components/country-picker/country-picker';
-import { PhoneNumberPicker } from '@shared/components/phone-number-picker/phone-number-picker';
-import { countries } from '@shared/countries';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
-import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { EMPTY, firstValueFrom } from 'rxjs';
+import { ApiUsersService } from '../../users/service/api-user.service';
 
 @Component({
   selector: 'adm-settings-account',
@@ -24,47 +21,38 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
   imports: [
     HlmButtonImports,
-    NgIcon,
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
-    HlmSelectImports,
     HlmSeparatorImports,
-    HlmTextareaImports,
     FormField,
     FormRoot,
-    CountryPicker,
-    PhoneNumberPicker,
     HlmSpinner,
     TranslocoModule,
-  ],
-  providers: [
-    provideIcons({
-      lucideGlobe,
-    }),
   ],
 })
 export class SettingsAccount {
   private readonly _authService = inject(AuthService);
+  private readonly _usersService = inject(ApiUsersService);
+  private readonly _transloco = inject(TranslocoService);
 
   // ==========================================
   // State
   // ==========================================
 
-  protected readonly languages = ['en', 'np'];
-  protected readonly user = computed(() => this._authService.currentUser());
+  protected readonly user = this._authService.currentUser;
 
+  // Only fullName/email are persisted by PATCH /users/{id}; phone is login identity and read-only here.
   protected readonly accountModel = signal({
-    name: this.user()?.fullName ?? 'Yugo User',
-    username: this.user()?.phone ?? '+977-9800000000',
-    title: this.user()?.role?.replaceAll('_', ' ') ?? 'Passenger',
-    company: this.user()?.orgId ? 'Assigned Yugo transport organization' : 'Yugo Passenger Network',
-    about:
-      'Yugo connects passengers, conductors, operators, wallets, routes, and live vehicle data for public transport in Kathmandu Valley.',
+    name: this.user()?.fullName ?? '',
     email: '',
-    phone: this.user()?.phone ?? '+9779800000000',
-    country: countries.find((c) => c.iso === 'np') || null,
-    language: 'en',
+  });
+
+  protected readonly phone = signal(this.user()?.phone ?? '');
+
+  protected readonly profileResource = rxResource({
+    params: () => this.user()?.id,
+    stream: ({ params }) => (params ? this._usersService.getUser(params) : EMPTY),
   });
 
   protected readonly accountForm = form(
@@ -81,13 +69,35 @@ export class SettingsAccount {
     }
   );
 
+  constructor() {
+    effect(() => {
+      const profile = this.profileResource.value();
+      if (profile) {
+        this.accountModel.set({ name: profile.fullName ?? '', email: profile.email ?? '' });
+        this.phone.set(profile.phone ?? '');
+      }
+    });
+  }
+
   // ==========================================
   // Private Methods
   // ==========================================
 
   private async saveAccount(): Promise<void> {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log('Account saved:', this.accountModel());
+    const userId = this.user()?.id;
+    if (!userId) return;
+
+    const { name, email: emailValue } = this.accountModel();
+
+    try {
+      await firstValueFrom(this._usersService.updateUserProfile(userId, { fullName: name, email: emailValue }));
+      const current = this.user();
+      if (current) {
+        this._authService.setUser({ ...current, fullName: name });
+      }
+      toast.success(this._transloco.translate('settings.account.saved'));
+    } catch {
+      toast.error(this._transloco.translate('settings.account.saveFailed'));
+    }
   }
 }

@@ -8,6 +8,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService, translateSignal } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBadgeIndianRupee, lucideBus, lucidePlus, lucideTrash2, lucideWrench } from '@ng-icons/lucide';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { DataTable, DataTableStateChangeEvent } from '@shared/datatable/table/data-table';
 import { DataTableFeatures } from '@shared/datatable/table/table-features';
 import { VEHICLE_STATUSES, VEHICLE_TYPES, Vehicle, VehicleStatus, VehicleType } from '@shared/models/vehicle';
@@ -37,6 +38,7 @@ interface FleetFilterModel {
     HlmCardImports,
     HlmInputImports,
     DataTable,
+    ErrorState,
     TranslocoModule,
     FormField,
     FormRoot,
@@ -113,6 +115,11 @@ interface FleetFilterModel {
           }
         </form>
 
+        @if (vehiclesResource.error()) {
+        <div hlmCardContent>
+          <adm-error-state (retry)="vehiclesResource.reload()" />
+        </div>
+        } @else {
         <div hlmCardContent>
           <adm-data-table
             mode="server"
@@ -143,7 +150,7 @@ interface FleetFilterModel {
             </ng-template>
 
             <ng-template #actionsCell let-context>
-              @if (canManageFleet()) {
+              @if (isAdmin()) {
                 <button type="button" hlmBtn size="sm" variant="ghost" (click)="deleteVehicle($event, context.row.original)">
                   <ng-icon name="lucideTrash2" />
                 </button>
@@ -151,6 +158,7 @@ interface FleetFilterModel {
             </ng-template>
           </adm-data-table>
         </div>
+        }
       </section>
     </div>
   `,

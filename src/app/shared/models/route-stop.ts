@@ -79,11 +79,6 @@ export interface RouteStop {
   lon?: number | null;
 }
 
-export interface RouteWithStops {
-  route: Route;
-  stops: RouteStop[];
-}
-
 export interface CreateRoutePayload {
   code: string;
   name: string;

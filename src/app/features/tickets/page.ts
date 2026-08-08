@@ -4,11 +4,12 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { TicketsService } from './service/tickets.service';
 
 @Component({
   selector: 'adm-tickets-page',
-  imports: [DatePipe, DecimalPipe, HlmBadgeImports, HlmCardImports, HlmSpinnerImports],
+  imports: [DatePipe, DecimalPipe, HlmBadgeImports, HlmCardImports, HlmSpinnerImports, ErrorState],
   template: `
     <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4">
       <div class="flex items-center justify-between gap-4">
@@ -39,6 +40,9 @@ import { TicketsService } from './service/tickets.service';
         </div>
       </div>
 
+      @if (ticketsResource.error()) {
+        <adm-error-state (retry)="ticketsResource.reload()" />
+      } @else {
       <section hlmCard>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
@@ -79,6 +83,7 @@ import { TicketsService } from './service/tickets.service';
           </table>
         </div>
       </section>
+      }
     </div>
   `,
 })

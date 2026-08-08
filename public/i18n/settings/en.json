@@ -8,144 +8,44 @@
     },
     "security": {
       "title": "Security",
-      "description": "Manage login protection, refresh sessions, and fare-token safety preferences."
+      "description": "Password and login protection for your Yugo account."
     },
     "planBilling": {
       "title": "Wallet & Fare",
-      "description": "Review wallet, top-up, fare token, and Khalti payment preferences."
+      "description": "How money moves through Yugo wallets."
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Choose alerts for trips, wallet activity, route operations, and service health."
+      "description": "Alerts Yugo sends about trips, wallets, and service health."
     },
     "team": {
       "title": "Access Team",
-      "description": "Manage dashboard access for admins, organization managers, and operators."
+      "description": "Dashboard access for admins, organization managers, and operators."
     }
   },
   "account": {
     "name": "Full name",
     "username": "Primary phone",
-    "title": "Yugo role",
-    "company": "Organization / network",
-    "about": "Operational context",
-    "aboutDescription": "Used only as local dashboard context until profile update APIs are connected.",
-    "personalInfo": {
-      "title": "Contact and localization",
-      "description": "Yugo uses this information for login, SMS verification, operational notices, and dashboard language."
-    },
     "email": "Email",
-    "phone": "Mobile number",
-    "country": "Country",
-    "language": "Dashboard language",
-    "selectLanguage": "Select language",
-    "languages": {
-      "en": "English",
-      "np": "Nepali"
-    }
+    "phoneReadOnly": "Your phone number is your login identity. Contact support to change it.",
+    "saved": "Profile updated.",
+    "saveFailed": "Could not update your profile. Please try again."
   },
   "security": {
-    "currentPassword": "Current password",
-    "newPassword": "New password",
-    "passwordRequirements": "Minimum 8 characters. Use a strong password because this account can access wallet, route, and trip data.",
-    "securityPreferences": {
-      "title": "Yugo security preferences",
-      "description": "Protect login sessions, wallet access, and offline fare-token usage."
-    },
-    "twoStepAuth": {
-      "title": "Require SMS OTP for sensitive actions",
-      "description": "Use phone verification before password resets, wallet-sensitive actions, and privileged dashboard access."
-    },
-    "passwordChangeReminder": {
-      "title": "Prompt regular credential rotation",
-      "description": "Recommended for admins, organization managers, conductors, and operators with access to trip or fare data."
+    "unavailable": {
+      "password": "Changing your password from the dashboard is not available yet. Use \"Forgot password\" on the login screen to reset it by SMS code, or contact support.",
+      "preferences": "Security preferences such as OTP requirements are managed by the platform and cannot be changed here yet."
     }
   },
   "planBilling": {
-    "planAlert": "Yugo does not use SaaS subscription plans here. These settings represent wallet, top-up, and fare-token preferences for the transport platform.",
-    "plans": {
-      "basic": {
-        "label": "Passenger",
-        "details": "Wallet top-up, trip history, QR/NFC fare token, and journey planning."
-      },
-      "team": {
-        "label": "Operator",
-        "details": "Vehicle trips, passenger boarding activity, fare collection, and conductor operations."
-      },
-      "enterprise": {
-        "label": "Platform",
-        "details": "Platform-wide wallet ledger, route operations, fleet analytics, and organization controls."
-      }
-    },
-    "perMonth": " scope",
-    "paymentDetails": {
-      "title": "Payment channel context",
-      "description": "Khalti handles production top-ups. Card details are not stored in this dashboard."
-    },
-    "cardHolder": "Khalti account holder",
-    "cardNumber": "Wallet reference",
-    "expirationDate": "Token validity",
-    "expirationPlaceholder": "24 hours",
-    "cvc": "Security check",
-    "country": "Country",
-    "zipCode": "Service area",
-    "countries": {
-      "usa": "United States",
-      "canada": "Canada",
-      "mexico": "Mexico",
-      "france": "France",
-      "germany": "Germany",
-      "italy": "Italy"
-    }
+    "unavailable": "Yugo has no subscription plans or card billing. Passenger balances are topped up through Khalti and tracked in the wallet.",
+    "goToWallets": "Go to wallets"
   },
   "notifications": {
-    "save": "Save",
-    "alerts": {
-      "title": "Operational alerts",
-      "description": "Control high-signal alerts from Yugo's trip, wallet, route, and tracking services.",
-      "communication": {
-        "title": "Trip lifecycle alerts",
-        "description": "Notify when trips start, complete, fail, expire, or require manual review."
-      },
-      "security": {
-        "title": "Wallet and account security",
-        "description": "Notify for login changes, password resets, wallet debit failures, and suspicious token usage."
-      },
-      "meetups": {
-        "title": "Route and fleet service health",
-        "description": "Notify when GPS tracking is stale, vehicle trips are skipped, or route operations need attention."
-      }
-    },
-    "accountActivity": {
-      "title": "Role-specific activity",
-      "description": "Choose the operational events that matter for your current dashboard role.",
-      "comments": {
-        "title": "Fare and ledger events",
-        "description": "Notify for top-ups, fare deductions, refunds, and ledger reconciliation issues."
-      },
-      "mention": {
-        "title": "Route and stop changes",
-        "description": "Notify when route geometry, stop ordering, fare mode, or stop metadata changes."
-      },
-      "follow": {
-        "title": "Journey planning confidence",
-        "description": "Notify when routing falls back from live ETA to historical, static, or default estimates."
-      },
-      "inquiry": {
-        "title": "Support and access requests",
-        "description": "Notify when users, operators, or organization members require account or access review."
-      }
-    }
+    "unavailable": "Notification preferences are not available yet. Operational alerts are sent using platform defaults."
   },
   "team": {
-    "emailPlaceholder": "member@yugo.local",
-    "selectRole": "Select access",
-    "addMember": "Add Access",
-    "role": "Role",
-    "roles": {
-      "operator": "Operator",
-      "orgManager": "Org Manager",
-      "admin": "Admin"
-    }
+    "unavailable": "Team access is managed per organization, not from this panel. Open an organization to add or remove members and assign roles.",
+    "goToOrganizations": "Go to organizations"
   }
 }
