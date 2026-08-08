@@ -10,10 +10,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
-import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from '../../../environments/environment';
 import { FleetStatus, TrackingService } from '@core/services/tracking.service';
 import { ErrorState } from '@shared/components/error-state/error-state';
@@ -28,7 +27,7 @@ interface RouteOption {
 @Component({
   selector: 'app-tracking-page',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, ErrorState],
+  imports: [DatePipe, DecimalPipe, RouterLink, ErrorState],
   template: `
     <div class="mx-auto flex max-w-5xl flex-col gap-6 p-4">
       <div class="flex items-center justify-between">
@@ -50,41 +49,11 @@ interface RouteOption {
         <div #map style="height: 380px; width: 100%;"></div>
       </div>
 
-      <!-- Assign (admin / owner only) -->
       @if (canAssign()) {
-        <div class="bg-card rounded-lg border p-4">
-          <h2 class="mb-3 text-sm font-semibold">Assign a bus to a route</h2>
-          <p class="text-muted-foreground mb-3 text-xs">
-            Link a GPS device / vehicle id to a route so its positions are tracked. A device
-            reporting for an unassigned bus is ignored.
-          </p>
-          <div class="flex flex-wrap items-end gap-3">
-            <label class="flex flex-col gap-1 text-xs">
-              Bus / device id
-              <input
-                class="border-input h-9 w-56 rounded-md border px-3 text-sm"
-                placeholder="e.g. BA-2-KHA-1001"
-                [(ngModel)]="busId"
-              />
-            </label>
-            <label class="flex flex-col gap-1 text-xs">
-              Route
-              <select class="border-input h-9 w-64 rounded-md border px-3 text-sm" [(ngModel)]="routeId">
-                <option value="">Select a route…</option>
-                @for (r of routes(); track r.routeId) {
-                  <option [value]="r.routeId">{{ r.code }} — {{ r.name }}</option>
-                }
-              </select>
-            </label>
-            <button
-              class="bg-primary text-primary-foreground h-9 rounded-md px-4 text-sm font-medium disabled:opacity-50"
-              [disabled]="!busId || !routeId || assigning()"
-              (click)="assign()"
-            >
-              {{ assigning() ? 'Assigning…' : 'Assign' }}
-            </button>
-          </div>
-        </div>
+        <p class="text-muted-foreground text-xs">
+          Devices, and the bus and route each one is linked to, are managed on the
+          <a routerLink="/devices" class="underline">GPS devices</a> page.
+        </p>
       }
 
       <!-- Live fleet table -->
@@ -142,10 +111,7 @@ export default class TrackingPage implements OnInit, AfterViewInit, OnDestroy {
 
   protected readonly fleet = signal<FleetStatus[]>([]);
   protected readonly routes = signal<RouteOption[]>([]);
-  protected readonly assigning = signal(false);
   protected readonly loadError = signal(false);
-  protected busId = '';
-  protected routeId = '';
 
   protected readonly canAssign = computed(() => {
     const role = this._auth.currentUser()?.role;
@@ -171,6 +137,9 @@ export default class TrackingPage implements OnInit, AfterViewInit, OnDestroy {
       maxZoom: 19,
     }).addTo(this._map);
     this._busLayer = L.layerGroup().addTo(this._map);
+    // The container is still being laid out when the map is created, so Leaflet caches a
+    // zero-ish size and paints only the first tile. Re-measure once the frame settles.
+    setTimeout(() => this._map?.invalidateSize(), 0);
     this.drawBuses();
   }
 
@@ -187,23 +156,6 @@ export default class TrackingPage implements OnInit, AfterViewInit, OnDestroy {
     if (!routeId) return '—';
     const r = this.routes().find((x) => x.routeId === routeId);
     return r ? r.code : routeId.slice(0, 8);
-  }
-
-  protected assign(): void {
-    if (!this.busId || !this.routeId) return;
-    this.assigning.set(true);
-    this._tracking.assignBus(this.busId.trim(), this.routeId).subscribe({
-      next: () => {
-        toast.success(`Assigned ${this.busId} to route`);
-        this.busId = '';
-        this.assigning.set(false);
-        this.refresh();
-      },
-      error: () => {
-        toast.error('Could not assign bus. Admin/owner role required.');
-        this.assigning.set(false);
-      },
-    });
   }
 
   protected refresh(): void {

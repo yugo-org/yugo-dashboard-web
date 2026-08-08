@@ -34,13 +34,6 @@ export class TrackingService {
     return this._http.get<BusPosition[]>(`${this._base}/buses/${routeId}/positions`);
   }
 
-  /** Link a bus (GPS device / vehicle id) to a route so its positions are tracked. */
-  assignBus(busId: string, routeId: string) {
-    return this._http.post<void>(`${this._base}/buses/${encodeURIComponent(busId)}/assign`, null, {
-      params: { routeId },
-    });
-  }
-
   /** Reset a bus's tracking/segment state. */
   clearBusState(busId: string) {
     return this._http.delete<void>(`${this._base}/buses/${encodeURIComponent(busId)}/state`);

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
+import type { PageResponse } from '@shared/models/route-stop';
 
 export interface Device {
   busId: string;
@@ -20,6 +21,19 @@ export interface DeviceUpsert {
   active?: boolean;
 }
 
+/** One position report from a device. */
+export interface DevicePosition {
+  id: number;
+  observedAt: string;
+  lat: number;
+  lon: number;
+  speedMps: number | null;
+  headingDeg: number | null;
+  hdop: number | null;
+  satellites: number | null;
+  stale: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DevicesService {
   private readonly _http = inject(HttpClient);
@@ -35,5 +49,15 @@ export class DevicesService {
 
   update(busId: string, payload: DeviceUpsert) {
     return this._http.patch<Device>(`${this._base}/${busId}`, payload);
+  }
+
+  get(busId: string) {
+    return this._http.get<Device>(`${this._base}/${busId}`);
+  }
+
+  positions(busId: string, page: number, size: number) {
+    return this._http.get<PageResponse<DevicePosition>>(`${this._base}/${busId}/positions`, {
+      params: { page, size },
+    });
   }
 }
