@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { TicketsService } from '../tickets/service/tickets.service';
+import { Router, RouterLink } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -10,7 +11,7 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { catchError, of } from 'rxjs';
+import { catchError, of, EMPTY } from 'rxjs';
 
 import { TripsService } from '../trips/service/trips.service';
 import { PassengerTrip } from '../trips/types';
@@ -223,6 +224,56 @@ import { ApiUsersService } from './service/api-user.service';
               </table>
             </div>
           </section>
+
+          <!-- Tickets: locked wallet value, and whether it came back -->
+          @if (profile.role === 'PASSENGER') {
+            <section class="bg-background overflow-hidden rounded-lg border">
+              <div class="flex items-center justify-between gap-3 border-b px-4 py-3">
+                <h2 class="text-sm font-semibold">Travel tickets</h2>
+                <div class="flex items-center gap-3">
+                  <span class="text-muted-foreground text-sm">{{ totalTickets() }}</span>
+                  @if (ticketsResource.isLoading()) {
+                    <hlm-spinner class="size-4" />
+                  }
+                </div>
+              </div>
+
+              <div hlmTableContainer>
+                <table hlmTable>
+                  <thead hlmTHead>
+                    <tr hlmTr>
+                      <th hlmTh>Ticket</th>
+                      <th hlmTh>Locked</th>
+                      <th hlmTh>Spent</th>
+                      <th hlmTh>Left</th>
+                      <th hlmTh>{{ t('status') }}</th>
+                      <th hlmTh>Expires</th>
+                    </tr>
+                  </thead>
+                  <tbody hlmTBody>
+                    @for (ticket of tickets(); track ticket.holdId) {
+                      <tr hlmTr class="hover:bg-muted/40 cursor-pointer" (click)="openTicket(ticket.holdId)">
+                        <td hlmTd class="font-mono text-xs">{{ ticket.holdId.slice(0, 8) }}</td>
+                        <td hlmTd>{{ formatMoney(ticket.lockedAmount) }}</td>
+                        <td hlmTd>{{ formatMoney(ticket.settledAmount) }}</td>
+                        <td hlmTd>{{ formatMoney(ticket.remainingAmount) }}</td>
+                        <td hlmTd>
+                          <span hlmBadge variant="outline">{{ ticket.status }}</span>
+                        </td>
+                        <td hlmTd>{{ ticket.expiresAt | date: 'medium' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr hlmTr>
+                        <td hlmTd colspan="6" class="text-muted-foreground py-8 text-center">
+                          This passenger has not bought a travel ticket.
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
         </section>
       } @else {
         <div class="bg-background text-muted-foreground rounded-lg border p-6 text-sm">{{ t('notFound') }}</div>
@@ -233,6 +284,8 @@ import { ApiUsersService } from './service/api-user.service';
 export default class UserDetailPage {
   private readonly _usersService = inject(ApiUsersService);
   private readonly _tripsService = inject(TripsService);
+  private readonly _ticketsService = inject(TicketsService);
+  private readonly _router = inject(Router);
 
   public readonly userId = input.required<string>();
 
@@ -270,6 +323,18 @@ export default class UserDetailPage {
     const trip = this.activeTripResource.value()?.content?.[0] ?? null;
     return this.isPassengerTrip(trip) ? trip : null;
   });
+
+  protected readonly ticketsResource = rxResource({
+    params: () => this.userId(),
+    stream: ({ params }) =>
+      params ? this._ticketsService.listAll({ userId: params, page: 0, size: 20 }) : EMPTY,
+  });
+  protected readonly tickets = computed(() => this.ticketsResource.value()?.content ?? []);
+  protected readonly totalTickets = computed(() => this.ticketsResource.value()?.totalElements ?? 0);
+
+  protected openTicket(holdId: string): void {
+    void this._router.navigate(['/tickets', holdId]);
+  }
 
   protected readonly userTrips = computed(() => this.userTripsResource.value()?.content ?? []);
   protected readonly totalUserTrips = computed(() => this.userTripsResource.value()?.totalElements ?? 0);
