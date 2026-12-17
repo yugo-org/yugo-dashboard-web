@@ -65,7 +65,6 @@ src/app/layout/    shell, navigation, header
 src/app/shared/    reusable components, data table, models
 src/app/libs/      spartan-ng UI components
 public/i18n/       translations
-docs/api/          backend API notes
 ```
 
 ## Part of Yugo
