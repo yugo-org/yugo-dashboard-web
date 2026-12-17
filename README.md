@@ -8,6 +8,8 @@ The web dashboard for Yugo: administration and fleet operations for public trans
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+[Yugo overview](https://github.com/yugo-org) · [Architecture](https://github.com/yugo-org#architecture) · [Run the platform](https://github.com/yugo-org/yugo-infra)
+
 ## What it does
 
 An Angular single-page app used by platform admins, bus organisations, crews and passengers of Yugo, a public transit fare and tracking platform for Kathmandu. Menus and routes are limited by role. All data goes through the [API gateway](https://github.com/yugo-org/yugo-gateway).
